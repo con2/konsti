@@ -28,6 +28,7 @@ import {
 import { createEventLogItems } from "server/test/test-data-generation/generators/createEventLogItems";
 import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+import { withUserId } from "server/test/utils/withUserId";
 
 // A batch of the test's own, so the tests don't depend on the live event configuring one
 const mockBatch = (): { parentId: string; batchStartTime: string } => {
@@ -76,7 +77,7 @@ test("every lottery sign-up slot gets either a newAssignment with a matching dir
   // Won slots reference a lottery-signed program item and have the direct
   // sign-up the real assignment would create
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(mockUser.username),
+    await findUserDirectSignups(await getUserId(mockUser.username)),
   );
   const directSignupProgramItemIds = new Set(
     directSignups.map((signup) => signup.programItemId),
@@ -109,14 +110,16 @@ test("a full program item produces a noAssignment entry instead of an assignment
   await saveUser(mockUser2);
   // The only lottery-signed item is already full of other attendees
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 1 }]);
-  await saveDirectSignup({
-    username: mockUser2.username,
-    directSignupProgramItemId: testProgramItem.programItemId,
-    signedToStartTime: testProgramItem.startTime,
-    signupTime: testProgramItem.startTime,
-    message: "",
-    priority: DIRECT_SIGNUP_PRIORITY,
-  });
+  await saveDirectSignup(
+    await withUserId({
+      username: mockUser2.username,
+      directSignupProgramItemId: testProgramItem.programItemId,
+      signedToStartTime: testProgramItem.startTime,
+      signupTime: testProgramItem.startTime,
+      message: "",
+      priority: DIRECT_SIGNUP_PRIORITY,
+    }),
+  );
   await saveLotterySignups({
     userId: await getUserId(mockUser.username),
     lotterySignups: [mockLotterySignups[0]],
@@ -146,14 +149,16 @@ test("records the lottery it simulates, so a later programme import does not pas
   });
   // A spot the import can pass the program item over for, whichever way the simulated
   // lottery's coin flip lands
-  await saveDirectSignup({
-    username: mockUser2.username,
-    directSignupProgramItemId: testProgramItem.programItemId,
-    signedToStartTime: testProgramItem.startTime,
-    signupTime: testProgramItem.startTime,
-    message: "",
-    priority: DIRECT_SIGNUP_PRIORITY,
-  });
+  await saveDirectSignup(
+    await withUserId({
+      username: mockUser2.username,
+      directSignupProgramItemId: testProgramItem.programItemId,
+      signedToStartTime: testProgramItem.startTime,
+      signupTime: testProgramItem.startTime,
+      message: "",
+      priority: DIRECT_SIGNUP_PRIORITY,
+    }),
+  );
 
   await createEventLogItems();
 
@@ -241,14 +246,16 @@ test("a rejection from a batched lottery names the span the lottery covered", as
   ].map((programItem) => ({ ...programItem, maxAttendance: 1 }));
   await saveProgramItems(batchProgramItems);
   for (const programItem of batchProgramItems) {
-    await saveDirectSignup({
-      username: mockUser2.username,
-      directSignupProgramItemId: programItem.programItemId,
-      signedToStartTime: programItem.startTime,
-      signupTime: programItem.startTime,
-      message: "",
-      priority: DIRECT_SIGNUP_PRIORITY,
-    });
+    await saveDirectSignup(
+      await withUserId({
+        username: mockUser2.username,
+        directSignupProgramItemId: programItem.programItemId,
+        signedToStartTime: programItem.startTime,
+        signupTime: programItem.startTime,
+        message: "",
+        priority: DIRECT_SIGNUP_PRIORITY,
+      }),
+    );
   }
   await saveLotterySignups({
     userId: await getUserId(mockUser.username),
@@ -288,7 +295,7 @@ test("users without lottery sign-ups get no assignment event log entries", async
   expect(user?.eventLogItems).toEqual([]);
 
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(mockUser.username),
+    await findUserDirectSignups(await getUserId(mockUser.username)),
   );
   expect(directSignups).toEqual([]);
 });
