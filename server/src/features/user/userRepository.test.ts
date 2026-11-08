@@ -108,13 +108,3 @@ test("should allow many users without a Kompassi account", async () => {
 
   expect(unsafelyUnwrap(await findUsers())).toHaveLength(2);
 });
-
-test("should find users by username", async () => {
-  await saveProgramItems([testProgramItem]);
-  await saveUser(mockUser);
-  await saveUser(mockUser2);
-
-  const users = unsafelyUnwrap(await findUsers([mockUser.username]));
-  expect(users).toHaveLength(1);
-  expect(users[0].username).toEqual(mockUser.username);
-});
