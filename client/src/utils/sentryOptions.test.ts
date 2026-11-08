@@ -51,6 +51,34 @@ const fetchUrls = (breadcrumbs: Breadcrumb[]): unknown[] => {
     .map((breadcrumb): unknown => breadcrumb.data?.url);
 };
 
+test("should send query parameters other than the login code and state", async () => {
+  respondWith.mockReturnValue(new Response("{}", { status: 500 }));
+
+  const breadcrumbs = await recordBreadcrumbs(async () => {
+    await fetch("http://localhost/api/users/search?searchTerm=test1");
+  });
+
+  expect(fetchUrls(breadcrumbs)).toEqual([
+    "http://localhost/api/users/search?searchTerm=test1",
+  ]);
+});
+
+test("should filter the Kompassi callback's code and state from navigation", async () => {
+  respondWith.mockReturnValue(new Response("{}"));
+
+  const breadcrumbs = await recordBreadcrumbs(async () => {
+    history.pushState({}, "", "/auth/kompassi/callback?code=c1&state=s1");
+    await Promise.resolve();
+  });
+
+  const navigation = breadcrumbs.find((breadcrumb) => {
+    return breadcrumb.category === "navigation";
+  });
+  expect(navigation?.data?.to).toEqual(
+    "/auth/kompassi/callback?code=[Filtered]&state=[Filtered]",
+  );
+});
+
 test("should record a response whose body reports an error", async () => {
   respondWith.mockReturnValue(
     Response.json({ status: "error", errorId: "unknown", message: "" }),

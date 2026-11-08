@@ -43,7 +43,9 @@ export const sentryDataCollection = {
     response: { deny: forwardingKeys },
   },
   httpBodies: [],
-  urlQueryParams: { deny: forwardingKeys },
+  // The Kompassi login callback's OIDC code and state. Names match as substrings, so this
+  // filters a group code too.
+  urlQueryParams: { deny: [...forwardingKeys, "code", "state"] },
   genAI: { inputs: false, outputs: false },
   databaseQueryData: false,
   queues: false,
