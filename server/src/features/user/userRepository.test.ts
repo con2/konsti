@@ -76,8 +76,14 @@ test("should not insert a second user with an existing serial", async () => {
   await saveProgramItems([testProgramItem]);
   await saveUser(mockUser);
 
-  await saveUser({ ...mockUser2, serial: mockUser.serial });
+  const duplicateResult = await saveUser({
+    ...mockUser2,
+    serial: mockUser.serial,
+  });
 
+  expect(duplicateResult).toEqual(
+    makeErrorResult(MongoDbError.DUPLICATE_SERIAL),
+  );
   expect(unsafelyUnwrap(await findUsers())).toHaveLength(1);
 });
 
