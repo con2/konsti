@@ -30,8 +30,8 @@ export const getAuthUrl = (origin: string, state: string): string => {
 // which usually quotes the nick - that's the closest thing to a chosen handle.
 // Candidates that the form itself would reject are skipped rather than
 // prefilled, and the Kompassi id backstop is never empty: an empty username
-// still saves (the `required` validator accepts empty strings) into an account
-// whose JWT then fails every authenticated request.
+// still saves (the `required` validator accepts empty strings), leaving an
+// account with no name to show and blocking every later one on the unique index.
 export const deriveKonstiUsername = (userinfo: KompassiUserinfo): string => {
   const candidates = [
     // Kompassi quotes the nick with ASCII quotes today, but a name typed in an
