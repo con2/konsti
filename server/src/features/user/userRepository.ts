@@ -336,15 +336,11 @@ export const findUserSerial = async (
   }
 };
 
-export const findUsers = async (
-  usernames?: string[],
-): Promise<Result<User[], MongoDbError>> => {
+export const findUsers = async (): Promise<Result<User[], MongoDbError>> => {
   logger.debug("MongoDB: Find all users");
 
   try {
-    const users = await UserModel.find(
-      usernames ? { username: { $in: usernames } } : {},
-    ).lean();
+    const users = await UserModel.find({}).lean();
 
     const results = users.flatMap((user) => {
       const result = UserSchemaDb.safeParse(user);

@@ -67,10 +67,7 @@ test("should mark the lotteried program items when the first attempt fails", asy
   unsafelyUnwrap(
     await saveResults({
       results: [
-        getAssignmentResult({
-          userId: await getUserId(mockUser.username),
-          username: mockUser.username,
-        }),
+        getAssignmentResult({ userId: await getUserId(mockUser.username) }),
       ],
       assignmentTime: testProgramItem.startTime,
       algorithm: AssignmentAlgorithm.RANDOM,
@@ -100,10 +97,7 @@ test("should still tell the winners when every attempt to mark the program items
   const finalResults = unsafelyUnwrap(
     await saveResults({
       results: [
-        getAssignmentResult({
-          userId: await getUserId(mockUser.username),
-          username: mockUser.username,
-        }),
+        getAssignmentResult({ userId: await getUserId(mockUser.username) }),
       ],
       assignmentTime: testProgramItem.startTime,
       algorithm: AssignmentAlgorithm.RANDOM,
@@ -123,8 +117,8 @@ test("should still tell the winners when every attempt to mark the program items
   ).toEqual([true, true, false]);
 
   // The spots are saved, so the run carries on and the winner hears about it
-  expect(finalResults.map((result) => result.username)).toEqual([
-    mockUser.username,
+  expect(finalResults.map((result) => result.userId)).toEqual([
+    await getUserId(mockUser.username),
   ]);
   const [user] = unsafelyUnwrap(await findUsers());
   expect(user.eventLogItems.map((item) => item.action)).toEqual([
