@@ -1,3 +1,4 @@
+import { addBreadcrumb } from "@sentry/react";
 import { config } from "shared/config";
 import {
   ApiDevEndpoint,
@@ -38,6 +39,33 @@ const networkErrorResponse = <T>(background: boolean): ApiResponse<T> => {
     status: "error",
   };
   return { data: error as T };
+};
+
+const isApiError = (data: unknown): data is ApiError => {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "status" in data &&
+    data.status === "error"
+  );
+};
+
+// A failure the server handled arrives as a 200 with an error body, which the fetch breadcrumb
+// records as a success. The query string is left out because it can carry a group code.
+const addErrorBodyBreadcrumb = (
+  method: HttpMethod,
+  url: string,
+  data: unknown,
+): void => {
+  if (!isApiError(data)) {
+    return;
+  }
+  addBreadcrumb({
+    category: "api",
+    level: "error",
+    message: `${method} ${url.split("?", 1)[0]}`,
+    data: { errorId: data.errorId },
+  });
 };
 
 const apiFetch = async <T>(
@@ -102,6 +130,7 @@ const apiFetch = async <T>(
 
   try {
     const data = (await response.json()) as T;
+    addErrorBodyBreadcrumb(method, url, data);
     return { data };
   } catch {
     return networkErrorResponse<T>(background);
