@@ -41,11 +41,13 @@ import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import {
   autoAssignAttendees,
   autoUpdateProgramItems,
-  setLatestServerStartTime,
   startCronJobs,
-  stopCronJobs,
   waitForAssignmentTick,
 } from "server/utils/cron";
+import {
+  setLatestServerStartTime,
+  stopCronJobs,
+} from "server/utils/cronInstance";
 import { logger } from "server/utils/logger";
 import { closeServer, startServer } from "server/utils/server";
 import { sleep } from "server/utils/sleep";

@@ -9,18 +9,24 @@ import {
 } from "date-fns";
 import { config } from "shared/config";
 import { MongoDbError } from "shared/types/api/errors";
-import { Result, makeSuccessResult } from "shared/utils/result";
 import { runAssignment } from "server/features/assignment/run-assignment/runAssignment";
 import { getDynamicStartTime } from "server/features/assignment/utils/getDynamicStartTime";
 import { updateProgramItems } from "server/features/program-item/programItemService";
 import {
   acquireAssignmentLock,
-  getLatestServerStartTime,
   releaseAssignmentLock,
-  saveSettings,
   setAssignmentLastRun,
   setProgramUpdateLastRun,
 } from "server/features/settings/settingsRepository";
+import {
+  addCronJob,
+  cronJobsStopped,
+  getCronJobsStopSignal,
+  getNextRun,
+  getServerInstanceStatus,
+  resetCronJobsStopSignal,
+  setLatestServerStartTime,
+} from "server/utils/cronInstance";
 import { logger } from "server/utils/logger";
 import { sleep } from "server/utils/sleep";
 
@@ -35,17 +41,10 @@ const PROGRAM_UPDATE_MARGIN_MINUTES = 1;
 
 const PROGRAM_UPDATE_JOB_NAME = "autoUpdateProgramItems";
 
-type ServerInstanceStatus = "latest" | "notLatest" | "unavailable";
-
 type AssignmentStart =
   | { status: "started"; lockToken: string }
   | { status: "stopped" }
   | { status: "unavailable" };
-
-const cronJobs: Cron[] = [];
-
-// Aborted when the cronjobs stop, which cuts a retry's sleep short
-let cronJobsStopSignal = new AbortController();
 
 let assignmentTickInFlight: Promise<void> | undefined;
 
@@ -72,24 +71,6 @@ export const waitForAssignmentTick = async (): Promise<void> => {
   timeout.abort();
 };
 
-let instanceStartTime = "";
-
-export const setLatestServerStartTime = async (): Promise<
-  Result<void, MongoDbError>
-> => {
-  instanceStartTime = new Date().toISOString();
-
-  logger.info(`Set latestServerStartTime ${instanceStartTime}`);
-  const settingsResult = await saveSettings({
-    latestServerStartTime: instanceStartTime,
-  });
-  if (!settingsResult.ok) {
-    return settingsResult;
-  }
-
-  return makeSuccessResult();
-};
-
 export const startCronJobs = async (): Promise<void> => {
   const {
     autoUpdateProgramEnabled,
@@ -98,7 +79,7 @@ export const startCronJobs = async (): Promise<void> => {
     autoAssignInterval,
   } = config.server();
 
-  cronJobsStopSignal = new AbortController();
+  resetCronJobsStopSignal();
 
   // Save latest server instance start time to limit running cronjobs to latest started instance
   const latestServerStartResult = await setLatestServerStartTime();
@@ -121,7 +102,7 @@ export const startCronJobs = async (): Promise<void> => {
       },
       autoUpdateProgramItems,
     );
-    cronJobs.push(autoUpdateProgramItemsJob);
+    addCronJob(autoUpdateProgramItemsJob);
   } else {
     logger.info("Cronjob disabled in config: program auto update");
   }
@@ -138,66 +119,10 @@ export const startCronJobs = async (): Promise<void> => {
       },
       autoAssignAttendees,
     );
-    cronJobs.push(autoAssignAttendeesJob);
+    addCronJob(autoAssignAttendeesJob);
   } else {
     logger.info("Cronjob disabled in config: automatic attendee assignment");
   }
-};
-
-export const stopCronJobs = (): void => {
-  for (const job of cronJobs) {
-    job.stop();
-  }
-  cronJobsStopSignal.abort();
-
-  logger.info("CronJobs stopped");
-};
-
-const cronJobsStopped = (): boolean => {
-  return cronJobs.length > 0 && cronJobs.every((job) => job.isStopped());
-};
-
-// A deploy starts a replacement instance which overwrites latestServerStartTime, so the
-// superseded instance seeing a newer time is expected: stop its cronjobs and let it wait for
-// termination. A missing or older stored time means the settings data was lost or rewound,
-// which shouldn't happen and is logged as an error.
-const getServerInstanceStatus = async (): Promise<ServerInstanceStatus> => {
-  logger.info(
-    `Check if latest running server instance with start time ${instanceStartTime}`,
-  );
-  const dbLatestStartTimeResult = await getLatestServerStartTime();
-  if (!dbLatestStartTimeResult.ok) {
-    logger.error(
-      new Error(
-        `Cronjobs: Failed to get latest server start time: ${dbLatestStartTimeResult.error}`,
-      ),
-    );
-    return "unavailable";
-  }
-
-  const dbLatestStartTime = dbLatestStartTimeResult.value;
-  if (dbLatestStartTime === instanceStartTime) {
-    logger.info("Latest server start time found, is latest");
-    return "latest";
-  }
-
-  if (isAfter(new Date(dbLatestStartTime), new Date(instanceStartTime))) {
-    // TODO: Expected during deploys, change to info level once stopping cronjobs is verified to work
-    logger.error(
-      new Error(
-        "Cronjobs: Newer server instance running, stopping cronjobs on this instance",
-      ),
-    );
-    stopCronJobs();
-    return "notLatest";
-  }
-
-  logger.error(
-    new Error(
-      `Cronjobs: Stored server start time ${dbLatestStartTime} is older than this instance's start time ${instanceStartTime}`,
-    ),
-  );
-  return "notLatest";
 };
 
 export const autoUpdateProgramItems = async (): Promise<void> => {
@@ -276,9 +201,7 @@ const getLastRetryTime = (): Date => {
     new Date(),
     config.event().phaseGap - ASSIGNMENT_RUN_MARGIN_MINUTES,
   );
-  const nextProgramUpdate = cronJobs
-    .findLast((job) => job.name === PROGRAM_UPDATE_JOB_NAME && !job.isStopped())
-    ?.nextRun();
+  const nextProgramUpdate = getNextRun(PROGRAM_UPDATE_JOB_NAME);
   const beforeProgramUpdate =
     nextProgramUpdate &&
     subMinutes(nextProgramUpdate, PROGRAM_UPDATE_MARGIN_MINUTES);
@@ -325,7 +248,7 @@ const waitBeforeRetry = async (
   logger.warn(
     `Auto assignment for start time ${assignmentTime} did not complete, retrying in ${delayMs / 1000}s`,
   );
-  await sleep(delayMs, cronJobsStopSignal.signal);
+  await sleep(delayMs, getCronJobsStopSignal());
   return !abandonIfStopped();
 };
 

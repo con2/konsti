@@ -12,7 +12,8 @@ import { sentryRoutes } from "server/api/sentryRoutes";
 import { db } from "server/db/mongodb";
 import { allowCORS } from "server/middleware/cors";
 import { wwwRedirect } from "server/middleware/wwwRedirect";
-import { stopCronJobs, waitForAssignmentTick } from "server/utils/cron";
+import { waitForAssignmentTick } from "server/utils/cron";
+import { stopCronJobs } from "server/utils/cronInstance";
 import { logger } from "server/utils/logger";
 
 interface StartServerParams {

@@ -37,7 +37,8 @@ import { saveTestSettings } from "server/test/test-settings/testSettingsReposito
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { seedRandomness } from "server/test/utils/seedRandomness";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { startCronJobs, stopCronJobs } from "server/utils/cron";
+import { startCronJobs } from "server/utils/cron";
+import { stopCronJobs } from "server/utils/cronInstance";
 import { logger } from "server/utils/logger";
 
 // Both jobs run here against the live event config and the event's own Kompassi dump rather
