@@ -187,10 +187,7 @@ const retakeLockForRetry = async (
   assignmentTime: string,
   waitForRetry: WaitForRetry,
 ): Promise<boolean> => {
-  for (;;) {
-    if (!(await waitForRetry())) {
-      return false;
-    }
+  while (await waitForRetry()) {
     const lockRefreshResult = await acquireAssignmentLock(lockToken);
     if (lockRefreshResult.ok) {
       return true;
@@ -204,6 +201,7 @@ const retakeLockForRetry = async (
       return false;
     }
   }
+  return false;
 };
 
 const runAssignmentOnce = async (assignmentTime: string): Promise<boolean> => {
