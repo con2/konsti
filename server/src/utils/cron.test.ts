@@ -38,16 +38,16 @@ import { testHelperWrapper } from "server/kompassi/getProgramItemsFromKompassi";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+import { startCronJobs } from "server/utils/cron";
 import {
   autoAssignAttendees,
-  autoUpdateProgramItems,
-  startCronJobs,
   waitForAssignmentTick,
-} from "server/utils/cron";
+} from "server/utils/cronAssignment";
 import {
   setLatestServerStartTime,
   stopCronJobs,
 } from "server/utils/cronInstance";
+import { autoUpdateProgramItems } from "server/utils/cronProgramUpdate";
 import { logger } from "server/utils/logger";
 import { closeServer, startServer } from "server/utils/server";
 import { sleep } from "server/utils/sleep";
