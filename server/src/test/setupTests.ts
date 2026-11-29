@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
-import { beforeEach, vi } from "vitest";
+import mongoose from "mongoose";
+import { afterAll, beforeEach, vi } from "vitest";
 import { config } from "shared/config";
 import { RemoveLotterySignupsStrategy } from "shared/config/eventConfigTypes";
 import { ProgramType } from "shared/types/models/programItem";
@@ -27,6 +28,31 @@ Object.defineProperty(globalThis, "__MONGO_URI__", {
   value: `mongodb://127.0.0.1:${mongoDbPort}/`,
   writable: true,
   configurable: true,
+});
+
+// Every test connects to a database of its own, and each test file drops its own when done. A
+// mongod left holding a full run's files took longer to stop on Windows than the in-memory
+// server waits for, failing the run after every test had passed.
+const testDatabaseNames = new Set<string>();
+mongoose.connection.on("connected", () => {
+  testDatabaseNames.add(mongoose.connection.name);
+});
+afterAll(async () => {
+  if (testDatabaseNames.size === 0) {
+    return;
+  }
+  const client = await mongoose.mongo.MongoClient.connect(
+    globalThis.__MONGO_URI__,
+  );
+  try {
+    await Promise.all(
+      [...testDatabaseNames].map(async (name) => {
+        await client.db(name).dropDatabase();
+      }),
+    );
+  } finally {
+    await client.close();
+  }
 });
 
 const stubEventConfig = (): void => {
