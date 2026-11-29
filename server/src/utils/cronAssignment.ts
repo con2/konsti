@@ -39,6 +39,9 @@ type AssignmentStart =
   | { status: "stopped" }
   | { status: "unavailable" };
 
+// Waits out the delay for the next attempt, and says whether to make it
+type WaitForRetry = () => Promise<boolean>;
+
 let assignmentTickInFlight: Promise<void> | undefined;
 
 const settle = async (tick: Promise<void>): Promise<void> => {
@@ -152,6 +155,71 @@ const waitBeforeRetry = async (
   return !abandonIfStopped();
 };
 
+// One deadline and one attempt count for the whole tick, shared by the start and run retries
+const createRetryWait = (assignmentTime: string): WaitForRetry => {
+  const lastRetryTime = getLastRetryTime();
+  let attempt = 0;
+  return async () => {
+    const retry = await waitBeforeRetry(attempt, lastRetryTime, assignmentTime);
+    attempt++;
+    return retry;
+  };
+};
+
+const startAssignment = async (
+  lockToken: string,
+  waitForRetry: WaitForRetry,
+): Promise<boolean> => {
+  let assignmentStart = await tryStartAssignment(lockToken);
+  while (assignmentStart.status === "unavailable") {
+    if (!(await waitForRetry())) {
+      return false;
+    }
+    assignmentStart = await tryStartAssignment(lockToken);
+  }
+  return assignmentStart.status === "started";
+};
+
+// Taking the lock again restarts its time, and an attempt runs only once that has worked, so no
+// attempt runs on a lock gone stale
+const retakeLockForRetry = async (
+  lockToken: string,
+  assignmentTime: string,
+  waitForRetry: WaitForRetry,
+): Promise<boolean> => {
+  for (;;) {
+    if (!(await waitForRetry())) {
+      return false;
+    }
+    const lockRefreshResult = await acquireAssignmentLock(lockToken);
+    if (lockRefreshResult.ok) {
+      return true;
+    }
+    if (lockRefreshResult.error === MongoDbError.ASSIGNMENT_LOCK_HELD) {
+      logger.error(
+        new Error(
+          `***** Auto assignment lost its lock to another run, stopped retrying start time ${assignmentTime}`,
+        ),
+      );
+      return false;
+    }
+  }
+};
+
+const runAssignmentOnce = async (assignmentTime: string): Promise<boolean> => {
+  const runAssignmentResult = await runAssignment({
+    assignmentAlgorithm: config.event().assignmentAlgorithm,
+    assignmentTime,
+    assignmentDelay: config.server().autoAssignDelay,
+  });
+  if (!runAssignmentResult.ok) {
+    logger.warn(
+      `Auto assignment for start time ${assignmentTime} failed: ${runAssignmentResult.error}`,
+    );
+  }
+  return runAssignmentResult.ok;
+};
+
 export const autoAssignAttendees = async (): Promise<void> => {
   const tick = runAssignmentTick();
   assignmentTickInFlight = tick;
@@ -181,21 +249,12 @@ const runAssignmentTick = async (): Promise<void> => {
   const assignmentTime = assignmentTimeResult.value;
   // One token for the whole tick, so a retry recognizes a lock its own earlier attempt took
   const lockToken = randomUUID();
-  const lastRetryTime = getLastRetryTime();
+  const waitForRetry = createRetryWait(assignmentTime);
 
-  let attempt = 0;
   // The lock is released on every way out, the starting ones included: a lost reply can leave
   // this tick holding a lock it never heard it took
   try {
-    let assignmentStart = await tryStartAssignment(lockToken);
-    while (assignmentStart.status === "unavailable") {
-      if (!(await waitBeforeRetry(attempt, lastRetryTime, assignmentTime))) {
-        return;
-      }
-      attempt++;
-      assignmentStart = await tryStartAssignment(lockToken);
-    }
-    if (assignmentStart.status === "stopped") {
+    if (!(await startAssignment(lockToken, waitForRetry))) {
       return;
     }
 
@@ -203,38 +262,11 @@ const runAssignmentTick = async (): Promise<void> => {
 
     // A run that returns an error is retried whole, since a run is built to be run again after
     // failing at any point. The lock stays held between attempts, which keeps a program update out.
-    for (;;) {
-      const runAssignmentResult = await runAssignment({
-        assignmentAlgorithm: config.event().assignmentAlgorithm,
-        assignmentTime,
-        assignmentDelay: config.server().autoAssignDelay,
-      });
-      if (runAssignmentResult.ok) {
-        break;
-      }
-      logger.warn(
-        `Auto assignment for start time ${assignmentTime} failed: ${runAssignmentResult.error}`,
-      );
-
-      // Taking the lock again restarts its time, and an attempt runs only once that has worked,
-      // so no attempt runs on a lock gone stale
-      for (;;) {
-        if (!(await waitBeforeRetry(attempt, lastRetryTime, assignmentTime))) {
-          return;
-        }
-        attempt++;
-        const lockRefreshResult = await acquireAssignmentLock(lockToken);
-        if (lockRefreshResult.ok) {
-          break;
-        }
-        if (lockRefreshResult.error === MongoDbError.ASSIGNMENT_LOCK_HELD) {
-          logger.error(
-            new Error(
-              `***** Auto assignment lost its lock to another run, stopped retrying start time ${assignmentTime}`,
-            ),
-          );
-          return;
-        }
+    while (!(await runAssignmentOnce(assignmentTime))) {
+      if (
+        !(await retakeLockForRetry(lockToken, assignmentTime, waitForRetry))
+      ) {
+        return;
       }
     }
 
