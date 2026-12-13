@@ -4,6 +4,7 @@ import {
   EventName,
   EventSignupStrategy,
   LoginProvider,
+  RemoveLotterySignupsStrategy,
 } from "shared/config/eventConfigTypes";
 import { Language } from "shared/types/models/programItem";
 
@@ -15,6 +16,7 @@ export const eventConfig: Partial<EventConfig> = {
   // Event settings
   assignmentAlgorithm: AssignmentAlgorithm.RANDOM_PADG,
   enableGroups: false,
+  removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.OVERLAP,
 
   activeLanguages: [Language.ENGLISH],
 
