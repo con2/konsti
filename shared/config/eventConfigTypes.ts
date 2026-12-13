@@ -79,6 +79,7 @@ export const EventConfigSchema = z.object({
     }),
   ),
   activeProgramTypes: z.array(z.enum(ProgramType)),
+  activeLanguages: z.array(z.enum(Language)),
   removeLotterySignupsStrategy: z.enum(RemoveLotterySignupsStrategy),
   customDetailsProgramItems: z.record(
     z.string(),

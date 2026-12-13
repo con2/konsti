@@ -1,5 +1,3 @@
-import { Language } from "shared/types/models/programItem";
-
 export interface ClientConfig {
   apiServerUrl: string;
   showTestValues: boolean;
@@ -9,14 +7,12 @@ export interface ClientConfig {
   enableWhyDidYouRender: boolean;
   dataUpdateInterval: number;
   appBuildTime: string;
-  activeLanguages: Language[];
   showAboutPageInProgress: boolean;
 }
 
 export const clientConfig: ClientConfig = {
   // Event settings
   showAboutPageInProgress: true,
-  activeLanguages: [Language.FINNISH, Language.ENGLISH, Language.SWEDISH],
 
   // Dev
   enableReduxTrace: false,
