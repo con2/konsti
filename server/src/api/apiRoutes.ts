@@ -34,7 +34,6 @@ import {
 } from "shared/types/api/myProgramItems";
 import {
   DeleteSignupQuestionRequestSchema,
-  PostHiddenRequestSchema,
   PostSettingsRequestSchema,
   PostSignupQuestionRequestSchema,
 } from "shared/types/api/settings";
@@ -65,7 +64,6 @@ import { getSentryTest } from "server/features/sentry-tunnel/sentryTunnelControl
 import {
   deleteSignupQuestion,
   getSettings,
-  postHidden,
   postSettings,
   postSignupQuestion,
 } from "server/features/settings/settingsController";
@@ -151,12 +149,6 @@ apiRoutes.post(
   requireAuth(UserGroup.USER),
   validateBody(PostFavoriteRequestSchema),
   postFavorite,
-);
-apiRoutes.post(
-  ApiEndpoint.HIDDEN,
-  requireAuth(UserGroup.ADMIN),
-  validateBody(PostHiddenRequestSchema),
-  postHidden,
 );
 apiRoutes.post(ApiEndpoint.GROUP, requireAuth(UserGroup.USER), postCreateGroup);
 apiRoutes.post(

@@ -1,10 +1,6 @@
 import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import {
-  testProgramItem,
-  testProgramItem2,
-} from "shared/tests/testProgramItem";
 import { MongoDbError } from "shared/types/api/errors";
 import {
   SignupQuestion,
@@ -12,13 +8,11 @@ import {
 } from "shared/types/models/settings";
 import { makeErrorResult } from "shared/utils/result";
 import { db } from "server/db/mongodb";
-import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import {
   acquireAssignmentLock,
   createSettings,
   findOrCreateSettings,
   releaseAssignmentLock,
-  saveHidden,
   saveSettings,
   saveSignupQuestion,
 } from "server/features/settings/settingsRepository";
@@ -44,20 +38,6 @@ test("should set defaults if settings not found", async () => {
     defaultSettings.hiddenProgramItemIds.length,
   );
   expect(insertedSettings.appOpen).toEqual(defaultSettings.appOpen);
-});
-
-test("should update hidden program items", async () => {
-  const hiddenProgramItems = [testProgramItem, testProgramItem2];
-  await saveProgramItems(hiddenProgramItems);
-  await saveHidden(
-    hiddenProgramItems.map(
-      (hiddenProgramItem) => hiddenProgramItem.programItemId,
-    ),
-  );
-  const insertedSettings = unsafelyUnwrap(await findOrCreateSettings());
-  expect(insertedSettings.hiddenProgramItemIds.length).toEqual(
-    hiddenProgramItems.length,
-  );
 });
 
 test("should update appOpen status", async () => {

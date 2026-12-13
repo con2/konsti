@@ -31,7 +31,7 @@ export class Navigation {
 
   async gotoAdmin(): Promise<void> {
     await this.open();
-    await this.page.getByRole("link", { name: "Admin", exact: true }).click();
+    await this.adminLink.click();
   }
 
   async gotoHelper(): Promise<void> {
@@ -47,6 +47,10 @@ export class Navigation {
       (stateKey) => localStorage.getItem(stateKey) === null,
       localStorageStateKey,
     );
+  }
+
+  get adminLink(): Locator {
+    return this.page.getByRole("link", { name: "Admin", exact: true });
   }
 
   get loginLink(): Locator {

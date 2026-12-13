@@ -6,7 +6,6 @@ import {
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import { SignupQuestion } from "shared/types/models/settings";
 import { postAssignment } from "client/services/assignmentServices";
-import { postHidden } from "client/services/hiddenServices";
 import {
   deleteSignupQuestion,
   getSettings,
@@ -25,26 +24,9 @@ import {
   submitSetLoginProviderAsync,
   submitSetSignupStrategyAsync,
   submitToggleAppOpenAsync,
-  submitUpdateHiddenAsync,
   updateServerAppBuildTime,
   updateSignupQuestions,
 } from "client/views/admin/adminSlice";
-
-export const submitUpdateHidden = (
-  hiddenProgramItemIds: readonly string[],
-): AppThunk<Promise<string | undefined>> => {
-  return async (dispatch): Promise<string | undefined> => {
-    const updateHiddenResponse = await postHidden(hiddenProgramItemIds);
-
-    if (updateHiddenResponse.status === "error") {
-      return updateHiddenResponse.message;
-    }
-
-    dispatch(
-      submitUpdateHiddenAsync(updateHiddenResponse.hiddenProgramItemIds),
-    );
-  };
-};
 
 export const submitGetSettings = (): AppThunk<Promise<boolean>> => {
   return async (dispatch, useState): Promise<boolean> => {

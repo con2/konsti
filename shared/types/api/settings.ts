@@ -12,24 +12,6 @@ import {
   SignupQuestionSchema,
 } from "shared/types/models/settings";
 
-// POST hidden
-
-export const PostHiddenRequestSchema = z.object({
-  hiddenProgramItemIds: z.array(z.string()).readonly(),
-});
-
-export type PostHiddenRequest = z.infer<typeof PostHiddenRequestSchema>;
-
-interface PostHiddenResult extends ApiResult {
-  hiddenProgramItemIds: readonly string[];
-}
-
-interface PostHiddenError extends ApiError {
-  errorId: "unknown";
-}
-
-export type PostHiddenResponse = PostHiddenResult | PostHiddenError;
-
 // GET settings
 
 export interface SettingsPayload {

@@ -54,13 +54,6 @@ const adminSlice = createSlice({
   name: "admin",
   initialState,
   reducers: {
-    submitUpdateHiddenAsync(
-      state,
-      action: PayloadAction<readonly string[]>,
-    ): AdminState {
-      return { ...state, hiddenProgramItemIds: action.payload };
-    },
-
     // The server version from the same response is dispatched separately so
     // deploys don't count as settings changes
     submitGetSettingsAsync(
@@ -194,7 +187,6 @@ const adminSlice = createSlice({
 });
 
 export const {
-  submitUpdateHiddenAsync,
   submitGetSettingsAsync,
   updateServerAppBuildTime,
   submitSetSignupStrategyAsync,

@@ -19,28 +19,26 @@ import { Dropdown } from "client/components/Dropdown";
 import { UncontrolledInput } from "client/components/UncontrolledInput";
 import { ButtonStyle } from "client/components/componentStyles";
 import { useAppDispatch, useAppSelector } from "client/utils/hooks";
-import { selectHiddenProgramItems } from "client/views/admin/adminSlice";
 import {
   submitAddSignupQuestion,
   submitDeleteSignupQuestion,
-  submitUpdateHidden,
 } from "client/views/admin/adminThunks";
 
 interface Props {
   programItem: ProgramItem;
 }
 
-export const AdminActionCard = ({ programItem }: Props): ReactElement => {
+export const AdminActionCard = ({
+  programItem,
+}: Props): ReactElement | null => {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
 
-  const hiddenProgramItems = useAppSelector(selectHiddenProgramItems);
   const signupQuestions = useAppSelector(
     (state) => state.admin.signupQuestions,
   );
 
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [hidden, setHidden] = useState<boolean>(false);
   const [hasSignupQuestion, setHasSignupQuestion] = useState<boolean>(false);
   const [isPrivateSignupQuestion, setIsPrivateSignupQuestion] =
     useState<boolean>(false);
@@ -56,17 +54,6 @@ export const AdminActionCard = ({ programItem }: Props): ReactElement => {
   >([]);
 
   useEffect(() => {
-    // Check if hidden
-    if (
-      hiddenProgramItems.some(
-        (hiddenProgramItem) =>
-          hiddenProgramItem.programItemId === programItem.programItemId,
-      )
-    ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHidden(true);
-    }
-
     // Check if sign-up question exists
     if (
       signupQuestions.some(
@@ -74,43 +61,10 @@ export const AdminActionCard = ({ programItem }: Props): ReactElement => {
           signupQuestion.programItemId === programItem.programItemId,
       )
     ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasSignupQuestion(true);
     }
-  }, [programItem.programItemId, hiddenProgramItems, signupQuestions]);
-
-  const updateHidden = async (): Promise<void> => {
-    setSubmitting(true);
-
-    const newHidden = !hidden;
-
-    const programItemIndex = hiddenProgramItems.findIndex(
-      (p) => p.programItemId === programItem.programItemId,
-    );
-    const allHiddenProgramItems = [...hiddenProgramItems];
-
-    if (newHidden && programItemIndex === -1) {
-      allHiddenProgramItems.push(programItem);
-    } else if (!newHidden && programItemIndex !== -1) {
-      allHiddenProgramItems.splice(programItemIndex, 1);
-    }
-
-    const error = await dispatch(
-      submitUpdateHidden(
-        allHiddenProgramItems.map(
-          (hiddenProgramItem) => hiddenProgramItem.programItemId,
-        ),
-      ),
-    );
-
-    if (error) {
-      // eslint-disable-next-line no-console
-      console.log(`submitUpdateHidden error: ${error}`);
-    } else {
-      setHidden(newHidden);
-    }
-
-    setSubmitting(false);
-  };
+  }, [programItem.programItemId, signupQuestions]);
 
   const deleteSignupQuestion = async (): Promise<void> => {
     setSubmitting(true);
@@ -178,6 +132,19 @@ export const AdminActionCard = ({ programItem }: Props): ReactElement => {
     setIsPrivateSignupQuestion(false);
   };
 
+  const showAddSignupQuestionButton =
+    !hasSignupQuestion &&
+    !signupQuestionInputVisible &&
+    programItem.signupStrategy !== ProgramItemSignupStrategy.LOTTERY;
+
+  if (
+    !hasSignupQuestion &&
+    !showAddSignupQuestionButton &&
+    !signupQuestionInputVisible
+  ) {
+    return null;
+  }
+
   return (
     <Container>
       <HeaderContainer>
@@ -186,28 +153,19 @@ export const AdminActionCard = ({ programItem }: Props): ReactElement => {
           <img alt={t("loading")} src={loaderImage} height="24" width="24" />
         )}
       </HeaderContainer>
-      <ButtonGroup>
-        <Button
-          key="hideButton"
-          disabled={submitting}
-          buttonStyle={ButtonStyle.PRIMARY}
-          onClick={async () => await updateHidden()}
-        >
-          {t(hidden ? "button.showProgramItem" : "button.hideProgramItem")}
-        </Button>
-        {hasSignupQuestion && (
-          <Button
-            key="signUpButton"
-            disabled={submitting}
-            buttonStyle={ButtonStyle.PRIMARY}
-            onClick={deleteSignupQuestion}
-          >
-            {t("button.removeSignupQuestion")}
-          </Button>
-        )}
-        {!hasSignupQuestion &&
-          !signupQuestionInputVisible &&
-          programItem.signupStrategy !== ProgramItemSignupStrategy.LOTTERY && (
+      {(hasSignupQuestion || showAddSignupQuestionButton) && (
+        <ButtonGroup>
+          {hasSignupQuestion && (
+            <Button
+              key="signUpButton"
+              disabled={submitting}
+              buttonStyle={ButtonStyle.PRIMARY}
+              onClick={deleteSignupQuestion}
+            >
+              {t("button.removeSignupQuestion")}
+            </Button>
+          )}
+          {showAddSignupQuestionButton && (
             <Button
               key="addSignUpQuestionButton"
               disabled={submitting}
@@ -219,7 +177,8 @@ export const AdminActionCard = ({ programItem }: Props): ReactElement => {
               {t("button.addSignupQuestion")}
             </Button>
           )}
-      </ButtonGroup>
+        </ButtonGroup>
+      )}
       {signupQuestionInputVisible && (
         <WithRowGap>
           <span>{t("signupQuestion.addSignupTextField")}</span>

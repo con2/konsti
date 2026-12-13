@@ -124,53 +124,6 @@ export const findOrCreateSettings = async (): Promise<
   }
 };
 
-export const saveHidden = async (
-  hiddenProgramItemIds: readonly string[],
-): Promise<Result<Settings, MongoDbError>> => {
-  // Create through the one designated creator rather than upserting here: a
-  // second creator is what lets two documents exist in the first place
-  const settingsResult = await findOrCreateSettings();
-  if (!settingsResult.ok) {
-    return settingsResult;
-  }
-
-  try {
-    const settings = await SettingsModel.findOneAndUpdate(
-      settingsFilter,
-      {
-        hiddenProgramItemIds,
-      },
-      {
-        returnDocument: "after",
-      },
-    ).lean();
-    if (!settings) {
-      return makeErrorResult(MongoDbError.SETTINGS_NOT_FOUND);
-    }
-
-    logger.info("MongoDB: Hidden data updated");
-
-    const result = SettingsSchemaDb.safeParse(settings);
-    if (!result.success) {
-      logger.error(
-        new Error(`Error validating saveHidden DB value`, {
-          cause: result.error,
-        }),
-      );
-      return makeErrorResult(MongoDbError.UNKNOWN_ERROR);
-    }
-
-    return makeSuccessResult(result.data);
-  } catch (error) {
-    logger.error(
-      new Error("MongoDB: Error updating hidden program items", {
-        cause: error,
-      }),
-    );
-    return makeErrorResult(MongoDbError.UNKNOWN_ERROR);
-  }
-};
-
 export const saveSignupQuestion = async (
   signupQuestionData: SignupQuestion,
 ): Promise<Result<Settings, MongoDbError>> => {

@@ -1,27 +1,15 @@
 import { Request, Response } from "express";
 import {
   DeleteSignupQuestionRequest,
-  PostHiddenRequest,
   PostSettingsRequest,
   PostSignupQuestionRequest,
 } from "shared/types/api/settings";
 import {
   fetchSettings,
   removeSignupQuestion,
-  storeHidden,
   storeSignupQuestion,
   updateSettings,
 } from "server/features/settings/settingsService";
-
-export const postHidden = async (
-  req: Request<unknown, unknown, PostHiddenRequest>,
-  res: Response,
-): Promise<Response> => {
-  const { hiddenProgramItemIds } = req.body;
-
-  const response = await storeHidden(hiddenProgramItemIds);
-  return res.json(response);
-};
 
 export const getSettings = async (
   _req: Request,
