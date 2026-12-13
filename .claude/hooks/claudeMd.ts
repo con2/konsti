@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { getGitChanges } from "./gitChanges.ts";
@@ -7,9 +7,9 @@ import { getProjectRoot } from "./nodeTool.ts";
 
 // Stop hook: when a session makes structural changes (files added/renamed/
 // deleted, or a package.json edited beyond minor and patch version bumps),
-// remind Claude to review the relevant CLAUDE.md before finishing. Pure in-file
-// edits are ignored on purpose - CLAUDE.md documents structure, scripts, and
-// conventions, not line-level logic.
+// remind Claude to review the relevant CLAUDE.md before finishing - for a
+// deletion, the docs that name it. Pure in-file edits are ignored on purpose -
+// CLAUDE.md documents structure, scripts, and conventions, not line-level logic.
 
 interface StopHookInput {
   session_id?: string;
@@ -114,6 +114,157 @@ const isStructural = (code: string, p: string): boolean => {
   );
 };
 
+let claudeMdTexts: [string, string][] | undefined;
+const getClaudeMdTexts = (): [string, string][] => {
+  if (!claudeMdTexts) {
+    let docs: string[] = [];
+    try {
+      docs = execFileSync(
+        "git",
+        [
+          "ls-files",
+          "-z",
+          "--cached",
+          "--others",
+          "--exclude-standard",
+          "--",
+          ":(glob)**/CLAUDE.md",
+          // Detail a CLAUDE.md hands off to a skill lives there instead
+          ":(glob).claude/skills/**/SKILL.md",
+        ],
+        { encoding: "utf8", cwd: root },
+      )
+        .split("\0")
+        .filter(Boolean);
+    } catch {
+      // Not a git checkout: no docs to match against
+    }
+    // The index still lists a doc deleted but not yet staged
+    claudeMdTexts = docs
+      .filter((doc) => existsSync(path.join(root, doc)))
+      .map((doc) => [doc, readFileSync(path.join(root, doc), "utf8")]);
+  }
+  return claudeMdTexts;
+};
+
+let repoFiles: string[] | undefined;
+const getRepoFiles = (): string[] => {
+  if (!repoFiles) {
+    try {
+      repoFiles = execFileSync(
+        "git",
+        ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        { encoding: "utf8", cwd: root },
+      )
+        .split("\0")
+        .filter((file) => file && existsSync(path.join(root, file)));
+    } catch {
+      repoFiles = [];
+    }
+  }
+  return repoFiles;
+};
+
+// The fewest parent directories that tell the file apart from others of the
+// same name, as index.ts or package.json have, since the bare name then says
+// nothing about which one a doc means. Undefined when no path suffix does.
+const distinguishingDirectories = (p: string): string | undefined => {
+  const segments = p.split("/");
+  const others = getRepoFiles().filter((file) => file !== p);
+  for (let count = 1; count <= segments.length; count++) {
+    const suffix = segments.slice(-count).join("/");
+    if (
+      others.every((file) => !(file === suffix || file.endsWith(`/${suffix}`)))
+    ) {
+      return segments
+        .slice(-count, -1)
+        .map((dir) => `${dir}/`)
+        .join("");
+    }
+  }
+  return undefined;
+};
+
+const escapeRegExp = (text: string): string => {
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+};
+
+// Asks git rather than the disk: a folder left behind by rm, or holding only
+// ignored build output, is gone from the repo all the same. The index still
+// lists a file deleted but not yet staged, hence the existence check.
+const holdsNoFiles = (dir: string): boolean => {
+  try {
+    return execFileSync(
+      "git",
+      [
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--",
+        // A name like [id] would otherwise be read as a wildcard
+        `:(literal)${dir}`,
+      ],
+      { encoding: "utf8", cwd: root },
+    )
+      .split("\0")
+      .filter(Boolean)
+      .every((file) => !existsSync(path.join(root, file)));
+  } catch {
+    return false;
+  }
+};
+
+// The directories a deletion emptied, which docs name rather than their files
+const removedDirectories = (p: string): string[] => {
+  const removed: string[] = [];
+  for (
+    let dir = path.posix.dirname(p);
+    dir !== "." && holdsNoFiles(dir);
+    dir = path.posix.dirname(dir)
+  ) {
+    removed.push(path.posix.basename(dir));
+  }
+  return removed;
+};
+
+// Bounded on both sides, so config.ts does not match vitest.config.ts and a
+// stem does not match its test file, while a full stop ending a sentence is fine
+const anyNameRegExp = (names: string[]): RegExp | undefined => {
+  if (names.length === 0) {
+    return undefined;
+  }
+  return new RegExp(
+    String.raw`(^|[^\w.-])(${names.map(escapeRegExp).join("|")})($|[^\w.-]|\.(?!\w))`,
+    "m",
+  );
+};
+
+// A deletion is reported only to the docs naming it, and a removed directory is
+// looked for only in its area's doc, since names like "utils" appear everywhere
+const docsMentioning = (p: string, owner: string): string[] => {
+  const fileName = path.posix.basename(p);
+  const stem = fileName.replace(/\.[^.]+$/, "");
+  // A one-case stem like "clock" or "README" reads as prose, so only camelCase
+  const names = [fileName, ...(/[a-z][A-Z]/.test(stem) ? [stem] : [])];
+  const directories = distinguishingDirectories(p);
+  const fileWord = anyNameRegExp(
+    names.map((name) => `${directories ?? ""}${name}`),
+  );
+  const directoryWord = anyNameRegExp(removedDirectories(p));
+  return getClaudeMdTexts()
+    .filter(
+      ([doc, text]) =>
+        // A name nothing tells apart, such as the root package.json, is
+        // looked for only in its area's doc
+        ((directories !== undefined || doc === owner) &&
+          fileWord?.test(text)) ||
+        (doc === owner && directoryWord?.test(text)),
+    )
+    .map(([doc]) => doc);
+};
+
 interface Change {
   area: string;
   path: string;
@@ -123,8 +274,8 @@ interface Change {
 const changes: Change[] = [];
 for (const { code, path: filePath } of getGitChanges(root)) {
   if (!isStructural(code, filePath)) continue;
-  const area = ownerOf(filePath);
-  if (!area) continue;
+  const owner = ownerOf(filePath);
+  if (!owner) continue;
   const kind =
     code === "??"
       ? "added"
@@ -135,12 +286,15 @@ for (const { code, path: filePath } of getGitChanges(root)) {
           : isPackageJson(filePath)
             ? "scripts/deps changed"
             : "added";
-  changes.push({ area, path: filePath, kind });
+  const areas = kind === "deleted" ? docsMentioning(filePath, owner) : [owner];
+  for (const area of areas) {
+    changes.push({ area, path: filePath, kind });
+  }
 }
 
 if (changes.length === 0) process.exit(0);
 
-// Per-session de-dupe: remind at most once per owning CLAUDE.md per session
+// Per-session de-dupe: remind at most once per doc per session
 const stateDir = path.join(tmpdir(), "konsti-claudemd-hook");
 const stateFile = path.join(
   stateDir,
@@ -174,9 +328,9 @@ const lines = freshAreas.map((area) => {
 
 const reason =
   "Documentation check before finishing. This session made structural changes that " +
-  "these CLAUDE.md files may need to reflect:\n" +
+  "these docs may need to reflect:\n" +
   lines.join("\n") +
-  "\n\nReview the listed CLAUDE.md file(s). If any documented directory structure, " +
+  "\n\nReview the listed doc(s). If any documented directory structure, " +
   "available scripts/commands, key files, or conventions are now inaccurate or incomplete, " +
   "update them concisely. If the docs are already accurate, make no changes and finish. " +
   "Do not document transient implementation detail or rewrite for style.";
