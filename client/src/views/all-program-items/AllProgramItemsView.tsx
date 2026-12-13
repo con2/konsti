@@ -30,7 +30,6 @@ import {
 import { useTimeNow } from "client/utils/useTimeNow";
 import {
   selectActiveProgramItems,
-  selectHiddenProgramItems,
   setActiveProgramTypes,
 } from "client/views/admin/adminSlice";
 import { AllProgramItemsList } from "client/views/all-program-items/components/AllProgramItemsList";
@@ -63,7 +62,6 @@ export const AllProgramItemsView = (): ReactElement => {
 
   const timeNow = useTimeNow();
   const activeProgramItems = useAppSelector(selectActiveProgramItems);
-  const hiddenProgramItems = useAppSelector(selectHiddenProgramItems);
   const signups = useAppSelector(
     (state) => state.allProgramItems.directSignups,
   );
@@ -81,20 +79,6 @@ export const AllProgramItemsView = (): ReactElement => {
     useState<StartingTimeOption>(getSavedStartingTime());
 
   const [debouncedSearchTerm] = useDebounce(searchTerm, 300);
-
-  // Keep the original program item references stable (no per-item object
-  // spread) so the memoized list row can bail out when the same item persists
-  // across a program type change
-  const activeVisibleProgramItems: readonly ProgramItem[] = useMemo(() => {
-    const hiddenIds = new Set(
-      hiddenProgramItems.map(
-        (hiddenProgramItem) => hiddenProgramItem.programItemId,
-      ),
-    );
-    return activeProgramItems.filter(
-      (programItem) => !hiddenIds.has(programItem.programItemId),
-    );
-  }, [activeProgramItems, hiddenProgramItems]);
 
   // Track fullness separately from the program item objects (an O(1) id lookup)
   const fullProgramItemIds: ReadonlySet<string> = useMemo(() => {
@@ -115,11 +99,7 @@ export const AllProgramItemsView = (): ReactElement => {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(false);
-  }, [
-    /* effect dep */ activeProgramItems,
-    /* effect dep */ hiddenProgramItems,
-    /* effect dep */ signups,
-  ]);
+  }, [/* effect dep */ activeProgramItems, /* effect dep */ signups]);
 
   useEffect(() => {
     sessionStorage.setItem(
@@ -129,12 +109,12 @@ export const AllProgramItemsView = (): ReactElement => {
 
     if (debouncedSearchTerm.length === 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFilteredProgramItems(activeVisibleProgramItems);
+      setFilteredProgramItems(activeProgramItems);
       setLoading(false);
       return;
     }
 
-    const programItemsFilteredBySearchTerm = activeVisibleProgramItems.filter(
+    const programItemsFilteredBySearchTerm = activeProgramItems.filter(
       (activeProgramItem) => {
         const cleanedSearchTerm = debouncedSearchTerm
           .toLocaleLowerCase()
@@ -154,7 +134,7 @@ export const AllProgramItemsView = (): ReactElement => {
 
     setFilteredProgramItems(programItemsFilteredBySearchTerm);
     setLoading(false);
-  }, [debouncedSearchTerm, activeVisibleProgramItems]);
+  }, [debouncedSearchTerm, activeProgramItems]);
 
   useEffect(() => {
     if (!programTypeQueryParamValue) {

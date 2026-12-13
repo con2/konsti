@@ -155,7 +155,6 @@ export const translationFI = {
   favoriteProgramItems: "Suosikit",
   lotterySignups: "Arvontaan ilmoittautumiset",
   directSignups: "Ilmoittautumiset",
-  hiddenProgramItems: "Piilotetut ohjelmanumerot",
   error: {
     usernameTaken: "Nimimerkki on jo olemassa",
     invalidSerial: "Virheellinen rekisteröintikoodi",
@@ -196,7 +195,6 @@ export const translationFI = {
   noFutureDirectSignups:
     "Ei ilmoittautumisia tulevaan ohjelmaan. Voit ilmoittautua Kaikki ohjelma -näkymässä.",
   showAllProgramItems: "Näytä myös mennyt ohjelma",
-  noHiddenProgramItems: "Ei piilotettuja ohjelmanumeroita",
   noSignupQuestions: "Ei ilmoittautumisten lisätietokysymystä",
   signupQuestions: "Ilmoittautumisen lisätietokysymykset",
   signupError: {

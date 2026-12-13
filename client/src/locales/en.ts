@@ -156,7 +156,6 @@ export const translationEN = {
   favoriteProgramItems: "Favorites",
   lotterySignups: "Lottery sign-ups",
   directSignups: "Sign-ups",
-  hiddenProgramItems: "Hidden program items",
   error: {
     usernameTaken: "Username already taken",
     invalidSerial: "Invalid registration code",
@@ -195,7 +194,6 @@ export const translationEN = {
   noFutureDirectSignups:
     "No sign-ups for upcoming program items. You can sign up in the All Program view.",
   showAllProgramItems: "Also show past program items",
-  noHiddenProgramItems: "No hidden program items",
   noSignupQuestions: "No sign-up questions",
   signupQuestions: "Sign-up questions",
   signupError: {
