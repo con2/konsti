@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { addMinutes, subHours } from "date-fns";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
+import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
   testProgramItem,
   testProgramItem2,
@@ -27,6 +27,17 @@ import {
 } from "server/test/mock-data/mockUser";
 import { createEventLogItems } from "server/test/test-data-generation/generators/createEventLogItems";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+
+// A batch of the test's own, so the tests don't depend on the live event configuring one
+const mockBatch = (): { parentId: string; batchStartTime: string } => {
+  const parentId = "test-batch-parent";
+  const batchStartTime = testProgramItem.startTime;
+  mockParentStartTime({
+    programItem: { ...testProgramItem, parentId },
+    parentStartTime: batchStartTime,
+  });
+  return { parentId, batchStartTime };
+};
 
 beforeEach(async () => {
   await db.connectToDb(globalThis.__MONGO_URI__, randomUUID());
@@ -165,9 +176,7 @@ test("records the lottery it simulates, so a later programme import does not pas
 });
 
 test("a batched lottery decides one slot for the whole batch", async () => {
-  const [parentId, batchStartTime] = [
-    ...config.event().startTimesByParentIds,
-  ][0];
+  const { parentId, batchStartTime } = mockBatch();
   const firstStartTime = addMinutes(new Date(batchStartTime), 30).toISOString();
   const secondStartTime = addMinutes(
     new Date(batchStartTime),
@@ -204,9 +213,7 @@ test("a batched lottery decides one slot for the whole batch", async () => {
 });
 
 test("a rejection from a batched lottery names the span the lottery covered", async () => {
-  const [parentId, batchStartTime] = [
-    ...config.event().startTimesByParentIds,
-  ][0];
+  const { parentId, batchStartTime } = mockBatch();
   const firstStartTime = addMinutes(new Date(batchStartTime), 30).toISOString();
   const secondStartTime = addMinutes(
     new Date(batchStartTime),
@@ -218,7 +225,12 @@ test("a rejection from a batched lottery names the span the lottery covered", as
   await saveUser(mockUser2);
   // Both program items are full, so the slot is a loss whichever way the coin flip lands
   const batchProgramItems = [
-    { ...testProgramItem, parentId, startTime: firstStartTime },
+    {
+      ...testProgramItem,
+      parentId,
+      startTime: firstStartTime,
+      endTime: lastEndTime,
+    },
     {
       ...testProgramItem2,
       parentId,
