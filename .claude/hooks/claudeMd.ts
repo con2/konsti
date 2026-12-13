@@ -8,8 +8,9 @@ import { getProjectRoot } from "./nodeTool.ts";
 // Stop hook: when a session makes structural changes (files added/renamed/
 // deleted, or a package.json edited beyond minor and patch version bumps),
 // remind Claude to review the relevant CLAUDE.md before finishing - for a
-// deletion, the docs that name it. Pure in-file edits are ignored on purpose -
-// CLAUDE.md documents structure, scripts, and conventions, not line-level logic.
+// deletion, the docs that name it, and for a rename, those as well as its
+// area's. Pure in-file edits are ignored on purpose - CLAUDE.md documents
+// structure, scripts, and conventions, not line-level logic.
 
 interface StopHookInput {
   session_id?: string;
@@ -272,7 +273,7 @@ interface Change {
 }
 
 const changes: Change[] = [];
-for (const { code, path: filePath } of getGitChanges(root)) {
+for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
   if (!isStructural(code, filePath)) continue;
   const owner = ownerOf(filePath);
   if (!owner) continue;
@@ -286,9 +287,18 @@ for (const { code, path: filePath } of getGitChanges(root)) {
           : isPackageJson(filePath)
             ? "scripts/deps changed"
             : "added";
-  const areas = kind === "deleted" ? docsMentioning(filePath, owner) : [owner];
-  for (const area of areas) {
-    changes.push({ area, path: filePath, kind });
+  const oldOwner = oldPath ? ownerOf(oldPath) : null;
+  // A doc naming a renamed file names it by the path it had
+  const areas =
+    kind === "deleted"
+      ? docsMentioning(filePath, owner)
+      : kind === "renamed" && oldPath && oldOwner
+        ? [owner, ...docsMentioning(oldPath, oldOwner)]
+        : [owner];
+  const shownPath =
+    kind === "renamed" && oldPath ? `${oldPath} -> ${filePath}` : filePath;
+  for (const area of new Set(areas)) {
+    changes.push({ area, path: shownPath, kind });
   }
 }
 
