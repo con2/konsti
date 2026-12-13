@@ -13,8 +13,6 @@ import { testProgramItem } from "shared/tests/testProgramItem";
 import { SignupQuestionType } from "shared/types/models/settings";
 import { AdminPage } from "playwright/pages/AdminPage";
 import { LoginPage } from "playwright/pages/LoginPage";
-import { ProgramItemPage } from "playwright/pages/ProgramItemPage";
-import { ProgramListPage } from "playwright/pages/ProgramListPage";
 import {
   addProgramItems,
   login,
@@ -315,65 +313,4 @@ test("Admin can trigger an assignment run", async ({ page, request }) => {
 
   // The admin view shows the assignment result, confirming the run completed
   await expect(adminPage.assignmentResult).toBeVisible();
-});
-
-test("Hide program item", async ({ page, request }) => {
-  await populateDb(request, {
-    clean: true,
-    users: true,
-    admin: true,
-  });
-  await addProgramItems(request, [
-    {
-      ...testProgramItem,
-      startTime: new Date(signupsOpenTime()).toISOString(),
-    },
-  ]);
-  await postTestSettings(request, {
-    testTime: signupsOpenTime(),
-  });
-
-  await login(page, request, { username: "admin", password: "test" });
-  await page.goto("/");
-
-  const programList = new ProgramListPage(page);
-  const programItemPage = new ProgramItemPage(page);
-
-  // Hide first program item
-  await programList.waitForItems();
-  const firstProgramItem = programList.firstItem();
-
-  const hiddenProgramItemTitle = await firstProgramItem.title.textContent();
-  if (!hiddenProgramItemTitle) {
-    // eslint-disable-next-line no-restricted-syntax
-    throw new Error("Program item title was null");
-  }
-
-  await firstProgramItem.title.click();
-
-  await programItemPage.hide();
-
-  // Go back to program list to verify program list is empty
-  await programItemPage.goBack();
-  await expect(programItemPage.main).toContainText(
-    "No program items found, please check your search conditions.",
-  );
-
-  // Go to admin page and verify hidden program item is listed
-  await programItemPage.navigation.gotoAdmin();
-  await expect(
-    page.getByRole("link", { name: hiddenProgramItemTitle }),
-  ).toBeVisible();
-
-  // Unhide the program item again
-  await page.getByRole("link", { name: hiddenProgramItemTitle }).click();
-  await programItemPage.show();
-  // The button flips back once the update has persisted
-  await expect(programItemPage.hideButton).toBeVisible();
-
-  await page.goto("/");
-  await programList.waitForItems();
-  await expect(programList.firstItem().title).toHaveText(
-    hiddenProgramItemTitle,
-  );
 });

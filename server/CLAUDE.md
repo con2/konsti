@@ -219,25 +219,21 @@ The fixtures and both algorithms draw from randomness (faker, `n()`, and the PAD
 
 ## Program Item Cancellation Types
 
-A program item can effectively "go away" in five distinct ways; each has different data-cleanup semantics:
+A program item can effectively "go away" in four distinct ways; each has different data-cleanup semantics:
 
 1. **Cancelled** — `state: "cancelled"` in DB. Item stays visible (so users know it was cancelled).
 2. **Deleted** — the program item document is removed from the DB entirely. All related records (lottery sign-ups, favorites, direct sign-ups, etc.) should also be removed.
 3. **Sign-up type changed** — item stays in DB with `state: "accepted"`, but `signupType` is no longer `KONSTI` (e.g. moved to `OTHER`). No new Konsti sign-ups possible.
 4. **Program type changed to non-lottery** — item stays in DB with `state: "accepted"` and `signupType: "konsti"`, but `programType` is no longer in `twoPhaseSignupProgramTypes` (e.g. changed from `TABLETOP_RPG` to `OTHER`). Lottery is no longer meaningful for this item; use `isLotterySignupProgramItem` to detect this state.
-5. **Hidden** — the program item's ID is in `Settings.hiddenProgramItemIds`. Item stays in DB unchanged but disappears from every attendee-facing view, so a spot in one can no longer be seen or given up. Unlike the four above this is an admin settings change, not a programme import.
 
-Cleanup rules (admin-import path, `notify: true`; hidden is the settings path, see below):
+Cleanup rules (admin-import path, `notify: true`):
 
-| Case               | Lottery sign-up                                            | Direct sign-up    | Favorite          |
-| ------------------ | ---------------------------------------------------------- | ----------------- | ----------------- |
-| Cancelled          | Preserve if lottery already ran, otherwise remove + notify | Remove + notify   | Keep              |
-| Deleted            | Remove + notify                                            | Remove + notify   | Remove + notify   |
-| SignupType change  | Preserve if lottery already ran, otherwise remove + notify | Remove + notify   | Keep              |
-| ProgramType change | Preserve if lottery already ran, otherwise remove + notify | Keep (no notify)  | Keep              |
-| Hidden             | Remove, no notify, no lottery-run gate                     | Remove, no notify | Remove, no notify |
-
-**Hiding is the odd one out on both counts.** It runs from `removeHiddenProgramItemsFromUsers` (`server/src/features/settings/utils/`) on every `POST` to the hidden-items setting, not from `saveProgramItems`, and it is the only cleanup path that removes records without writing an event log item or queueing an email — see "a direct sign-up is never deleted automatically" in [`docs/en/lottery-design-rules.md`](../docs/en/lottery-design-rules.md), which records the silence as a known gap. It also removes lottery sign-ups without asking `getLotterySignupEnded`, which is the one place that does not hold the preservation rule the other four do. Unhiding restores nothing: the records are gone.
+| Case               | Lottery sign-up                                            | Direct sign-up   | Favorite        |
+| ------------------ | ---------------------------------------------------------- | ---------------- | --------------- |
+| Cancelled          | Preserve if lottery already ran, otherwise remove + notify | Remove + notify  | Keep            |
+| Deleted            | Remove + notify                                            | Remove + notify  | Remove + notify |
+| SignupType change  | Preserve if lottery already ran, otherwise remove + notify | Remove + notify  | Keep            |
+| ProgramType change | Preserve if lottery already ran, otherwise remove + notify | Keep (no notify) | Keep            |
 
 Lottery sign-up cleanup lives in `removeCancelledDeletedProgramItemsFromUsers` (`server/src/features/assignment/utils/removeInvalidProgramItemsFromUsers.ts`); preservation is gated on `getLotterySignupEnded`, which the move and pass-over cleanups ask too - see "a lottery sign-up is never deleted once its lottery has run" in [`docs/en/lottery-design-rules.md`](../docs/en/lottery-design-rules.md). **The window is never the only question asked**, because it is derived from the program item's **current** start time and a reschedule onto a later slot reopens a closed one: each removal asks `lotteryRanForProgramItem` beside it, over the **stored** program item, since the incoming Kompassi programme carries no marks. `removeOverlapLotterySignups` (the run's own cleanup, driven by `removeLotterySignupsStrategy`) asks the marks (`lotteryRanForStartTime`, and `passedOverForLottery` for an item no lottery will take) and not the window - it picks sign-ups by start time, so what it has to recognize is a program item some other run has already decided. Its own program items are not marked yet, so it also spares the ones the run starts (`getStartingProgramItems`), a batch's later items included. `removePassedOverLotterySignups` needs neither addition: `getPassedOverProgramItems` has already excluded every item carrying a mark. A **deleted** program item is the one case that cannot be asked, since there is no start time left to derive the answer from, so its sign-ups always go. **Because those sign-ups are preserved, the assignment has to exclude cancelled program items itself** - `isAssignableProgramItem` in `prepareAssignmentParams` requires `State.ACCEPTED`, without which a re-run would place attendees into a program item that isn't happening. Direct sign-up cleanup lives in `handleCancelledDeletedProgramItems` (`server/src/features/program-item/programItemUtils.ts`); it does not touch direct sign-ups for programType-only changes because the item still exists and still uses Konsti sign-up (direct sign-up remains valid whether the lottery has run or not). The lottery-signup path deduplicates event log entries when a user has both a lottery and a direct sign-up for the same item, so there's no double notification.
 

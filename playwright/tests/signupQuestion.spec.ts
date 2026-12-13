@@ -1,8 +1,12 @@
 import { APIRequestContext, expect, test } from "@playwright/test";
-import { LoginProvider } from "shared/config/eventConfigTypes";
+import {
+  EventSignupStrategy,
+  LoginProvider,
+} from "shared/config/eventConfigTypes";
 import {
   hoursIntoEvent,
   signupsOpenTime,
+  twoPhaseProgramItem,
 } from "shared/tests/programItemFixtures";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import {
@@ -94,6 +98,30 @@ test("Admin cancels the question form and deletes a saved question", async ({
 
   await programItemPage.deleteSignupQuestionButton.click();
   await expect(programItemPage.addSignupQuestionButton).toBeVisible();
+});
+
+test("Admin sees no admin actions on a lottery program item without a sign-up question", async ({
+  page,
+  request,
+}) => {
+  await populateDb(request, { clean: true, users: true, admin: true });
+  // Lottery sign-up is open for this hour, so the program item takes lottery
+  // sign-ups and offers no sign-up question to add
+  await addProgramItems(request, [twoPhaseProgramItem(hoursIntoEvent(3))]);
+  await postSettings(request, {
+    signupStrategy: EventSignupStrategy.LOTTERY_AND_DIRECT,
+  });
+  await postTestSettings(request, { testTime: signupsOpenTime() });
+  await login(page, request, { username: "admin", password: "test" });
+  await page.goto(`/program/item/${testProgramItem.programItemId}`);
+
+  const programItemPage = new ProgramItemPage(page);
+
+  await expect(programItemPage.title).toBeVisible();
+  // The admin session has loaded, so a missing card is not a missing login
+  await programItemPage.navigation.open();
+  await expect(programItemPage.navigation.adminLink).toBeVisible();
+  await expect(programItemPage.adminActionsHeading).toBeHidden();
 });
 
 test("User answers a public text sign-up question on direct sign-up", async ({

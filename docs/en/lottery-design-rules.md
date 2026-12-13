@@ -542,14 +542,12 @@ lottery sign-up at the start time.
 ## 12. A direct sign-up is never deleted automatically unless keeping it would be incoherent
 
 A direct sign-up is the attendee's own commitment, and Konsti removing one without being asked is a
-cost to avoid at nearly any price. Five things delete one automatically, and each has to be able to
+cost to avoid at nearly any price. Four things delete one automatically, and each has to be able to
 say why keeping it would make no sense:
 
 - The program item was deleted from the programme, so the sign-up refers to nothing.
 - It was cancelled, so there is nothing left to turn up to.
 - It stopped using Konsti sign-up, so Konsti is no longer where its attendee list is kept.
-- An admin hid it, so it is gone from every view the attendee has - they can no longer see the spot
-  they hold, or give it up.
 - The lottery just gave the attendee a spot at the same start time, which they cannot attend
   alongside the one they hold ([rule 10][10]).
 
@@ -566,13 +564,7 @@ spot that is no longer there.
 first and discovering afterwards that the new spot did not fit would leave the attendee with
 neither, which is the worst outcome available.
 
-**Hiding is the one that says nothing, and that is a gap rather than a decision.** The other three
-programme changes each write their own event log item and queue an email; hiding removes the
-sign-ups silently, and unhiding does not bring them back, so the attendee is left to notice that
-something has gone from their own programme. Closing it means giving hiding an action of its own,
-the way each of the others has one.
-
-Adding a sixth automatic deletion site should be treated as a design change, not an implementation
+Adding a fifth automatic deletion site should be treated as a design change, not an implementation
 detail.
 
 ## 13. A lottery sign-up is never deleted once its lottery has run
@@ -588,14 +580,13 @@ The line is `getLotterySignupEnded`, the moment lottery sign-up closes and the r
 time. It is a negated comparison on purpose, so a start time that cannot be resolved reads as ended:
 these are unattended deletions, and the direction they fail in has to be the one that keeps.
 
-**Six places remove a lottery sign-up, and the guarantee has to hold at each.** The programme import
+**Five places remove a lottery sign-up, and the guarantee has to hold at each.** The programme import
 classifies the four changes above and removes what they invalidate; a move is handled separately, as
 is a program item passed over for holding sign-ups. Joining a group gives up the sign-ups the member
-was still waiting on ([rule 3][3]). Hiding removes them whatever their lottery has done, which is the
-second exception below. And a run removes the remaining sign-ups of the attendees it places, either
-the ones overlapping the spot just won or all their upcoming ones, according to the event's
-configured strategy ([rule 16][16]). Adding a seventh should be treated as a design change, not an implementation
-detail.
+was still waiting on ([rule 3][3]). And a run removes the remaining sign-ups of the attendees it
+places, either the ones overlapping the spot just won or all their upcoming ones, according to the
+event's configured strategy ([rule 16][16]). Adding a sixth should be treated as a design change, not
+an implementation detail.
 
 **The attendee cannot take one back either.** A record that survives only until its holder tidies it
 away is not much of a record, so `removeLotterySignup` refuses once the sign-up window has closed.
@@ -620,20 +611,13 @@ their lottery is behind them and its outcome has already reached them, so a sign
 record they have no decision left to make about. What the program item offers them now is on its own
 page. A message here would be Konsti raising something the attendee has finished with.
 
-**Two exceptions. The first is about what can be asked rather than what is wanted.** A program item
+**One exception, and it is about what can be asked rather than what is wanted.** A program item
 deleted from the programme is gone, so there is no start time left to work out whether its lottery
 had run, and its sign-ups are removed as [rule 12][12] removes direct sign-ups for it - they refer to
 nothing. A sign-up's own `signedToStartTime` is not a safe substitute: for a batched program item it
 is the attendee's hour rather than the hour the lottery ran at, so it would answer the question
 wrongly in the direction that deletes. Cancelling a program item, which keeps it in the programme,
 is the route that preserves both the item and the sign-ups.
-
-**The second is hiding, and it is a gap rather than a decision.** An admin hiding a program item
-removes the lottery sign-ups it carries whatever their lottery has done, without asking
-`getLotterySignupEnded` and without telling anyone. The first exception's excuse does not cover it:
-a hidden program item is still in the programme, so the question can be asked here - it simply is
-not. Unhiding brings nothing back, and the dump the event leaves behind is missing exactly the rows
-this rule exists to keep. [Rule 12][12] records the same gap on the direct sign-up side.
 
 **The window is never asked on its own.** `getLotterySignupEnded` derives it from the program item's
 current start time, so one lotteried at an early slot and then moved to a later one would read as
@@ -817,8 +801,6 @@ made before the save rather than held across it. The schedules keep the two apar
 update never fires at the lottery's minutes, so this takes an update running for over five minutes
 or an admin's update landing in the same moment. A single attempt that holds the lock past its
 five-minute stale timeout no longer holds updates back, because the lock then counts as abandoned.
-And hiding a program item is not held back at all: it is a settings change rather than a programme
-update, and removes the hidden item's sign-ups whether or not a lottery is placing attendees in it.
 
 ## Known gaps
 
@@ -836,14 +818,9 @@ what closing it would take.
   finished with keeps its direct sign-up open.
 - [Rule 11][11] - the lottery sign-up form's warning names a single held spot where several are
   possible.
-- [Rule 12][12] - hiding a program item removes the direct sign-ups it carries silently, and unhiding
-  brings nothing back.
-- [Rule 13][13] - hiding a program item removes the lottery sign-ups it carries whatever their
-  lottery has done.
 - [Rule 14][14] - a retried run sends a second rejection to everyone the first attempt turned down.
 - [Rule 17][17] - an update already saving when a lottery takes the lock is not stopped.
 - [Rule 17][17] - a run holding the lock past its stale timeout no longer holds updates back.
-- [Rule 17][17] - hiding a program item is not held back while a lottery runs.
 
 [1]: #1-an-always-open-program-item-sits-outside-the-lottery-entirely
 [2]: #2-a-ranking-is-at-most-three-program-items-at-a-start-time-each-at-a-different-priority

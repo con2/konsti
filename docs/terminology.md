@@ -26,7 +26,6 @@ A plain-language glossary of Konsti terms.
 
 - **Cancelled** - the item is marked as cancelled but stays visible, so users know it was cancelled.
 - **Deleted** - the item is removed from the database entirely, along with its sign-ups and favorites.
-- **Hidden** - hidden by an admin so users can't see it. The item is still in the database.
 
 ## Events
 

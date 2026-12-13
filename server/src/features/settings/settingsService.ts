@@ -1,7 +1,6 @@
 import {
   DeleteSignupQuestionResponse,
   GetSettingsResponse,
-  PostHiddenResponse,
   PostSettingsRequest,
   PostSettingsResponse,
   PostSignupQuestionResponse,
@@ -10,11 +9,9 @@ import { SignupQuestion } from "shared/types/models/settings";
 import {
   delSignupQuestion,
   findOrCreateSettings,
-  saveHidden,
   saveSettings,
   saveSignupQuestion,
 } from "server/features/settings/settingsRepository";
-import { removeHiddenProgramItemsFromUsers } from "server/features/settings/utils/removeHiddenProgramItemsFromUsers";
 
 export const fetchSettings = async (): Promise<GetSettingsResponse> => {
   const findSettingsResult = await findOrCreateSettings();
@@ -43,37 +40,6 @@ export const fetchSettings = async (): Promise<GetSettingsResponse> => {
     signupStrategy: settings.signupStrategy,
     loginProvider: settings.loginProvider,
     emailNotificationTrigger: settings.emailNotificationTrigger,
-  };
-};
-
-export const storeHidden = async (
-  hiddenProgramItemIds: readonly string[],
-): Promise<PostHiddenResponse> => {
-  const settingsResult = await saveHidden(hiddenProgramItemIds);
-  if (!settingsResult.ok) {
-    return {
-      message: "Update hidden failure",
-      status: "error",
-      errorId: "unknown",
-    };
-  }
-
-  const settings = settingsResult.value;
-
-  const removeHiddenProgramItemsFromUsersResult =
-    await removeHiddenProgramItemsFromUsers(settings.hiddenProgramItemIds);
-  if (!removeHiddenProgramItemsFromUsersResult.ok) {
-    return {
-      message: "Update hidden failure",
-      status: "error",
-      errorId: "unknown",
-    };
-  }
-
-  return {
-    message: "Update hidden success",
-    status: "success",
-    hiddenProgramItemIds: settings.hiddenProgramItemIds,
   };
 };
 

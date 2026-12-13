@@ -8,12 +8,7 @@ import {
 } from "shared/config/eventConfigTypes";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import {
-  testProgramItem,
-  testProgramItem2,
-} from "shared/tests/testProgramItem";
-import {
   DeleteSignupQuestionRequest,
-  PostHiddenResponse,
   PostSettingsResponse,
   PostSignupQuestionRequest,
   SettingsPayload,
@@ -26,26 +21,10 @@ import {
 } from "shared/types/models/settings";
 import { UserGroup } from "shared/types/models/user";
 import {
-  findDirectSignups,
-  findUserDirectSignups,
-  saveDirectSignup,
-} from "server/features/direct-signup/directSignupRepository";
-import { saveProgramItems } from "server/features/program-item/programItemRepository";
-import {
   createSettings,
   findOrCreateSettings,
-  saveHidden,
   saveSignupQuestion,
 } from "server/features/settings/settingsRepository";
-import { saveFavorite } from "server/features/user/favorite-program-item/favoriteProgramItemRepository";
-import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
-import {
-  mockLotterySignups,
-  mockPostDirectSignupRequest,
-  mockPostDirectSignupRequest2,
-  mockUser,
-} from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { closeServer, startServer } from "server/utils/server";
@@ -201,90 +180,6 @@ describe(`POST ${ApiEndpoint.SETTINGS}`, () => {
     const clearedSettings = clearedResponse.body as SettingsPayload;
     expect(clearedSettings.adminMessageFi).toEqual("");
     expect(clearedSettings.adminMessageEn).toEqual("");
-  });
-});
-
-describe(`POST ${ApiEndpoint.HIDDEN}`, () => {
-  test("should return 401 without valid authorization", async () => {
-    const response = await request(server).post(ApiEndpoint.HIDDEN);
-    expect(response.status).toEqual(401);
-  });
-
-  test("should remove hidden program item from users", async () => {
-    await saveProgramItems([testProgramItem, testProgramItem2]);
-    await saveUser(mockUser);
-    await saveLotterySignups({
-      username: mockUser.username,
-      lotterySignups: mockLotterySignups,
-    });
-    await saveDirectSignup(mockPostDirectSignupRequest);
-    await saveDirectSignup(mockPostDirectSignupRequest2);
-    await saveFavorite({
-      username: mockUser.username,
-      favoriteProgramItemIds: [
-        testProgramItem.programItemId,
-        testProgramItem2.programItemId,
-      ],
-    });
-
-    const response = await request(server)
-      .post(ApiEndpoint.HIDDEN)
-      .send({ hiddenProgramItemIds: [testProgramItem.programItemId] })
-      .set(authorizedAs(UserGroup.ADMIN, "admin"));
-
-    expect(response.status).toEqual(200);
-
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(updatedUser?.lotterySignups.length).toEqual(1);
-    expect(updatedUser?.lotterySignups[0].programItemId).toEqual(
-      testProgramItem2.programItemId,
-    );
-    expect(updatedUser?.favoriteProgramItemIds.length).toEqual(1);
-
-    const signups = unsafelyUnwrap(
-      await findUserDirectSignups(mockUser.username),
-    );
-    expect(signups.length).toEqual(1);
-    expect(signups[0].userSignups[0].username).toEqual(mockUser.username);
-  });
-
-  test("should clean but not remove direct sign-up document when program item is hidden", async () => {
-    await saveProgramItems([testProgramItem]);
-    await saveUser(mockUser);
-    await saveDirectSignup(mockPostDirectSignupRequest);
-
-    const signupsBefore = unsafelyUnwrap(await findDirectSignups());
-    expect(signupsBefore).toHaveLength(1);
-    expect(signupsBefore[0].userSignups).toHaveLength(1);
-    expect(signupsBefore[0].count).toEqual(1);
-
-    await request(server)
-      .post(ApiEndpoint.HIDDEN)
-      .send({ hiddenProgramItemIds: [testProgramItem.programItemId] })
-      .set(authorizedAs(UserGroup.ADMIN, "admin"));
-
-    const signupsAfter = unsafelyUnwrap(await findDirectSignups());
-    expect(signupsAfter).toHaveLength(1);
-    expect(signupsAfter[0].userSignups).toEqual([]);
-    expect(signupsAfter[0].count).toEqual(0);
-  });
-
-  test("should succeed when clearing the hidden program item list", async () => {
-    await saveProgramItems([testProgramItem]);
-    await saveHidden([testProgramItem.programItemId]);
-
-    const response = await request(server)
-      .post(ApiEndpoint.HIDDEN)
-      .send({ hiddenProgramItemIds: [] })
-      .set(authorizedAs(UserGroup.ADMIN, "admin"));
-
-    expect(response.status).toEqual(200);
-
-    const body = response.body as PostHiddenResponse;
-    expect(body.status).toEqual("success");
-
-    const settings = unsafelyUnwrap(await findOrCreateSettings());
-    expect(settings.hiddenProgramItemIds).toEqual([]);
   });
 });
 

@@ -27,8 +27,6 @@ export const translationFI = {
     showInfo: "Näytä tiedot",
     back: "Takaisin",
     unfavorite: "Poista suosikeista",
-    hideProgramItem: "Piilota ohjelmanumero",
-    showProgramItem: "Poista piilotus",
     createGroup: "Luo ryhmä",
     joinGroup: "Liity ryhmään",
     createGroupConfirmation: "Luo",

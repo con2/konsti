@@ -28,8 +28,6 @@ export const translationEN = {
     showInfo: "Show info",
     back: "Back",
     unfavorite: "Remove from favorites",
-    hideProgramItem: "Hide program item",
-    showProgramItem: "Unhide program item",
     createGroup: "Create group",
     joinGroup: "Join group",
     createGroupConfirmation: "Create",
