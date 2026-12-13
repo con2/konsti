@@ -1,3 +1,4 @@
+import { KompassiError } from "shared/types/api/errors";
 import { db } from "server/db/mongodb";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { getProgramItemsForEvent } from "server/features/program-item/programItemService";
@@ -46,11 +47,15 @@ const initializeDatabase = async (): Promise<void> => {
     logger.info("Download program items from Kompassi");
 
     const programItemsResult = await getProgramItemsForEvent();
-    if (!programItemsResult.ok) {
+    if (programItemsResult.ok) {
+      unsafelyUnwrap(await saveProgramItems(programItemsResult.value));
+    } else if (programItemsResult.error === KompassiError.NO_PROGRAM_ITEMS) {
+      // The database is set up before the event's program is published
+      logger.warn("No program items in Kompassi yet, skipping program items");
+    } else {
       // eslint-disable-next-line no-restricted-syntax -- Data generation script
       throw new Error("Unable to load Kompassi program items");
     }
-    unsafelyUnwrap(await saveProgramItems(programItemsResult.value));
   }
 
   // This will create default settings
