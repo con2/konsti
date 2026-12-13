@@ -457,6 +457,7 @@ export default defineConfig([
 
       // @typescript-eslint
       "@typescript-eslint/no-unnecessary-type-arguments": "off", // Doesn't work with API types <Response,Request>
+      "@typescript-eslint/no-unsafe-class-instance-assignment": "off", // Mongoose and winston types declare classes for plain option objects and dates
     },
   },
 
