@@ -12,7 +12,8 @@ import {
   vi,
 } from "vitest";
 import { config } from "shared/config";
-import { eventConfig } from "shared/config/eventConfig";
+import { eventConfig as liveEventConfig } from "shared/config/eventConfig";
+import { eventConfig as tracon2026EventConfig } from "shared/config/past-events/tracon2026";
 import { ProgramItem } from "shared/types/models/programItem";
 import { LotterySignup } from "shared/types/models/user";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
@@ -41,9 +42,11 @@ import { startCronJobs } from "server/utils/cron";
 import { stopCronJobs } from "server/utils/cronInstance";
 import { logger } from "server/utils/logger";
 
-// Both jobs run here against the live event config and the event's own Kompassi dump rather
-// than fixtures, because that is where the two can disagree: a parent hour that stopped lining
-// up with its sub-sessions, or a renamed slug, leaves each of them individually correct.
+// Both jobs run here against an event's own config and its own Kompassi dump rather than
+// fixtures, because that is where the two can disagree: a parent hour that stopped lining up
+// with its sub-sessions, or a renamed slug, leaves each of them individually correct
+const kompassiFile = "program-tracon-2026.json";
+const eventConfig = { ...liveEventConfig, ...tracon2026EventConfig };
 
 // The batch under test is the event's own first one
 const [batchParentId, batchStartTime] = [
@@ -69,13 +72,14 @@ beforeEach(async () => {
   seedRandomness();
   infoLoggerSpy = vi.spyOn(logger, "info");
 
-  // The live event config, not the stub the shared test setup applies: the batch under test is
-  // this event's own, and only here do its parent hours line up with the dump's sub-sessions
+  // The dump's own event config, not the stub the shared test setup applies: the batch under
+  // test is that event's own, and only there do its parent hours line up with the dump's
+  // sub-sessions
   vi.spyOn(config, "event").mockReturnValue(eventConfig);
   vi.spyOn(config, "server").mockReturnValue({
     ...config.server(),
     useLocalProgramFile: true,
-    localKompassiFile: "program-tracon-2026.json",
+    localKompassiFile: kompassiFile,
     autoUpdateProgramEnabled: false,
     autoAssignAttendeesEnabled: false,
     programUpdateInterval: everySecond,
