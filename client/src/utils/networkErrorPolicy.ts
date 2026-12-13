@@ -1,6 +1,10 @@
 import { config } from "shared/config";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
-import { BackendError, BackendErrorType } from "client/types/errorTypes";
+import {
+  ApiErrorType,
+  BackendError,
+  BackendErrorType,
+} from "client/types/errorTypes";
 import { fetchWithTimeout } from "client/utils/fetchWithTimeout";
 import { onPageResume } from "client/utils/pageLifecycle";
 import { store } from "client/utils/store";
@@ -201,7 +205,7 @@ export const showApiError = (
 ): void => {
   store.dispatch(
     addError({
-      errorKey: BackendErrorType.API_ERROR,
+      errorKey: ApiErrorType.API_ERROR,
       method,
       url,
       errorReason: getErrorReason(status),

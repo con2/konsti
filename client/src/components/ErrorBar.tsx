@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { DismissibleBanner } from "client/components/DismissibleBanner";
 import { HighlightStyle } from "client/components/componentStyles";
-import { BackendErrorType } from "client/types/errorTypes";
+import { ApiErrorType } from "client/types/errorTypes";
 import { useAppDispatch, useAppSelector } from "client/utils/hooks";
 import { removeError } from "client/views/admin/adminSlice";
 
@@ -20,7 +20,7 @@ export const ErrorBar = (): ReactElement | null => {
     // Errors are stored as translation keys so removal matching survives
     // language switches; translate here at render time
     const message =
-      error.errorKey === BackendErrorType.API_ERROR
+      error.errorKey === ApiErrorType.API_ERROR
         ? t(error.errorKey, {
             method: error.method,
             url: error.url,
