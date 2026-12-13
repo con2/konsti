@@ -108,6 +108,12 @@ beforeEach(async () => {
     directSignupAlwaysOpenIds: ["1234"],
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG, ProgramType.LARP],
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.OVERLAP,
+    activeProgramTypes: [
+      ProgramType.TABLETOP_RPG,
+      ProgramType.WORKSHOP,
+      ProgramType.BOARDGAME,
+      ProgramType.FLEAMARKET,
+    ],
   });
   await db.connectToDb(globalThis.__MONGO_URI__, randomUUID());
 });
