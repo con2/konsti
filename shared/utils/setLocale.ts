@@ -20,9 +20,12 @@ const finnish: DateFnsLocale = {
   localize: {
     ...fi.localize,
     day: (value: Day, options?: LocalizeFnOptions): string =>
-      options?.width === "abbreviated"
-        ? fi.localize.day(value, { ...options, width: "short" })
-        : fi.localize.day(value, options),
+      fi.localize.day(
+        value,
+        options?.width === "abbreviated"
+          ? { ...options, width: "short" }
+          : options,
+      ),
   },
 };
 
