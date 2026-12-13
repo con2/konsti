@@ -3,9 +3,9 @@ import { Server } from "node:http";
 import { addMinutes } from "date-fns";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import { PostEmailTestRequest } from "shared/test-types/api/testData";
+import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
   testProgramItem,
   testProgramItem2,
@@ -18,6 +18,17 @@ import { EmailSender } from "server/features/notifications/email";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { authorizedAs } from "server/test/utils/authorizedAs";
 import { closeServer, startServer } from "server/utils/server";
+
+// A batch of the test's own, so the tests don't depend on the live event configuring one
+const mockBatch = (): { parentId: string; batchStartTime: string } => {
+  const parentId = "test-batch-parent";
+  const batchStartTime = testProgramItem.startTime;
+  mockParentStartTime({
+    programItem: { ...testProgramItem, parentId },
+    parentStartTime: batchStartTime,
+  });
+  return { parentId, batchStartTime };
+};
 
 let server: Server;
 
@@ -99,9 +110,7 @@ describe(`POST ${ApiEndpoint.EMAIL_TEST}`, () => {
   test("should send the batched rejection for a batch parent ID", async () => {
     // A batched lottery's rejection names a span rather than one hour, so it has no single
     // program item to test through - the parent the batch is configured under stands in
-    const [parentId, batchStartTime] = [
-      ...config.event().startTimesByParentIds,
-    ][0];
+    const { parentId, batchStartTime } = mockBatch();
     const firstStartTime = addMinutes(
       new Date(batchStartTime),
       30,
@@ -109,7 +118,12 @@ describe(`POST ${ApiEndpoint.EMAIL_TEST}`, () => {
     const lastEndTime = addMinutes(new Date(batchStartTime), 90).toISOString();
 
     await saveProgramItems([
-      { ...testProgramItem, parentId, startTime: firstStartTime },
+      {
+        ...testProgramItem,
+        parentId,
+        startTime: firstStartTime,
+        endTime: lastEndTime,
+      },
       {
         ...testProgramItem2,
         parentId,
@@ -138,7 +152,7 @@ describe(`POST ${ApiEndpoint.EMAIL_TEST}`, () => {
   });
 
   test("should refuse a batch parent ID for a message that is not the rejection", async () => {
-    const [parentId] = [...config.event().startTimesByParentIds][0];
+    const { parentId } = mockBatch();
     await saveProgramItems([{ ...testProgramItem, parentId }]);
 
     const requestBody: PostEmailTestRequest = {

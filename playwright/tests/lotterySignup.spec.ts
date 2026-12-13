@@ -604,6 +604,10 @@ test("Did not receive spot in a lottery covering several starting times", async 
   page,
   request,
 }) => {
+  test.skip(
+    config.event().startTimesByParentIds.size === 0,
+    "Event has no batched lottery",
+  );
   // A batched lottery decides several starting times in one run, so its rejection names the
   // whole span instead of the parent hour the run was scheduled at
   const [parentId, parentStartTime] = [
@@ -712,6 +716,10 @@ test("Receive spot in a lottery covering several starting times", async ({
   page,
   request,
 }) => {
+  test.skip(
+    config.event().startTimesByParentIds.size === 0,
+    "Event has no batched lottery",
+  );
   // A batched run decides several starting times at once, but a spot belongs to the hour its own
   // program item starts - the hour the attendee turns up - and not to the hour the batch ran at
   const [parentId, parentStartTime] = [
