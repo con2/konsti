@@ -14,16 +14,16 @@ import svgr from "vite-plugin-svgr";
 import {
   clientCoverageExclude,
   clientCoverageInclude,
-} from "../scripts/coverageGlobs";
-import { resolvePortOffset } from "../scripts/portOffset";
+} from "../scripts/coverageGlobs.ts";
+import { resolvePortOffset } from "../scripts/portOffset.ts";
 import {
   sentryApplicationKeyProperty,
   sentryConfig,
-} from "../shared/config/sentryConfig";
+} from "../shared/config/sentryConfig.ts";
 /* eslint-enable @typescript-eslint/no-restricted-imports */
-import { assertSentryStamp } from "./src/vitePlugins/assertSentryStampPlugin";
-import { coverageCollector } from "./src/vitePlugins/coverageCollectorPlugin";
-import { preloadBootChunks } from "./src/vitePlugins/preloadBootChunksPlugin";
+import { assertSentryStamp } from "./src/vitePlugins/assertSentryStampPlugin.ts";
+import { coverageCollector } from "./src/vitePlugins/coverageCollectorPlugin.ts";
+import { preloadBootChunks } from "./src/vitePlugins/preloadBootChunksPlugin.ts";
 
 const SENTRY_PROJECT_BY_MODE: Record<string, string> = {
   production: "konsti-frontend-prod",
