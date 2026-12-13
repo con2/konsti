@@ -16,7 +16,7 @@ export interface ClientConfig {
 
 export const clientConfig: ClientConfig = {
   // Event settings
-  showAboutPageInProgress: false,
+  showAboutPageInProgress: true,
   showAnnouncement: false,
   activeLanguages: [Language.FINNISH, Language.ENGLISH, Language.SWEDISH],
 
