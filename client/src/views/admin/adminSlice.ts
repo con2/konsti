@@ -233,16 +233,3 @@ export const selectActiveProgramItems = createSelector(
     );
   },
 );
-
-const selectHiddenProgramItemIds = (state: RootState): readonly string[] =>
-  state.admin.hiddenProgramItemIds;
-
-export const selectHiddenProgramItems: (state: RootState) => ProgramItem[] =
-  createSelector(
-    [selectProgramItems, selectHiddenProgramItemIds],
-    (programItems, hiddenProgramItemIds) => {
-      return programItems.filter((programItem) =>
-        hiddenProgramItemIds.includes(programItem.programItemId),
-      );
-    },
-  );

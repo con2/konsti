@@ -4,7 +4,7 @@ import { capitalize, first, unique } from "remeda";
 import styled, { css } from "styled-components";
 import { config } from "shared/config";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
-import { ProgramItem, SignupType } from "shared/types/models/programItem";
+import { SignupType } from "shared/types/models/programItem";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
 import {
   getDirectSignupPhaseStarted,
@@ -18,7 +18,6 @@ import { ButtonStyle } from "client/components/componentStyles";
 import { useAppDispatch, useAppSelector } from "client/utils/hooks";
 import { useTimeFormatters } from "client/utils/useTimeFormatters";
 import { useTimeNow } from "client/utils/useTimeNow";
-import { selectHiddenProgramItems } from "client/views/admin/adminSlice";
 import {
   submitAssignment,
   submitEmailTest,
@@ -28,7 +27,6 @@ import {
 } from "client/views/admin/adminThunks";
 import { AdminMessageEditor } from "client/views/admin/components/AdminMessageEditor";
 import { EmailNotificationTriggerSelector } from "client/views/admin/components/EmailNotificationTriggerSelector";
-import { HiddenProgramItemsList } from "client/views/admin/components/HiddenProgramItemsList";
 import { LoginProviderSelector } from "client/views/admin/components/LoginProviderSelector";
 import { SignupQuestionList } from "client/views/admin/components/SignupQuestionList";
 import { SignupStrategySelector } from "client/views/admin/components/SignupStrategySelector";
@@ -41,7 +39,6 @@ export const AdminView = (): ReactElement => {
   const appOpen = useAppSelector((state) => state.admin.appOpen);
   const adminMessageFi = useAppSelector((state) => state.admin.adminMessageFi);
   const adminMessageEn = useAppSelector((state) => state.admin.adminMessageEn);
-  const hiddenProgramItems = useAppSelector(selectHiddenProgramItems);
   const signupQuestions = useAppSelector(
     (state) => state.admin.signupQuestions,
   );
@@ -65,28 +62,8 @@ export const AdminView = (): ReactElement => {
         !config.event().noKonstiSignupIds.includes(programItem.programItemId),
     );
 
-  const getVisibleProgramItems = (): readonly ProgramItem[] => {
-    const visibleProgramItems: ProgramItem[] = [];
-
-    for (const programItem of lotteryProgramItems) {
-      let match = false;
-
-      for (const hiddenProgramItem of hiddenProgramItems) {
-        if (programItem.programItemId === hiddenProgramItem.programItemId) {
-          match = true;
-          break;
-        }
-      }
-      if (!match) {
-        visibleProgramItems.push(programItem);
-      }
-    }
-    return visibleProgramItems;
-  };
-
-  const visibleProgramItems = getVisibleProgramItems();
   const startTimes = unique(
-    visibleProgramItems.map((programItem) =>
+    lotteryProgramItems.map((programItem) =>
       getProgramItemStartTime(programItem),
     ),
   ).sort((a, b) => a.localeCompare(b));
@@ -100,7 +77,7 @@ export const AdminView = (): ReactElement => {
   // skips the starting times already past that line - during an event most of the list is. Past
   // times stay in the list rather than being hidden, to be picked deliberately.
   const upcomingStartTimes = new Set(
-    visibleProgramItems
+    lotteryProgramItems
       .filter(
         (programItem) => !getDirectSignupPhaseStarted(programItem, timeNow),
       )
@@ -352,8 +329,6 @@ export const AdminView = (): ReactElement => {
       <SignupStrategySelector />
 
       <LoginProviderSelector />
-
-      <HiddenProgramItemsList hiddenProgramItems={hiddenProgramItems} />
 
       <SignupQuestionList
         signupQuestions={signupQuestions}
