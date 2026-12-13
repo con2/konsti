@@ -16,6 +16,8 @@ export const eventConfig: Partial<EventConfig> = {
   assignmentAlgorithm: AssignmentAlgorithm.RANDOM_PADG,
   enableGroups: true,
 
+  activeLanguages: [Language.FINNISH, Language.ENGLISH],
+
   twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG, ProgramType.LARP],
 
   eventStartTime: "2023-11-04T08:00:00Z", // Sat 10:00 GMT+2

@@ -6,7 +6,11 @@ import {
   LoginProvider,
   RemoveLotterySignupsStrategy,
 } from "shared/config/eventConfigTypes";
-import { ProgramType, SignupType } from "shared/types/models/programItem";
+import {
+  Language,
+  ProgramType,
+  SignupType,
+} from "shared/types/models/programItem";
 import { SignupQuestionType } from "shared/types/models/settings";
 
 // Event days
@@ -36,6 +40,8 @@ export const eventConfig: Partial<EventConfig> = {
     ProgramType.OTHER_GAMING,
     ProgramType.OTHER,
   ],
+
+  activeLanguages: [Language.FINNISH, Language.ENGLISH, Language.SWEDISH],
 
   twoPhaseSignupProgramTypes: [
     ProgramType.TABLETOP_RPG,

@@ -6,7 +6,11 @@ import {
   LoginProvider,
   RemoveLotterySignupsStrategy,
 } from "shared/config/eventConfigTypes";
-import { ProgramType, SignupType } from "shared/types/models/programItem";
+import {
+  Language,
+  ProgramType,
+  SignupType,
+} from "shared/types/models/programItem";
 
 // Event days
 const friday = "2025-09-05";
@@ -30,6 +34,8 @@ export const eventConfig: Partial<EventConfig> = {
   programGuideUrlFi: "https://tracon.fi/opas",
 
   activeProgramTypes: [ProgramType.TABLETOP_RPG, ProgramType.FLEAMARKET],
+
+  activeLanguages: [Language.FINNISH],
 
   twoPhaseSignupProgramTypes: [ProgramType.FLEAMARKET],
 

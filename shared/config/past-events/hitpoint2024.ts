@@ -29,6 +29,8 @@ export const eventConfig: Partial<EventConfig> = {
     ProgramType.WORKSHOP,
   ],
 
+  activeLanguages: [Language.FINNISH, Language.ENGLISH],
+
   twoPhaseSignupProgramTypes: [
     ProgramType.TABLETOP_RPG,
     ProgramType.LARP,
