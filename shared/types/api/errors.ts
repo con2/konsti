@@ -27,6 +27,7 @@ export enum MongoDbError {
 export enum KompassiError {
   UNKNOWN_ERROR = "unknownError",
   NO_PROGRAM_ITEMS = "noProgramItems",
+  NO_VALID_PROGRAM_ITEMS = "noValidProgramItems",
   INVALID_RESPONSE = "invalidResponse",
 }
 

@@ -39,7 +39,7 @@ export const getProgramItemsFromKompassi = async (): Promise<
   }
 
   if (eventProgramItems.length === 0) {
-    logger.error(new Error("No program items found"));
+    logger.warn("No program items found in Kompassi");
     return makeErrorResult(KompassiError.NO_PROGRAM_ITEMS);
   }
 
@@ -48,7 +48,7 @@ export const getProgramItemsFromKompassi = async (): Promise<
   const programItems = getProgramItemsFromFullProgram(eventProgramItems);
 
   return programItems.length === 0
-    ? makeErrorResult(KompassiError.NO_PROGRAM_ITEMS)
+    ? makeErrorResult(KompassiError.NO_VALID_PROGRAM_ITEMS)
     : makeSuccessResult(programItems);
 };
 
