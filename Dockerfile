@@ -1,6 +1,6 @@
 # Pinned by digest, refresh with yarn update-images
-# Built 2026-11-11 on Alpine 3.24.4
-ARG NODE_IMAGE=node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+# Built 2026-12-09 on Alpine 3.25.0
+ARG NODE_IMAGE=node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
 
 ### BASE
 FROM ${NODE_IMAGE} AS base
