@@ -6,7 +6,6 @@ import { AppRoutes } from "client/app/AppRoutes";
 import { HistoryProvider } from "client/app/HistoryProvider";
 import { prefetchLazyViews } from "client/app/lazyViews";
 import { AdminMessageBanner } from "client/components/AdminMessageBanner";
-import { Announcement } from "client/components/Announcement";
 import { AppUpdateBanner } from "client/components/AppUpdateBanner";
 import { ErrorBar } from "client/components/ErrorBar";
 import { FirstLogin } from "client/components/FirstLogin";
@@ -22,7 +21,7 @@ import { getIconLibrary } from "client/utils/icons";
 import { whenIdle } from "client/utils/whenIdle";
 import { NotificationBar } from "client/views/event-log/NotificationBar";
 
-const { loadedSettings, showTestValues, showAnnouncement } = config.client();
+const { loadedSettings, showTestValues } = config.client();
 
 const App = (): ReactElement => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -81,7 +80,6 @@ const App = (): ReactElement => {
               <AdminMessageBanner />
               <NotificationBar />
             </StickyBars>
-            {showAnnouncement && <Announcement />}
             <AppContainer>
               {/* Boundaries for the lazily loaded views, placed here rather
                   than around the whole app so a slow chunk or a render error in
