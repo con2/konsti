@@ -10,8 +10,8 @@ import { ProgramType, SignupType } from "shared/types/models/programItem";
 
 // Event days
 const friday = "2027-07-30";
-const saturday = "2026-07-31";
-const sunday = "2026-08-01";
+const saturday = "2027-07-31";
+const sunday = "2027-08-01";
 
 export const eventConfig: EventConfig = {
   // Event info
@@ -44,8 +44,8 @@ export const eventConfig: EventConfig = {
   ],
 
   eventStartTime: `${friday}T12:00:00Z`, // Fri 15:00 GMT+3
-  preConventionWeekSignupStartTime: "2026-07-13T17:00:00Z", // Mon 13.7. 20:00 GMT+3
-  mainEventProgramVisibleTime: "2026-07-23T15:00:00Z", // Thu 23.7. 18:00 GMT+3
+  preConventionWeekSignupStartTime: "2027-07-19T17:00:00Z", // Mon 19.7. 20:00 GMT+3
+  mainEventProgramVisibleTime: "2027-07-29T15:00:00Z", // Thu 29.7. 18:00 GMT+3
 
   directSignupWindows: {
     tournament: [
