@@ -32,7 +32,6 @@ export const fetchSettings = async (): Promise<GetSettingsResponse> => {
     // the time baked into the served frontend, and a later one means the
     // polling client predates the running deployment
     appBuildTime: process.env.APP_BUILD_TIME ?? "",
-    hiddenProgramItemIds: settings.hiddenProgramItemIds,
     appOpen: settings.appOpen,
     adminMessageFi: settings.adminMessageFi,
     adminMessageEn: settings.adminMessageEn,

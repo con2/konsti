@@ -105,7 +105,6 @@ describe(`POST ${ApiEndpoint.SETTINGS}`, () => {
 
     // Full update
     const testSettings: Settings = {
-      hiddenProgramItemIds: [],
       appOpen: true,
       adminMessageFi: "",
       adminMessageEn: "",

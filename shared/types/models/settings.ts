@@ -32,7 +32,6 @@ export const SignupQuestionSchema = z.object({
 export type SignupQuestion = z.infer<typeof SignupQuestionSchema>;
 
 export const SettingsSchema = z.object({
-  hiddenProgramItemIds: z.array(z.string()),
   appOpen: z.boolean(),
   adminMessageFi: z.string().max(ADMIN_MESSAGE_LENGTH_MAX),
   adminMessageEn: z.string().max(ADMIN_MESSAGE_LENGTH_MAX),

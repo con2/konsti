@@ -23,7 +23,6 @@ const getInitialActiveProgramTypes = (): readonly ProgramType[] => {
 
 const initialState = (): AdminState => {
   return {
-    hiddenProgramItemIds: [],
     activeAssignmentTime: "",
     appOpen: true,
     adminMessageFi: "",
@@ -62,7 +61,6 @@ const adminSlice = createSlice({
     ): AdminState {
       return {
         ...state,
-        hiddenProgramItemIds: action.payload.hiddenProgramItemIds,
         appOpen: action.payload.appOpen,
         adminMessageFi: action.payload.adminMessageFi,
         adminMessageEn: action.payload.adminMessageEn,

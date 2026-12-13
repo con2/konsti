@@ -85,8 +85,6 @@ const sentryReduxEnhancer = createReduxEnhancer({
       admin: {
         ...state?.admin,
         // Config data - not interesting
-        hiddenProgramItemIds: `Hidden program items count: ${state?.admin?.hiddenProgramItemIds?.length}`,
-        // Config data - not interesting
         signupQuestions: `Signup questions count: ${state?.admin?.signupQuestions?.length}`,
         // Contains user sign-up messages - helper user only
         signupMessages: `Signup messages count: ${state?.admin?.signupMessages?.length}`,
