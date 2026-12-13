@@ -1,4 +1,4 @@
-import { ChangeEvent, ReactElement, useEffect, useState } from "react";
+import { ChangeEvent, ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import {
@@ -39,7 +39,6 @@ export const AdminActionCard = ({
   );
 
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [hasSignupQuestion, setHasSignupQuestion] = useState<boolean>(false);
   const [isPrivateSignupQuestion, setIsPrivateSignupQuestion] =
     useState<boolean>(false);
   const [signupQuestionInputFi, setSignupQuestionInputFi] =
@@ -53,18 +52,10 @@ export const AdminActionCard = ({
     SignupQuestionSelectOption[]
   >([]);
 
-  useEffect(() => {
-    // Check if sign-up question exists
-    if (
-      signupQuestions.some(
-        (signupQuestion) =>
-          signupQuestion.programItemId === programItem.programItemId,
-      )
-    ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHasSignupQuestion(true);
-    }
-  }, [programItem.programItemId, signupQuestions]);
+  const hasSignupQuestion = signupQuestions.some(
+    (signupQuestion) =>
+      signupQuestion.programItemId === programItem.programItemId,
+  );
 
   const deleteSignupQuestion = async (): Promise<void> => {
     setSubmitting(true);
@@ -76,8 +67,6 @@ export const AdminActionCard = ({
     if (error) {
       // eslint-disable-next-line no-console
       console.log(`deleteSignupQuestion error: ${error}`);
-    } else {
-      setHasSignupQuestion(false);
     }
 
     setSubmitting(false);
@@ -119,8 +108,6 @@ export const AdminActionCard = ({
     if (error) {
       // eslint-disable-next-line no-console
       console.log(`addSignupQuestion error: ${error}`);
-    } else {
-      setHasSignupQuestion(true);
     }
 
     setSubmitting(false);
