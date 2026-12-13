@@ -27,7 +27,7 @@ export const NotInGroupActions = ({ disabled }: Props): ReactElement => {
   const [showJoinGroup, setShowJoinGroup] = useState<boolean>(false);
   const [joinGroupValue, setJoinGroupValue] = useState<string>("");
   const [serverError, setServerError] = useState<
-    PostJoinGroupErrorMessage | PostCreateGroupErrorMessage | null
+    `${PostJoinGroupErrorMessage | PostCreateGroupErrorMessage}` | null
   >(null);
 
   const openCreateGroup = (): void => {

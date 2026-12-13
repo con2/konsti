@@ -70,7 +70,7 @@ i18next, English + Finnish. Locale files: `client/src/locales/{en,fi}.ts` (deepl
 **Dynamic key patterns to know about:**
 
 - Template-built keys: `t(\`programType.${type}\`)`, `t(\`attendeeTypePlural.${getAttendeeType(programType)}\`)`. The detector tracks these as wildcard skeletons (`programType.\*`).
-- Keys held as TS enum values: `enum PostLotterySignupErrorMessage { UNKNOWN = "signupError.generic", ... }`. Easy to miss with a naive grep for `t("…")`. The detector handles this by matching any string literal against the known key set.
+- Keys held as TS enum values: `enum PostLotterySignupErrorMessage { UNKNOWN = "signupError.generic", ... }`. Easy to miss with a naive grep for `t("…")`. The detector handles this by matching any string literal against the known key set. A value passed to `t()` that can come from **two different** enums must be typed as their string values (`` `${EnumA | EnumB}` ``): i18next's strict interpolation types cannot infer the key from a union of enum types and reject the call.
 
 `yarn find-unused-translation-keys` reports unused keys (exits 1 if any). Wired into `yarn lint` and the CI lint job. The event-log views (`views/event-log/`) render the program-item cancellation actions described in [server/CLAUDE.md](../server/CLAUDE.md) via `eventLogActions.*` keys.
 

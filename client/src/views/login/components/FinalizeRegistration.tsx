@@ -55,7 +55,7 @@ export const FinalizeRegistration = (
   const isKompassiAccount = kompassiId !== "";
 
   const [serverError, setServerError] = useState<
-    KompassiVerifyErrorMessage | UpdateUserEmailAddressErrorMessage | null
+    `${KompassiVerifyErrorMessage | UpdateUserEmailAddressErrorMessage}` | null
   >(null);
 
   const [emailNotificationsEnabled, setEmailNotificationsEnabled] =

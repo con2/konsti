@@ -72,7 +72,7 @@ export const ProgramItemLotterySignup = ({
   const [signupFormOpen, setSignupFormOpen] = useState(false);
   const [cancelSignupFormOpen, setCancelSignupFormOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<
-    ClientError | DeleteLotterySignupErrorMessage | null
+    `${ClientError | DeleteLotterySignupErrorMessage}` | null
   >(null);
 
   const removeLotterySignup = async (
