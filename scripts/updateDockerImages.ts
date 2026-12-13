@@ -31,7 +31,7 @@ const imageReference =
 
 const contextLine = /^\s*# Built \d{4}-\d{2}-\d{2}( on Alpine \S+)?$/u;
 
-const docker = (args: string[], stderr: "inherit" | "ignore"): string => {
+const docker = (args: string[], stderr: "inherit" | "pipe"): string => {
   return execFileSync("docker", args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", stderr],
@@ -83,22 +83,49 @@ const resolveCreated = (pinned: string): string | undefined => {
   return typeof created === "string" ? created.slice(0, 10) : undefined;
 };
 
-// Runs the image, which pulls it for the host platform. An image without the
-// Alpine release file gets no release in its context line
-const resolveAlpineRelease = (pinned: string): string | undefined => {
+const reportDockerFailure = (pinned: string, error: unknown): void => {
+  const stderr =
+    error instanceof Error && "stderr" in error
+      ? String(error.stderr).trim()
+      : "";
+  console.error(
+    `Could not read the Alpine release of ${pinned}: ${stderr || String(error)}`,
+  );
+  process.exitCode = 1;
+};
+
+// Undefined when the image is not Alpine, null when Docker failed and nothing
+// is known
+const resolveAlpineRelease = (pinned: string): string | undefined | null => {
+  // Pulled on its own because docker run exits 1 when the daemon is
+  // unreachable, just as cat does for a missing file
+  try {
+    docker(["pull", "--quiet", pinned], "pipe");
+  } catch (error) {
+    reportDockerFailure(pinned, error);
+    return null;
+  }
   try {
     return docker(
       ["run", "--rm", "--entrypoint", "cat", pinned, "/etc/alpine-release"],
-      "ignore",
+      "pipe",
     );
-  } catch {
-    return undefined;
+  } catch (error) {
+    const status =
+      error instanceof Error && "status" in error ? error.status : undefined;
+    // cat exits 1 for a missing file and docker run exits 127 without a cat
+    if (status === 1 || status === 127) {
+      return undefined;
+    }
+    reportDockerFailure(pinned, error);
+    return null;
   }
 };
 
 interface Pin {
   digest: string;
-  // Undefined when the registry gave no created date; the line is then left as is
+  // Undefined when the build date or Alpine release could not be read; the line
+  // is then left as is
   context: string | undefined;
 }
 
@@ -116,7 +143,7 @@ const describe = (reference: string): Pin => {
     }
     const alpine = resolveAlpineRelease(pinned);
     const context =
-      created === undefined
+      created === undefined || alpine === null
         ? undefined
         : `# Built ${created}${alpine ? ` on Alpine ${alpine}` : ""}`;
     pin = { digest, context };
@@ -150,7 +177,7 @@ for (const file of files) {
       output.push(`${indent}${context}`);
     }
 
-    const summary = context?.slice("# ".length) ?? "no build date";
+    const summary = context?.slice("# ".length) ?? "context line kept";
     if (currentDigest === `@${digest}`) {
       console.log(`unchanged ${reference} (${summary})`);
       output.push(line);
