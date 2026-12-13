@@ -9,48 +9,69 @@ import {
 import { ProgramType, SignupType } from "shared/types/models/programItem";
 
 // Event days
-const friday = "2026-09-04";
-const saturday = "2026-09-05";
+const friday = "2027-07-30";
+const saturday = "2026-07-31";
+const sunday = "2026-08-01";
 
 export const eventConfig: EventConfig = {
   // Event info
-  eventName: EventName.TRACON,
-  eventYear: "2026",
+  eventName: EventName.ROPECON,
+  eventYear: "2027",
 
   // Event settings
-  enableRevolvingDoor: false,
-  enableTagDropdown: false,
-  assignmentAlgorithm: AssignmentAlgorithm.RANDOM,
+  enableRevolvingDoor: true,
+  enableTagDropdown: true,
+  assignmentAlgorithm: AssignmentAlgorithm.RANDOM_PADG,
   enableGroups: true,
-  removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.ALL_UPCOMING,
-  programGuideUrlFi: "https://tracon.fi/opas",
-  programGuideUrlEn: "https://tracon.fi/opas",
+  removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.OVERLAP,
+  programGuideUrlFi: "https://ropecon.fi/opas",
+  programGuideUrlEn: "https://ropecon.fi/en/guide",
 
   activeProgramTypes: [
     ProgramType.TABLETOP_RPG,
+    ProgramType.LARP,
     ProgramType.WORKSHOP,
-    ProgramType.BOARDGAME,
-    ProgramType.FLEAMARKET,
+    ProgramType.TOURNAMENT,
+    ProgramType.OTHER_GAMING,
+    ProgramType.OTHER,
   ],
 
-  twoPhaseSignupProgramTypes: [ProgramType.FLEAMARKET],
-
-  // Event start at 15:00 GMT+3 but lottery sign-ups start at 08:00 GMT+3
-  eventStartTime: `${friday}T05:00:00Z`, // Fri 08:00 GMT+3
-  preConventionWeekSignupStartTime: null,
-  mainEventProgramVisibleTime: null,
-
-  directSignupWindows: {},
-
-  rollingDirectSignupProgramTypes: [
+  twoPhaseSignupProgramTypes: [
     ProgramType.TABLETOP_RPG,
+    ProgramType.LARP,
     ProgramType.WORKSHOP,
-    ProgramType.BOARDGAME,
+    ProgramType.OTHER_GAMING,
   ],
-  enableRollingDirectSignupPreviousDay: true,
-  rollingDirectSignupEarliestStartTime: `${friday}T09:00:00Z`, // Fri 12:00 GMT+3
 
-  hideParticipantListProgramTypes: [ProgramType.FLEAMARKET],
+  eventStartTime: `${friday}T12:00:00Z`, // Fri 15:00 GMT+3
+  preConventionWeekSignupStartTime: "2026-07-13T17:00:00Z", // Mon 13.7. 20:00 GMT+3
+  mainEventProgramVisibleTime: "2026-07-23T15:00:00Z", // Thu 23.7. 18:00 GMT+3
+
+  directSignupWindows: {
+    tournament: [
+      // Friday
+      {
+        signupWindowStart: `${friday}T12:00:00Z`, // Fri 15:00 GMT+3
+        signupWindowClose: `${friday}T21:00:00Z`, // Fri 24:00 GMT+3
+      },
+      // Saturday
+      {
+        signupWindowStart: `${friday}T15:00:00Z`, // Fri 18:00 GMT+3
+        signupWindowClose: `${saturday}T21:00:00Z`, // Sat 24:00 GMT+3
+      },
+      // Sunday
+      {
+        signupWindowStart: `${saturday}T15:00:00Z`, // Sat 18:00 GMT+3
+        signupWindowClose: `${sunday}T21:00:00Z`, // Sun 24:00 GMT+3
+      },
+    ],
+  },
+
+  rollingDirectSignupProgramTypes: [ProgramType.OTHER],
+  enableRollingDirectSignupPreviousDay: true,
+  rollingDirectSignupEarliestStartTime: `${friday}T12:00:00Z`, // Fri 15:00 GMT+3
+
+  hideParticipantListProgramTypes: [],
 
   // These program items have their sign-up always open even if sign-up mode is set to lottery
   directSignupAlwaysOpenIds: [],
@@ -84,28 +105,15 @@ export const eventConfig: EventConfig = {
   phaseGap: 15, // minutes
 
   // Use fixed time to open all lottery sign-ups for the whole event
-  fixedLotterySignupTime: `${friday}T05:00:00Z`, // Fri 08:00 GMT+3
+  fixedLotterySignupTime: null,
 
   // Program items with parentId use startTime configured here
-  startTimesByParentIds: new Map([
-    [
-      "kirpputori-perjantai-alkuilta",
-      `${friday}T13:00:00Z`, // Fri 16:00 GMT+3
-    ],
-    [
-      "kirpputori-perjantai-loppuilta",
-      `${friday}T16:00:00Z`, // Fri 19:00 GMT+3
-    ],
-    [
-      "kirpputori-lauantai",
-      `${saturday}T06:30:00Z`, // Sat 09:30 GMT+3
-    ],
-  ]),
+  startTimesByParentIds: new Map(),
 
   // What sign-up type is set if sign-up type is missing
-  defaultSignupType: SignupType.KONSTI,
+  defaultSignupType: SignupType.MISSING,
 
   // Default DB values
   defaultSignupStrategy: EventSignupStrategy.LOTTERY_AND_DIRECT,
-  defaultLoginProvider: LoginProvider.KOMPASSI,
+  defaultLoginProvider: LoginProvider.LOCAL_KOMPASSI,
 };

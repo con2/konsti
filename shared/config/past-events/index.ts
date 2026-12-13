@@ -14,6 +14,7 @@ import { eventConfig as ropecon2026 } from "shared/config/past-events/ropecon202
 import { eventConfig as solmukohta2024 } from "shared/config/past-events/solmukohta2024";
 import { eventConfig as tracon2024 } from "shared/config/past-events/tracon2024";
 import { eventConfig as tracon2025 } from "shared/config/past-events/tracon2025";
+import { eventConfig as tracon2026 } from "shared/config/past-events/tracon2026";
 
 export interface PastEvent {
   // The datafile directory the event's dump lives in, which is not always the event
@@ -41,6 +42,7 @@ export const pastEvents: readonly PastEvent[] = [
   { datafileDir: "ropecon", year: "2025", eventConfig: ropecon2025 },
   { datafileDir: "tracon", year: "2025", eventConfig: tracon2025 },
   { datafileDir: "ropecon", year: "2026", eventConfig: ropecon2026 },
+  { datafileDir: "tracon", year: "2026", eventConfig: tracon2026 },
 ];
 
 // What `--event` takes, which is the dump's location rather than the event's name
