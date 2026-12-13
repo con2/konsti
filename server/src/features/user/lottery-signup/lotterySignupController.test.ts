@@ -25,7 +25,6 @@ import {
   savePassedOverForLottery,
   saveProgramItems,
 } from "server/features/program-item/programItemRepository";
-import { saveHidden } from "server/features/settings/settingsRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
 import { findUser, saveUser } from "server/features/user/userRepository";
 import {
@@ -322,36 +321,6 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const body = response.body as PostLotterySignupError;
     expect(body.status).toEqual("error");
     expect(body.message).toEqual("Program item is cancelled");
-  });
-
-  test("should return error when program item is hidden", async () => {
-    vi.setSystemTime(
-      subMinutes(
-        new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
-      ).toISOString(),
-    );
-
-    await saveProgramItems([testProgramItem]);
-    await saveUser(mockUser);
-    await saveHidden([testProgramItem.programItemId]);
-
-    const signup: PostLotterySignupRequest = {
-      programItemId: testProgramItem.programItemId,
-      priority: 1,
-    };
-    const response = await request(server)
-      .post(ApiEndpoint.LOTTERY_SIGNUP)
-      .send(signup)
-      .set(authorizedAs(UserGroup.USER, mockUser.username));
-    expect(response.status).toEqual(200);
-
-    const body = response.body as PostLotterySignupError;
-    expect(body.status).toEqual("error");
-    expect(body.errorId).toEqual("hidden");
-
-    const modifiedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(modifiedUser?.lotterySignups).toHaveLength(0);
   });
 
   test("should return error when program item doesn't use Konsti sign-up", async () => {

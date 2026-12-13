@@ -70,7 +70,7 @@ the lottery no longer allocates this program item.
 
 **The predicate guards every read of the lottery but not the write that makes a lottery sign-up, and
 that is a gap rather than a decision.** `storeLotterySignup` asks whether the program item is
-cancelled, hidden, valid, still signed up for through Konsti, and whether a lottery is still ahead
+cancelled, valid, still signed up for through Konsti, and whether a lottery is still ahead
 of it - never whether the lottery allocates it at all. A pre-convention week item is refused by
 accident: its lottery window closes before the event opens, so every request reads as too early or
 too late. An always-open item of a lottery program type has a real window, so a sign-up from a stale

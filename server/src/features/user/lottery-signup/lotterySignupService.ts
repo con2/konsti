@@ -13,7 +13,6 @@ import {
 import { isSameOrAfter } from "shared/utils/timeComparison";
 import { getTimeNow } from "server/features/assignment/utils/getTimeNow";
 import { findProgramItemById } from "server/features/program-item/programItemRepository";
-import { findOrCreateSettings } from "server/features/settings/settingsRepository";
 import {
   delLotterySignups,
   saveLotterySignup,
@@ -76,24 +75,6 @@ export const storeLotterySignup = async ({
       message: "Program item is missing required information",
       status: "error",
       errorId: "invalidProgramItem",
-    };
-  }
-
-  // Hidden program items are only filtered from the client's list view, so a
-  // sign-up for one can still arrive from a stale page or a direct link
-  const settingsResult = await findOrCreateSettings();
-  if (!settingsResult.ok) {
-    return {
-      message: "Error loading settings",
-      status: "error",
-      errorId: "unknown",
-    };
-  }
-  if (settingsResult.value.hiddenProgramItemIds.includes(programItemId)) {
-    return {
-      message: "Program item is hidden",
-      status: "error",
-      errorId: "hidden",
     };
   }
 

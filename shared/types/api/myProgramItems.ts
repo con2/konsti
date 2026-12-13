@@ -29,7 +29,6 @@ export interface PostLotterySignupError extends ApiError {
     | "cancelled"
     | "noKonstiSignup"
     | "groupMember"
-    | "hidden"
     | "invalidProgramItem"
     // This program item's lottery has already been run; its spots are first-come-first-served
     | "lotteryAlreadyRun";
@@ -87,7 +86,6 @@ export interface PostDirectSignupError extends ApiError {
     | "signupNotOpenYet"
     | "noKonstiSignup"
     | "cancelled"
-    | "hidden"
     | "invalidProgramItem";
 }
 

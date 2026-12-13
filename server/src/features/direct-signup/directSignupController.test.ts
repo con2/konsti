@@ -34,7 +34,6 @@ import {
 } from "server/features/program-item/programItemRepository";
 import {
   createSettings,
-  saveHidden,
   saveSignupQuestion,
 } from "server/features/settings/settingsRepository";
 import {
@@ -184,32 +183,6 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const body = response.body as PostDirectSignupError;
     expect(body.status).toEqual("error");
     expect(body.message).toEqual("Program item is cancelled");
-  });
-
-  test("should return error when program item is hidden", async () => {
-    vi.setSystemTime(testProgramItem.startTime);
-    await saveProgramItems([testProgramItem]);
-    await saveUser(mockUser);
-    await saveHidden([testProgramItem.programItemId]);
-
-    const signup: PostDirectSignupRequest = {
-      directSignupProgramItemId: testProgramItem.programItemId,
-      message: "",
-    };
-    const response = await request(server)
-      .post(ApiEndpoint.DIRECT_SIGNUP)
-      .send(signup)
-      .set(authorizedAs(UserGroup.USER, mockUser.username));
-    expect(response.status).toEqual(200);
-
-    const body = response.body as PostDirectSignupError;
-    expect(body.status).toEqual("error");
-    expect(body.errorId).toEqual("hidden");
-
-    const signups = unsafelyUnwrap(
-      await findUserDirectSignups(mockUser.username),
-    );
-    expect(signups).toHaveLength(0);
   });
 
   test("should return error if program doesn't use Konsti sign-up", async () => {
