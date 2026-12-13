@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   addMilliseconds,
   addMinutes,
@@ -68,12 +69,60 @@ vi.mock(
   },
 );
 
+const { runAssignment: actualRunAssignment } = await vi.importActual<
+  typeof import("server/features/assignment/run-assignment/runAssignment")
+>("server/features/assignment/run-assignment/runAssignment");
+const { acquireAssignmentLock: actualAcquireAssignmentLock } =
+  await vi.importActual<
+    typeof import("server/features/settings/settingsRepository")
+  >("server/features/settings/settingsRepository");
+
 // The clock is frozen, so a retry only moves it forward through its delay
 const advanceClockOnSleep = (): void => {
   vi.mocked(sleep).mockImplementation((ms: number) => {
     vi.setSystemTime(addMilliseconds(new Date(), ms));
     return Promise.resolve();
   });
+};
+
+// Runs two ticks whose lock requests meet, and returns whether the lock was still held during
+// the winning run once the losing tick had finished
+const runTwoTicksTogether = async (): Promise<boolean | undefined> => {
+  // A retrying tick then reaches its deadline rather than looping until the test times out
+  advanceClockOnSleep();
+  const bothAsking = Promise.withResolvers<undefined>();
+  const losingTickDone = Promise.withResolvers<undefined>();
+  // Each tick asks with its own token, so a retry of one tick can't stand in for the other
+  const askingTokens = new Set<string>();
+  vi.mocked(acquireAssignmentLock).mockImplementation(
+    async (lockToken = randomUUID()) => {
+      askingTokens.add(lockToken);
+      if (askingTokens.size === 2) {
+        bothAsking.resolve(undefined);
+      }
+      await bothAsking.promise;
+      return await actualAcquireAssignmentLock(lockToken);
+    },
+  );
+  let lockHeldDuringRun: boolean | undefined;
+  vi.mocked(runAssignment).mockImplementationOnce(async (params) => {
+    await losingTickDone.promise;
+    lockHeldDuringRun = unsafelyUnwrap(await isAssignmentInProgress());
+    return await actualRunAssignment(params);
+  });
+  const runTick = async (): Promise<void> => {
+    try {
+      await autoAssignAttendees();
+    } finally {
+      // A tick that stops before asking, or throws, would otherwise leave the other one waiting
+      // until the test times out, rather than failing its assertions
+      bothAsking.resolve(undefined);
+      losingTickDone.resolve(undefined);
+    }
+  };
+
+  await Promise.all([runTick(), runTick()]);
+  return lockHeldDuringRun;
 };
 
 useCronTestServer();
@@ -170,9 +219,6 @@ describe("Assignment cronjob", () => {
     });
 
     test("should keep its lock fresh while retrying a failed run past the stale timeout", async () => {
-      const { runAssignment: actualRunAssignment } = await vi.importActual<
-        typeof import("server/features/assignment/run-assignment/runAssignment")
-      >("server/features/assignment/run-assignment/runAssignment");
       let lockHeldOnRetry: boolean | undefined;
       vi.mocked(runAssignment)
         .mockResolvedValueOnce(databaseUnavailable)
@@ -200,10 +246,6 @@ describe("Assignment cronjob", () => {
     });
 
     test("should take back a lock its own attempt took when the reply was lost", async () => {
-      const { acquireAssignmentLock: actualAcquireAssignmentLock } =
-        await vi.importActual<
-          typeof import("server/features/settings/settingsRepository")
-        >("server/features/settings/settingsRepository");
       vi.mocked(acquireAssignmentLock).mockImplementationOnce(
         async (lockToken) => {
           await actualAcquireAssignmentLock(lockToken);
@@ -223,10 +265,6 @@ describe("Assignment cronjob", () => {
     });
 
     test("should release a lock its lost-reply attempt took when it gives up starting", async () => {
-      const { acquireAssignmentLock: actualAcquireAssignmentLock } =
-        await vi.importActual<
-          typeof import("server/features/settings/settingsRepository")
-        >("server/features/settings/settingsRepository");
       vi.mocked(acquireAssignmentLock).mockImplementationOnce(
         async (lockToken) => {
           await actualAcquireAssignmentLock(lockToken);
@@ -249,10 +287,6 @@ describe("Assignment cronjob", () => {
     });
 
     test("should not run a retry until its lock is taken again", async () => {
-      const { acquireAssignmentLock: actualAcquireAssignmentLock } =
-        await vi.importActual<
-          typeof import("server/features/settings/settingsRepository")
-        >("server/features/settings/settingsRepository");
       vi.mocked(runAssignment).mockResolvedValueOnce(databaseUnavailable);
       vi.mocked(acquireAssignmentLock)
         .mockImplementationOnce(actualAcquireAssignmentLock)
@@ -385,8 +419,10 @@ describe("Assignment cronjob", () => {
     ).toISOString();
     await saveSettings({ assignmentLastRun: oldTime });
 
-    await Promise.all([autoAssignAttendees(), autoAssignAttendees()]);
+    const lockHeldDuringRun = await runTwoTicksTogether();
 
+    expect(runAssignment).toHaveBeenCalledTimes(1);
+    expect(lockHeldDuringRun).toBe(true);
     expect(infoLoggerSpy).toHaveBeenCalledWith(
       "Auto assignment not running, continue",
     );
