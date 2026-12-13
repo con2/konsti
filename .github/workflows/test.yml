@@ -31,7 +31,7 @@ jobs:
           args: -color
 
       - name: Run zizmor
-        # Built 2026-11-02
+        # Built 2026-11-02 on Wolfi
         uses: docker://ghcr.io/zizmorcore/zizmor:1.32.0@sha256:3014cc8f68f663935f69b3c3e0e41f5ce102b268d97db13db0f62208747f860d
         with:
           args: --offline --format=github .

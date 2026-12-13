@@ -6,8 +6,8 @@ import path from "node:path";
 // and in the workflows and local actions (uses: docker:// lines) to tag@digest,
 // resolving the tag's current digest from the registry. The digest is the
 // multi-arch index digest, so the platform is still picked at pull time. The
-// "# Built <date> on Alpine <release>" line above each reference is written
-// here as well, so a digest can be read as a date and a base OS release.
+// "# Built <date> on <distro>" line above each reference is written here as
+// well, so a digest can be read as a date and a base distro.
 
 const yamlFilesIn = (dir: string): string[] => {
   return fs
@@ -29,7 +29,7 @@ const files = [
 const imageReference =
   /^(ARG \w+=|FROM |\s+(?:- )?uses: docker:\/\/)((?=[\w./-]*[a-z])[\w./-]+:[\w.-]+)(@sha256:[0-9a-f]{64})?(?=\s|$)/u;
 
-const contextLine = /^\s*# Built \d{4}-\d{2}-\d{2}( on Alpine \S+)?$/u;
+const contextLine = /^\s*# Built \d{4}-\d{2}-\d{2}( on .+)?$/u;
 
 const docker = (args: string[], stderr: "inherit" | "pipe"): string => {
   return execFileSync("docker", args, {
@@ -89,14 +89,38 @@ const reportDockerFailure = (pinned: string, error: unknown): void => {
       ? String(error.stderr).trim()
       : "";
   console.error(
-    `Could not read the Alpine release of ${pinned}: ${stderr || String(error)}`,
+    `Could not read the distro of ${pinned}: ${stderr || String(error)}`,
   );
   process.exitCode = 1;
 };
 
-// Undefined when the image is not Alpine, null when Docker failed and nothing
-// is known
-const resolveAlpineRelease = (pinned: string): string | undefined | null => {
+// Distros whose VERSION_ID never changes, so it says nothing about the image
+const rollingDistros = new Set(["wolfi"]);
+
+// With the release, since that is what moves under an unchanged tag
+const describeDistro = (osRelease: string): string | undefined => {
+  const fields = new Map<string, string>();
+  for (const line of osRelease.split("\n")) {
+    // KEY=value, with the value optionally in double or single quotes
+    const field = /^(\w+)=(["']?)(.*)\2$/u.exec(line.trim());
+    if (field) {
+      fields.set(field[1], field[3]);
+    }
+  }
+  const id = fields.get("ID");
+  const name = id === "alpine" ? "Alpine" : fields.get("NAME");
+  const version = fields.get("VERSION_ID");
+  if (!name || !version || (id !== undefined && rollingDistros.has(id))) {
+    return name;
+  }
+  return `${name} ${version}`;
+};
+
+const osReleasePaths = ["/etc/os-release", "/usr/lib/os-release"];
+
+// Undefined when the image has no os-release, null when Docker failed and
+// nothing is known
+const resolveDistro = (pinned: string): string | undefined | null => {
   // Pulled on its own because docker run exits 1 when the daemon is
   // unreachable, just as cat does for a missing file
   try {
@@ -105,27 +129,33 @@ const resolveAlpineRelease = (pinned: string): string | undefined | null => {
     reportDockerFailure(pinned, error);
     return null;
   }
-  try {
-    return docker(
-      ["run", "--rm", "--entrypoint", "cat", pinned, "/etc/alpine-release"],
-      "pipe",
-    );
-  } catch (error) {
-    const status =
-      error instanceof Error && "status" in error ? error.status : undefined;
-    // cat exits 1 for a missing file and docker run exits 127 without a cat
-    if (status === 1 || status === 127) {
-      return undefined;
+  for (const osReleasePath of osReleasePaths) {
+    try {
+      return describeDistro(
+        docker(
+          ["run", "--rm", "--entrypoint", "cat", pinned, osReleasePath],
+          "pipe",
+        ),
+      );
+    } catch (error) {
+      const status =
+        error instanceof Error && "status" in error ? error.status : undefined;
+      // cat exits 1 for a missing file and docker run exits 127 without a cat
+      if (status === 127) {
+        return undefined;
+      }
+      if (status !== 1) {
+        reportDockerFailure(pinned, error);
+        return null;
+      }
     }
-    reportDockerFailure(pinned, error);
-    return null;
   }
+  return undefined;
 };
 
 interface Pin {
   digest: string;
-  // Undefined when the build date or Alpine release could not be read; the line
-  // is then left as is
+  // Undefined when the build date or distro could not be read
   context: string | undefined;
 }
 
@@ -141,11 +171,11 @@ const describe = (reference: string): Pin => {
       console.error(`No created date in the image config for ${pinned}`);
       process.exitCode = 1;
     }
-    const alpine = resolveAlpineRelease(pinned);
+    const distro = resolveDistro(pinned);
     const context =
-      created === undefined || alpine === null
+      created === undefined || distro === null
         ? undefined
-        : `# Built ${created}${alpine ? ` on Alpine ${alpine}` : ""}`;
+        : `# Built ${created}${distro ? ` on ${distro}` : ""}`;
     pin = { digest, context };
     pins.set(reference, pin);
   }
@@ -168,17 +198,26 @@ for (const file of files) {
     const { digest, context } = describe(reference);
     const indent = /^\s*/u.exec(line)?.[0] ?? "";
 
-    // The context line is regenerated, so a stale one above is replaced
+    const unchanged = currentDigest === `@${digest}`;
+    // The context line describes the pinned digest, so one that cannot be
+    // regenerated is dropped rather than left above a digest it does not describe
+    const previous = output.at(-1);
+    const hasContextLine = previous !== undefined && contextLine.test(previous);
+    if (hasContextLine && (context !== undefined || !unchanged)) {
+      output.pop();
+    }
     if (context !== undefined) {
-      const previous = output.at(-1);
-      if (previous !== undefined && contextLine.test(previous)) {
-        output.pop();
-      }
       output.push(`${indent}${context}`);
     }
 
-    const summary = context?.slice("# ".length) ?? "context line kept";
-    if (currentDigest === `@${digest}`) {
+    const summary =
+      context?.slice("# ".length) ??
+      (hasContextLine
+        ? unchanged
+          ? "context line kept"
+          : "context line removed"
+        : "no context line");
+    if (unchanged) {
       console.log(`unchanged ${reference} (${summary})`);
       output.push(line);
       continue;
