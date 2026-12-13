@@ -96,7 +96,7 @@ export const ProgramItemEntry = memo(function ProgramItemEntryComponent({
   if (programItem.gameSystem) {
     tags.push(programItem.gameSystem);
   }
-  if (config.client().activeLanguages.length > 1) {
+  if (config.event().activeLanguages.length > 1) {
     programItem.languages.map((language) => {
       tags.push(t(`programItemLanguage.${language}`));
     });
