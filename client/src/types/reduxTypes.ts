@@ -19,7 +19,6 @@ import { BackendError } from "client/types/errorTypes";
 import { combinedReducer, store } from "client/utils/store";
 
 export interface AdminState {
-  hiddenProgramItemIds: readonly string[];
   activeAssignmentTime: string;
   appOpen: boolean;
   adminMessageFi: string;

@@ -50,7 +50,6 @@ export const submitGetSettings = (): AppThunk<Promise<boolean>> => {
     );
 
     const currentSettings = {
-      hiddenProgramItemIds: state.admin.hiddenProgramItemIds,
       appOpen: state.admin.appOpen,
       adminMessageFi: state.admin.adminMessageFi,
       adminMessageEn: state.admin.adminMessageEn,
@@ -61,7 +60,6 @@ export const submitGetSettings = (): AppThunk<Promise<boolean>> => {
     };
 
     const updatedSettings = {
-      hiddenProgramItemIds: settingsResponse.hiddenProgramItemIds,
       appOpen: settingsResponse.appOpen,
       adminMessageFi: settingsResponse.adminMessageFi,
       adminMessageEn: settingsResponse.adminMessageEn,

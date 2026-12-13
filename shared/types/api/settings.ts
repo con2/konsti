@@ -20,7 +20,6 @@ export interface SettingsPayload {
   // both identifies the deploy and lets a client tell a newer server from one
   // that simply hasn't rolled yet.
   appBuildTime: string;
-  hiddenProgramItemIds: readonly string[];
   appOpen: boolean;
   adminMessageFi: string;
   adminMessageEn: string;

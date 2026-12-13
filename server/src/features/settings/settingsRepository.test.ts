@@ -29,14 +29,10 @@ afterEach(async () => {
 test("should set defaults if settings not found", async () => {
   await findOrCreateSettings();
   const defaultSettings = {
-    hiddenProgramItemIds: [],
     signupTime: null,
     appOpen: true,
   };
   const insertedSettings = unsafelyUnwrap(await findOrCreateSettings());
-  expect(insertedSettings.hiddenProgramItemIds.length).toEqual(
-    defaultSettings.hiddenProgramItemIds.length,
-  );
   expect(insertedSettings.appOpen).toEqual(defaultSettings.appOpen);
 });
 

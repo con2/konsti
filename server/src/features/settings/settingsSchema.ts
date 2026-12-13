@@ -13,7 +13,6 @@ import { SignupQuestionSchema } from "shared/types/models/settings";
 
 export const SettingsSchemaDb = z
   .object({
-    hiddenProgramItemIds: z.array(z.string()),
     appOpen: z.boolean(),
     adminMessageFi: z.string(),
     adminMessageEn: z.string(),
@@ -54,7 +53,6 @@ const settingsSchema = new mongoose.Schema(
       default: SETTINGS_SINGLETON_KEY,
       unique: true,
     },
-    hiddenProgramItemIds: { type: [String], default: [] },
     appOpen: { type: Boolean, default: true },
     adminMessageFi: { type: String, default: "" },
     adminMessageEn: { type: String, default: "" },
