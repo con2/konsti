@@ -7,7 +7,7 @@ import {
   LoginProvider,
   RemoveLotterySignupsStrategy,
 } from "shared/config/eventConfigTypes";
-import { ProgramType } from "shared/types/models/programItem";
+import { Language, ProgramType } from "shared/types/models/programItem";
 
 // Event days
 const friday = "2024-09-06";
@@ -29,6 +29,8 @@ export const eventConfig: Partial<EventConfig> = {
     ProgramType.LARP,
     ProgramType.FLEAMARKET,
   ],
+
+  activeLanguages: [Language.FINNISH, Language.ENGLISH],
 
   twoPhaseSignupProgramTypes: [ProgramType.FLEAMARKET],
 

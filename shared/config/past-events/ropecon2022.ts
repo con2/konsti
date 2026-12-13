@@ -8,7 +8,7 @@ import {
   EventSignupStrategy,
   LoginProvider,
 } from "shared/config/eventConfigTypes";
-import { ProgramType } from "shared/types/models/programItem";
+import { Language, ProgramType } from "shared/types/models/programItem";
 
 export const eventConfig: Partial<EventConfig> = {
   // Event info
@@ -24,6 +24,8 @@ export const eventConfig: Partial<EventConfig> = {
     ProgramType.LARP,
     ProgramType.TOURNAMENT,
   ],
+
+  activeLanguages: [Language.FINNISH],
 
   twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
 
