@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -5,9 +6,10 @@ import { getGitChanges } from "./gitChanges.ts";
 import { getProjectRoot } from "./nodeTool.ts";
 
 // Stop hook: when a session makes structural changes (files added/renamed/
-// deleted, or a package.json edited), remind Claude to review the relevant
-// CLAUDE.md before finishing. Pure in-file edits are ignored on purpose -
-// CLAUDE.md documents structure, scripts, and conventions, not line-level logic
+// deleted, or a package.json edited beyond minor and patch version bumps),
+// remind Claude to review the relevant CLAUDE.md before finishing. Pure in-file
+// edits are ignored on purpose - CLAUDE.md documents structure, scripts, and
+// conventions, not line-level logic.
 
 interface StopHookInput {
   session_id?: string;
@@ -41,9 +43,76 @@ const ownerOf = (p: string): string | null => {
   return "CLAUDE.md"; // root: top-level files and new directories
 };
 
+const dependencyFields = [
+  "dependencies",
+  "devDependencies",
+  "peerDependencies",
+  "optionalDependencies",
+  "resolutions",
+];
+
+// Below 1.0 a minor bump can break as a major one does
+const breakingPart = (version: string): string => {
+  const [major, minor] = version.split(".", 2);
+  return major === "0" ? `0.${minor}` : major;
+};
+
+// Keeps the major version and the package an npm: alias points at, so only a
+// minor or patch bump compares equal
+const withoutMinorVersion = (spec: unknown): unknown => {
+  if (typeof spec !== "string") {
+    return spec;
+  }
+  // A plain version, or one after the last @ as in npm:typescript@7.0.2 and
+  // packageManager's yarn@4.19.0+sha512.<hash>
+  const version = /^(.*@)?(\d[^@+]*)(\+.*)?$/u.exec(spec);
+  if (!version) {
+    return spec;
+  }
+  return `${version.at(1) ?? ""}${breakingPart(version[2])}`;
+};
+
+// Drops minor and patch versions of dependencies and the package manager, while
+// a major bump, an added or removed dependency, or any other field such as
+// scripts still differs
+const withoutVersions = (json: string): string => {
+  const manifest = JSON.parse(json) as Record<string, unknown>;
+  for (const field of dependencyFields) {
+    const deps = manifest[field];
+    if (deps && typeof deps === "object") {
+      manifest[field] = Object.entries(deps)
+        .toSorted(([a], [b]) => a.localeCompare(b))
+        .map(([name, spec]) => [name, withoutMinorVersion(spec)]);
+    }
+  }
+  manifest.packageManager = withoutMinorVersion(manifest.packageManager);
+  return JSON.stringify(manifest);
+};
+
+const root = getProjectRoot();
+
+const isPackageJsonStructural = (p: string): boolean => {
+  try {
+    const committed = execFileSync("git", ["show", `HEAD:${p}`], {
+      encoding: "utf8",
+      cwd: root,
+    });
+    const current = readFileSync(path.join(root, p), "utf8");
+    return withoutVersions(committed) !== withoutVersions(current);
+  } catch {
+    return true;
+  }
+};
+
 // Structural = a file appearing / disappearing / moving, or a package.json edit
-const isStructural = (code: string, p: string): boolean =>
-  /[ADRC]/.test(code) || code === "??" || isPackageJson(p);
+// beyond dependency versions
+const isStructural = (code: string, p: string): boolean => {
+  return (
+    /[ADRC]/.test(code) ||
+    code === "??" ||
+    (isPackageJson(p) && isPackageJsonStructural(p))
+  );
+};
 
 interface Change {
   area: string;
@@ -52,7 +121,7 @@ interface Change {
 }
 
 const changes: Change[] = [];
-for (const { code, path: filePath } of getGitChanges(getProjectRoot())) {
+for (const { code, path: filePath } of getGitChanges(root)) {
   if (!isStructural(code, filePath)) continue;
   const area = ownerOf(filePath);
   if (!area) continue;
