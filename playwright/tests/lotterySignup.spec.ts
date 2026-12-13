@@ -197,10 +197,12 @@ test("Receive spot in lottery sign-up, with multiple lottery program types", asy
   const secondProgramItemTitle = "second program item";
 
   const twoPhaseSignupProgramTypes = config.event().twoPhaseSignupProgramTypes;
-  const twoProgramTypes =
+  const twoProgramTypes = [
+    twoPhaseSignupProgramTypes[0],
     twoPhaseSignupProgramTypes.length === 1
-      ? [twoPhaseSignupProgramTypes[0], twoPhaseSignupProgramTypes[0]]
-      : [twoPhaseSignupProgramTypes[0], twoPhaseSignupProgramTypes[1]];
+      ? twoPhaseSignupProgramTypes[0]
+      : twoPhaseSignupProgramTypes[1],
+  ];
 
   await populateDb(request, {
     clean: true,
