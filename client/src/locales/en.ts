@@ -407,7 +407,6 @@ export const translationEN = {
       k18: "The game includes flirting between characters and possibly other more mature themes. To ensure a safer environment, we only allow adult players in the game. By checking this box, I confirm that I am at least 18 years old during the game.",
     },
     signupType: {
-      konsti: "",
       other:
         "This {{PROGRAM_TYPE}} does not use Konsti for signing up. See the program details for instructions.",
       notRequired: "This {{PROGRAM_TYPE}} does not require signing up.",

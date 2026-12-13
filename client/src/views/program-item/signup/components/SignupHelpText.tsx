@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { ProgramItem } from "shared/types/models/programItem";
+import { ProgramItem, SignupType } from "shared/types/models/programItem";
 import { isDirectSignupAlwaysOpen } from "shared/utils/isDirectSignupAlwaysOpen";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
 import {
@@ -90,19 +90,31 @@ export const SignupHelpText = ({
     return null;
   }
 
-  if (!usesKonstiSignup) {
-    // A revolving door item has no sign-up instructions to look up, so say how
-    // to take part here instead of pointing at the program details
-    const messageKey = programItem.revolvingDoor
-      ? ("signup.revolvingDoorNoKonstiSignup" as const)
-      : (`signup.signupType.${programItem.signupType}` as const);
+  // A revolving door item has no sign-up instructions to look up, so say how
+  // to take part here instead of pointing at the program details
+  if (!usesKonstiSignup && programItem.revolvingDoor) {
     return (
       <p>
-        {t(messageKey, {
+        {t("signup.revolvingDoorNoKonstiSignup", {
           PROGRAM_TYPE: t(`programTypeIllative.${programItem.programType}`),
         })}
       </p>
     );
+  }
+
+  if (programItem.signupType !== SignupType.KONSTI) {
+    return (
+      <p>
+        {t(`signup.signupType.${programItem.signupType}`, {
+          PROGRAM_TYPE: t(`programTypeIllative.${programItem.programType}`),
+        })}
+      </p>
+    );
+  }
+
+  // Excluded from Konsti sign-up by its id, which leaves nothing to explain
+  if (!usesKonstiSignup) {
+    return null;
   }
 
   if (!isLotterySignup) {

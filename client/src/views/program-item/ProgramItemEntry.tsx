@@ -117,12 +117,18 @@ export const ProgramItemEntry = memo(function ProgramItemEntryComponent({
   );
 
   const showCancelledMessage = cancelled;
+  // Must match the case where the help text renders nothing: an item excluded
+  // from Konsti sign-up by its id that is not a revolving door item
+  const hasNoSignupHelpText =
+    programItem.signupType === SignupType.KONSTI &&
+    !usesKonstiSignup &&
+    !programItem.revolvingDoor;
   // After direct sign-up has ended, only signed-up users have content to show
   // in the sign-up section (the admission ticket link)
-  const showSignupSection =
-    allValuesValid &&
-    !cancelled &&
-    (!isDirectSignupOver || isDirectlySignedCurrentProgramItem);
+  const hasSignupContent = isDirectSignupOver
+    ? isDirectlySignedCurrentProgramItem
+    : !hasNoSignupHelpText;
+  const showSignupSection = allValuesValid && !cancelled && hasSignupContent;
 
   return (
     <StyledCard

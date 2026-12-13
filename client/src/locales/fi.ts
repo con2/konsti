@@ -407,7 +407,6 @@ export const translationFI = {
       k18: "Peli sisältää hahmojen välistä flirttailua ja mahdollisesti muitakin aikuisempia teemoja. Turvallisemman tilan periaatteiden noudattamiseksi otamme peliin vain täysi-ikäisiä pelaajia. Laittamalla rastin tähän ruutuun vakuutan olevani pelin aikana vähintään 18-vuotias.",
     },
     signupType: {
-      konsti: "",
       other:
         "Tähän {{PROGRAM_TYPE}} ei ilmoittauduta Konstissa. Katso ilmoittautumisohjeet ohjelman lisätiedoista.",
       notRequired: "Tähän {{PROGRAM_TYPE}} ei tarvitse ilmoittautua.",
