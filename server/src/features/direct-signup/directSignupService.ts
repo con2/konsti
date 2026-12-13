@@ -96,16 +96,6 @@ export const storeDirectSignup = async (
   }
   const settings = settingsResult.value;
 
-  // Hidden program items are only filtered from the client's list view, so a
-  // sign-up for one can still arrive from a stale page or a direct link
-  if (settings.hiddenProgramItemIds.includes(directSignupProgramItemId)) {
-    return {
-      message: "Program item is hidden",
-      status: "error",
-      errorId: "hidden",
-    };
-  }
-
   const directSignupStartTime = getDirectSignupStartTime(programItem);
 
   if (!getDirectSignupStarted(programItem, timeNow)) {
