@@ -41,6 +41,7 @@ const ownerOf = (p: string): string | null => {
   if (p.startsWith("server/")) return "server/CLAUDE.md";
   if (p.startsWith("shared/")) return "shared/CLAUDE.md";
   if (p.startsWith("playwright/")) return "playwright/CLAUDE.md";
+  if (p.startsWith("browserstack/")) return "browserstack/CLAUDE.md";
   return "CLAUDE.md"; // root: top-level files and new directories
 };
 
