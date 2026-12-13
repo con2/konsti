@@ -6,7 +6,6 @@ export const translationEN = {
   appDescriptionPreConventionWeek:
     "{{EVENT_NAME}} {{EVENT_YEAR}} – Pre-convention week",
   logoAltText: "Konsti",
-  announcement: "Sign-up has ended. Results will be released soon.",
   appUpdateBanner: {
     message: "Konsti has been updated.",
     reload: "Reload",

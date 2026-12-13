@@ -9,7 +9,6 @@ export interface ClientConfig {
   enableWhyDidYouRender: boolean;
   dataUpdateInterval: number;
   appBuildTime: string;
-  showAnnouncement: boolean;
   activeLanguages: Language[];
   showAboutPageInProgress: boolean;
 }
@@ -17,7 +16,6 @@ export interface ClientConfig {
 export const clientConfig: ClientConfig = {
   // Event settings
   showAboutPageInProgress: true,
-  showAnnouncement: false,
   activeLanguages: [Language.FINNISH, Language.ENGLISH, Language.SWEDISH],
 
   // Dev
