@@ -26,14 +26,11 @@ export interface EventMetrics {
   programItemsUnderMinAttendance: number;
 }
 
-const digestPlacements = (
-  results: readonly UserAssignmentResult[],
-  usernameByUserId: ReadonlyMap<string, string>,
-): string => {
+const digestPlacements = (results: readonly UserAssignmentResult[]): string => {
   const lines = results
     .map(
       (result) =>
-        `${usernameByUserId.get(result.userId) ?? result.userId}:${result.assignmentSignup.programItemId}:${result.assignmentSignup.priority}`,
+        `${result.userId}:${result.assignmentSignup.programItemId}:${result.assignmentSignup.priority}`,
     )
     .toSorted((a, b) => a.localeCompare(b));
   return createHash("sha256")
@@ -44,14 +41,14 @@ const digestPlacements = (
 
 export const placementLines = (
   results: readonly UserAssignmentResult[],
-  usernameByUserId: ReadonlyMap<string, string>,
-): string[] =>
-  results
+): string[] => {
+  return results
     .map(
       (result) =>
-        `${usernameByUserId.get(result.userId) ?? result.userId}\t${result.assignmentSignup.programItemId}\t${result.assignmentSignup.priority}`,
+        `${result.userId}\t${result.assignmentSignup.programItemId}\t${result.assignmentSignup.priority}`,
     )
     .toSorted((a, b) => a.localeCompare(b));
+};
 
 const countByPriority = (
   results: readonly UserAssignmentResult[],
@@ -68,8 +65,6 @@ interface BuildRunMetricsParams {
   assignmentTime: string;
   status: AssignmentResultStatus;
   results: readonly UserAssignmentResult[];
-  // Placements are digested by username because the committed baselines were recorded that way
-  usernameByUserId: ReadonlyMap<string, string>;
   entrants: number;
   lotteriedProgramItems: readonly ProgramItem[];
 }
@@ -78,7 +73,6 @@ export const buildRunMetrics = ({
   assignmentTime,
   status,
   results,
-  usernameByUserId,
   entrants,
   lotteriedProgramItems,
 }: BuildRunMetricsParams): RunMetrics => {
@@ -107,7 +101,7 @@ export const buildRunMetrics = ({
         (placedPerProgramItem.get(programItem.programItemId) ?? 0) <
         programItem.minAttendance,
     ).length,
-    placementsDigest: digestPlacements(results, usernameByUserId),
+    placementsDigest: digestPlacements(results),
   };
 };
 
