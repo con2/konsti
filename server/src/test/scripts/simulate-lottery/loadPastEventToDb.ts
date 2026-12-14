@@ -159,7 +159,8 @@ export const loadPastEventToDb = async ({
       // index rejects. Stored as a local account instead: nothing in a replay logs in, and
       // the lottery never reads the field.
       kompassiId: "",
-      username: dumpUser.username,
+      // Redacted in the dump to one literal, which the unique index rejects
+      username: dumpUser.userId,
       serial: dumpUser.serial,
       passwordHash: dumpUser.password,
       userGroup: dumpUser.userGroup,
