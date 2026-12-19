@@ -14,10 +14,13 @@ export const setup = async (): Promise<void> => {
   mongoDb = await MongoMemoryServer.create({
     instance: {
       port: mongoDbPort,
-      // WiredTiger keeps an idle table's file open for ten minutes, which also holds back the
-      // removal of a dropped database's files until then. A second lets them go during the run.
+      // Windows takes too long to stop a mongod that holds thousands of open files. An idle table's
+      // file closes after ten minutes by default, and only once a checkpoint, by default every
+      // sixty seconds, has written it, so both are shortened to let go of files during the run.
       args: [
         "--wiredTigerEngineConfigString=file_manager=(close_handle_minimum=0,close_idle_time=1,close_scan_interval=1)",
+        "--syncdelay",
+        "10",
       ],
     },
   });
