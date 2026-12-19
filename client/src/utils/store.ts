@@ -66,6 +66,11 @@ const sentryReduxEnhancer = createReduxEnhancer({
     return { type: String(action.type) };
   },
   stateTransformer: () => null,
+  // Ties a user's errors together, and to the server's, which carry the same id
+  configureScopeWithState: (scope, state: RootState) => {
+    const { userId, username } = state.login;
+    scope.setUser(userId ? { id: userId, username } : null);
+  },
 });
 
 export const store = configureStore({
