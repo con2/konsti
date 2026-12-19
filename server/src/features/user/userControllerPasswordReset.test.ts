@@ -12,7 +12,6 @@ import { UserGroup } from "shared/types/models/user";
 import { saveUser } from "server/features/user/userRepository";
 import { mockUser, mockUser2 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { getUserId } from "server/test/utils/getUserId";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
@@ -48,7 +47,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     await saveUser(mockUser);
 
     const requestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId(mockUser.username),
+      userIdToUpdate: mockUser.userId,
       password: "",
     };
 
@@ -63,7 +62,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     await saveUser(mockUser);
 
     const requestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId(mockUser.username),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 
@@ -98,7 +97,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     });
 
     const requestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId(mockUser.username),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 
@@ -115,7 +114,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     await saveUser(mockUser);
 
     const requestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId(mockUser.username),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 
@@ -132,7 +131,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     await saveUser(mockUser);
 
     const requestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId(mockUser.username),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 
@@ -155,7 +154,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send({
-        userIdToUpdate: await getUserId("staff_account"),
+        userIdToUpdate: mockUser.userId,
         password: "testpass",
       })
       .set(await authorizedAs(UserGroup.HELPER, "desk-volunteer"));
@@ -177,7 +176,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     });
 
     const adminRequestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId("admin"),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 
@@ -192,7 +191,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     expect(body.errorId).toEqual("notAllowed");
 
     const helperRequestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId("helper"),
+      userIdToUpdate: mockUser2.userId,
       password: "testpass",
     };
 
@@ -215,7 +214,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     });
 
     const adminRequestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId("admin"),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 
@@ -229,7 +228,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     expect(body.status).toEqual("success");
 
     const helperRequestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId("helper"),
+      userIdToUpdate: mockUser2.userId,
       password: "testpass",
     };
 
@@ -247,7 +246,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     await saveUser({ ...mockUser, kompassiId: "100" });
 
     const requestData: PostUpdateUserPasswordRequest = {
-      userIdToUpdate: await getUserId(mockUser.username),
+      userIdToUpdate: mockUser.userId,
       password: "testpass",
     };
 

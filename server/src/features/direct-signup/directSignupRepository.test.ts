@@ -29,7 +29,6 @@ import {
   mockUser3,
   mockUser4,
 } from "server/test/mock-data/mockUser";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import {
   DirectSignupFixture,
@@ -55,9 +54,7 @@ test("should add new direct sign-up for user", async () => {
   );
 
   expect(response.programItemId).toEqual(testProgramItem.programItemId);
-  expect(response.userSignups[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(response.userSignups[0].userId).toEqual(mockUser.userId);
 });
 
 test("should delete direct sign-up from user", async () => {
@@ -82,9 +79,7 @@ test("should fetch program item direct sign-ups", async () => {
   );
 
   expect(response[0].programItemId).toEqual(testProgramItem.programItemId);
-  expect(response[0].userSignups[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(response[0].userSignups[0].userId).toEqual(mockUser.userId);
 });
 
 test("should limit max attendees if too many passed to saveDirectSignups", async () => {
@@ -173,11 +168,11 @@ test("should remove several users' direct sign-ups in one delDirectSignups call"
   unsafelyUnwrap(
     await delDirectSignups([
       {
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         directSignupProgramItemId: testProgramItem.programItemId,
       },
       {
-        userId: await getUserId(mockUser2.username),
+        userId: mockUser2.userId,
         directSignupProgramItemId: testProgramItem.programItemId,
       },
     ]),
@@ -240,7 +235,7 @@ test("should find a parent-batched item's direct sign-ups by its own start time"
 
   expect(signups).toHaveLength(1);
   expect(signups[0].programItemId).toEqual(testProgramItem.programItemId);
-  expect(signups[0].userId).toEqual(await getUserId(mockUser.username));
+  expect(signups[0].userId).toEqual(mockUser.userId);
 });
 
 test("should count existing attendees against maxAttendance when appending", async () => {
@@ -438,6 +433,6 @@ test("should report an assignment's direct sign-up the attendance cap cut from a
 
   const signups = unsafelyUnwrap(await findDirectSignups());
   expect(signups[0].userSignups.map((userSignup) => userSignup.userId)).toEqual(
-    [await getUserId(mockUser2.username)],
+    [mockUser2.userId],
   );
 });

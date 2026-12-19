@@ -59,7 +59,6 @@ import {
 } from "server/test/mock-data/mockUser";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { withUserId } from "server/test/utils/withUserId";
 import { logger } from "server/utils/logger";
@@ -350,13 +349,13 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     await saveProgramItems([testProgramItem, testProgramItem2]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: mockLotterySignups,
     });
     await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
     await saveDirectSignup(await withUserId(mockPostDirectSignupRequest2));
     await saveFavorite({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       favoriteProgramItemIds: [
         testProgramItem.programItemId,
         testProgramItem2.programItemId,
@@ -384,7 +383,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     );
 
     const updatedSignups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(updatedSignups).toHaveLength(1);
     expect(updatedSignups[0].programItemId).toEqual(
@@ -504,13 +503,13 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     await saveProgramItems([testProgramItem, testProgramItem2]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: mockLotterySignups,
     });
     await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
     await saveDirectSignup(await withUserId(mockPostDirectSignupRequest2));
     await saveFavorite({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       favoriteProgramItemIds: [
         testProgramItem.programItemId,
         testProgramItem2.programItemId,
@@ -542,15 +541,11 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     );
 
     const signups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(signups).toHaveLength(2);
-    expect(signups[0].userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
-    );
-    expect(signups[1].userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
-    );
+    expect(signups[0].userSignups[0].userId).toEqual(mockUser.userId);
+    expect(signups[1].userSignups[0].userId).toEqual(mockUser.userId);
   });
 
   test("should add program item even if program item contains unknown fields or enum values", async () => {

@@ -58,7 +58,6 @@ import {
   mockUser3,
 } from "server/test/mock-data/mockUser";
 import { findSignupsByProgramItem } from "server/test/utils/findSignupsByProgramItem";
-import { getUserId } from "server/test/utils/getUserId";
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { seedRandomness } from "server/test/utils/seedRandomness";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
@@ -300,7 +299,7 @@ describe.each([
       ]);
       await saveUser(mockUser);
       await saveLotterySignups({
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
       });
 
@@ -315,7 +314,7 @@ describe.each([
       expect(assignResults.results).toHaveLength(1);
       expect(assignResults.results[0]).toMatchObject(
         getAssignmentResult({
-          userId: await getUserId(mockUser.username),
+          userId: mockUser.userId,
         }),
       );
 
@@ -352,7 +351,7 @@ describe.each([
       await saveUser({ ...mockUser2, groupCode: groupCreatorGroupCode });
 
       await saveLotterySignups({
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
       });
 
@@ -367,10 +366,10 @@ describe.each([
       expect(assignResults.results).toHaveLength(2);
       expect(assignResults.results).toMatchObject([
         getAssignmentResult({
-          userId: await getUserId(mockUser.username),
+          userId: mockUser.userId,
         }),
         getAssignmentResult({
-          userId: await getUserId(mockUser2.username),
+          userId: mockUser2.userId,
         }),
       ]);
 
@@ -415,7 +414,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     await saveUser(mockUser);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -456,9 +455,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       testProgramItem2.programItemId,
     );
     expect(assignmentSignup?.userSignups).toHaveLength(1);
-    expect(assignmentSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
-    );
+    expect(assignmentSignup?.userSignups[0].userId).toEqual(mockUser.userId);
   });
 
   test("should not remove previous non-lottery sign-up if user doesn't have updated result", async () => {
@@ -482,11 +479,11 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     await saveUser(mockUser2);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
     });
 
@@ -534,7 +531,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     expect(assignmentSignup?.userSignups.length).toEqual(1);
     expect(directSignupAlwaysOpenSignup?.userSignups.length).toEqual(1);
     expect(directSignupAlwaysOpenSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser2.username),
+      mockUser2.userId,
     );
   });
 
@@ -559,7 +556,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     await saveUser(mockUser2);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         { ...mockLotterySignups[0], priority: 2 },
         {
@@ -571,7 +568,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       ],
     });
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [
         { ...mockLotterySignups[0], priority: 2 },
         {
@@ -610,10 +607,9 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
         .map((result) => result.userId)
         .toSorted((a, b) => a.localeCompare(b)),
     ).toEqual(
-      [
-        await getUserId(mockUser.username),
-        await getUserId(mockUser2.username),
-      ].toSorted((a, b) => a.localeCompare(b)),
+      [mockUser.userId, mockUser2.userId].toSorted((a, b) =>
+        a.localeCompare(b),
+      ),
     );
 
     const signupsByProgramItem = await findSignupsByProgramItem();
@@ -651,7 +647,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     await saveUser(mockUser2);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         { ...mockLotterySignups[0], priority: 2 },
         {
@@ -708,7 +704,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     expect(assignmentSignup?.userSignups.length).toEqual(1);
     expect(directSignupAlwaysOpenSignup?.userSignups.length).toEqual(1);
     expect(directSignupAlwaysOpenSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser2.username),
+      mockUser2.userId,
     );
   });
 
@@ -735,7 +731,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     await saveUser(mockUser);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -779,9 +775,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       testProgramItem2.programItemId,
     );
     expect(assignmentSignup?.userSignups).toHaveLength(1);
-    expect(assignmentSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
-    );
+    expect(assignmentSignup?.userSignups[0].userId).toEqual(mockUser.userId);
   });
 
   test("should not remove previous direct sign-up from moved program item if user doesn't have updated result", async () => {
@@ -817,7 +811,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
 
     // User 2 has selected program item for assignment
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[1] }],
     });
 
@@ -848,16 +842,14 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
     );
     expect(previousSignupFromMovedProgramItem?.userSignups).toHaveLength(1);
     expect(previousSignupFromMovedProgramItem?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
+      mockUser.userId,
     );
 
     const assignmentSignup = signupsByProgramItem.get(
       testProgramItem2.programItemId,
     );
     expect(assignmentSignup?.userSignups).toHaveLength(1);
-    expect(assignmentSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser2.username),
-    );
+    expect(assignmentSignup?.userSignups[0].userId).toEqual(mockUser2.userId);
   });
 });
 
@@ -896,12 +888,12 @@ describe("Assignment with first time bonus", () => {
     await saveUser(mockUser2);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 3 }],
     });
 
@@ -967,7 +959,7 @@ describe("Assignment with first time bonus", () => {
       testProgramItem.programItemId,
     );
     expect(assignmentSignup?.userSignups[0]).toMatchObject({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       signedToStartTime: testProgramItem.startTime,
       message: "",
       priority: 3,
@@ -977,7 +969,7 @@ describe("Assignment with first time bonus", () => {
       testProgramItem2.programItemId,
     );
     expect(previousRpgSignup?.userSignups[0]).toMatchObject({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       signedToStartTime: subHours(
         new Date(testProgramItem.startTime),
         1,
@@ -990,7 +982,7 @@ describe("Assignment with first time bonus", () => {
       tournamentProgramItemId,
     );
     expect(previousTournamentSignup?.userSignups[0]).toMatchObject({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       signedToStartTime: subHours(
         new Date(testProgramItem.startTime),
         1,
@@ -1003,7 +995,7 @@ describe("Assignment with first time bonus", () => {
       directSignupAlwaysOpenId,
     );
     expect(previousDirectSignupAlwaysOpenSignup?.userSignups[0]).toMatchObject({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       signedToStartTime: subHours(
         new Date(testProgramItem.startTime),
         2,
@@ -1025,7 +1017,7 @@ describe("Assignment with first time bonus", () => {
 
     await addEventLogItems([
       {
-        userId: await getUserId(mockUser2.username),
+        userId: mockUser2.userId,
         programItemId: testProgramItem.programItemId,
         programItemStartTime: testProgramItem.startTime,
         createdAt: new Date().toISOString(),
@@ -1035,11 +1027,11 @@ describe("Assignment with first time bonus", () => {
 
     // First user has higher priority but second user has additional first time bonus
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[1], priority: 1 }],
     });
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[1], priority: 3 }],
     });
 
@@ -1062,7 +1054,7 @@ describe("Assignment with first time bonus", () => {
       mockLotterySignups[1].programItemId,
     );
     expect(assignmentSignup?.userSignups[0]).toMatchObject({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       signedToStartTime: testProgramItem2.startTime,
       message: "",
       priority: 3,
@@ -1081,7 +1073,7 @@ describe("The lottery for a start time runs once", () => {
     await saveUser(mockUser2);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1092,13 +1084,13 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     expect(firstRun.results.map((result) => result.userId)).toEqual([
-      await getUserId(mockUser.username),
+      mockUser.userId,
     ]);
 
     // A second attendee enters and the start time is run again with two of its three spots
     // still free, so the run has something it could hand out and refuses anyway
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1118,7 +1110,7 @@ describe("The lottery for a start time runs once", () => {
     );
     expect(
       programItemSignup?.userSignups.map((userSignup) => userSignup.userId),
-    ).toEqual([await getUserId(mockUser.username)]);
+    ).toEqual([mockUser.userId]);
 
     // The second run decided nothing, so it told nobody anything
     const user2 = unsafelyUnwrap(await findUser(mockUser2.username));
@@ -1142,7 +1134,7 @@ describe("The lottery for a start time runs once", () => {
     await saveUser(mockUser);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
     });
 
@@ -1159,7 +1151,7 @@ describe("The lottery for a start time runs once", () => {
 
     // They now add the empty program item as their first preference
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         { ...mockLotterySignups[0], priority: 2 },
         {
@@ -1185,9 +1177,7 @@ describe("The lottery for a start time runs once", () => {
       testProgramItem.programItemId,
     );
     expect(firstItemSignup?.userSignups).toHaveLength(1);
-    expect(firstItemSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
-    );
+    expect(firstItemSignup?.userSignups[0].userId).toEqual(mockUser.userId);
     const secondItemSignup = signupsByProgramItem.get(
       testProgramItem2.programItemId,
     );
@@ -1226,7 +1216,7 @@ describe("The lottery for a start time runs once", () => {
 
     // ...but a lottery preference for testProgramItem2 at the same time
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -1261,9 +1251,7 @@ describe("The lottery for a start time runs once", () => {
       testProgramItem2.programItemId,
     );
     expect(preferenceSignup?.userSignups).toHaveLength(1);
-    expect(preferenceSignup?.userSignups[0].userId).toEqual(
-      await getUserId(mockUser.username),
-    );
+    expect(preferenceSignup?.userSignups[0].userId).toEqual(mockUser.userId);
   });
 
   // A group has to land in one program item or none - splitting it is confusing, and a member
@@ -1304,7 +1292,7 @@ describe("The lottery for a start time runs once", () => {
       );
 
       await saveLotterySignups({
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
       });
 
@@ -1320,11 +1308,9 @@ describe("The lottery for a start time runs once", () => {
         (result) => result.userId,
       );
       expect(placedUserIds.toSorted((a, b) => a.localeCompare(b))).toEqual(
-        [
-          await getUserId(mockUser.username),
-          await getUserId(mockUser2.username),
-          await getUserId(mockUser3.username),
-        ].toSorted((a, b) => a.localeCompare(b)),
+        [mockUser.userId, mockUser2.userId, mockUser3.userId].toSorted((a, b) =>
+          a.localeCompare(b),
+        ),
       );
 
       const signupsByProgramItem = await findSignupsByProgramItem();
@@ -1366,7 +1352,7 @@ describe("The lottery for a start time runs once", () => {
       },
     ]);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[0],
@@ -1384,7 +1370,7 @@ describe("The lottery for a start time runs once", () => {
     );
 
     expect(assignResults.results.map((result) => result.userId)).toEqual([
-      await getUserId(mockUser.username),
+      mockUser.userId,
     ]);
     expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
       testProgramItem.programItemId,
@@ -1405,7 +1391,7 @@ describe("The lottery for a start time runs once", () => {
     await saveUser(mockUser2);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1428,7 +1414,7 @@ describe("The lottery for a start time runs once", () => {
       },
     ]);
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[0],
@@ -1455,7 +1441,7 @@ describe("The lottery for a start time runs once", () => {
     );
     expect(
       programItemSignup?.userSignups.map((userSignup) => userSignup.userId),
-    ).toEqual([await getUserId(mockUser.username)]);
+    ).toEqual([mockUser.userId]);
   });
 
   test("leaves a program item holding first-come-first-served sign-ups out of the lottery", async () => {
@@ -1478,7 +1464,7 @@ describe("The lottery for a start time runs once", () => {
     );
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1497,7 +1483,7 @@ describe("The lottery for a start time runs once", () => {
     );
     expect(
       programItemSignup?.userSignups.map((userSignup) => userSignup.userId),
-    ).toEqual([await getUserId(mockUser.username)]);
+    ).toEqual([mockUser.userId]);
 
     // They took part and heard the outcome, so they know to go and take a spot themselves
     const user2 = unsafelyUnwrap(await findUser(mockUser2.username));
@@ -1532,7 +1518,7 @@ describe("The lottery for a start time runs once", () => {
     );
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [
         { ...mockLotterySignups[0], priority: 1 },
         {
@@ -1570,7 +1556,7 @@ describe("The lottery for a start time runs once", () => {
     ]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
     await saveDirectSignup(
@@ -1604,7 +1590,7 @@ describe("The lottery for a start time runs once", () => {
     ]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1627,7 +1613,7 @@ describe("The lottery for a start time runs once", () => {
     ]);
     await saveUser(mockUser2);
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -1676,7 +1662,7 @@ describe("The lottery for a start time runs once", () => {
     ]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1716,7 +1702,7 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1754,7 +1740,7 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1766,7 +1752,7 @@ describe("The lottery for a start time runs once", () => {
     );
 
     await delDirectSignup({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       directSignupProgramItemId: testProgramItem.programItemId,
     });
 
@@ -1799,7 +1785,7 @@ describe("The lottery for a start time runs once", () => {
     await saveUser(mockUser);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1810,7 +1796,7 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     expect(assignResults.results.map((result) => result.userId)).toEqual([
-      await getUserId(mockUser.username),
+      mockUser.userId,
     ]);
   });
 
@@ -1842,7 +1828,7 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     await saveLotterySignups({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -1853,7 +1839,7 @@ describe("The lottery for a start time runs once", () => {
     });
     // Two spots are free in the half-written program item, and this run must not hand them out
     await saveLotterySignups({
-      userId: await getUserId(mockUser3.username),
+      userId: mockUser3.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1877,7 +1863,7 @@ describe("The lottery for a start time runs once", () => {
     );
     expect(
       skippedSignup?.userSignups.map((userSignup) => userSignup.userId),
-    ).toEqual([await getUserId(mockUser.username)]);
+    ).toEqual([mockUser.userId]);
     expect(skippedSignup?.userSignups[0].priority).toEqual(1);
 
     // The hopeful took part and heard the outcome rather than being placed into it
@@ -1920,7 +1906,7 @@ describe("The lottery for a start time runs once", () => {
     await saveUser({ ...mockUser2, groupCode, isGroupCreator: false });
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -1934,7 +1920,7 @@ describe("The lottery for a start time runs once", () => {
 
     // One member gives their spot up, then the program item moves onto the group's next slot
     await delDirectSignup({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       directSignupProgramItemId: testProgramItem.programItemId,
     });
     await saveProgramItems([
@@ -1952,7 +1938,7 @@ describe("The lottery for a start time runs once", () => {
       },
     ]);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -1975,10 +1961,9 @@ describe("The lottery for a start time runs once", () => {
         .map((result) => result.userId)
         .toSorted((a, b) => a.localeCompare(b)),
     ).toEqual(
-      [
-        await getUserId(mockUser.username),
-        await getUserId(mockUser2.username),
-      ].toSorted((a, b) => a.localeCompare(b)),
+      [mockUser.userId, mockUser2.userId].toSorted((a, b) =>
+        a.localeCompare(b),
+      ),
     );
 
     const signupsByProgramItem = await findSignupsByProgramItem();
@@ -2010,7 +1995,7 @@ describe("The lottery for a start time runs once", () => {
     await saveUser(mockUser);
 
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
     });
 
@@ -2038,7 +2023,7 @@ describe("The lottery for a start time runs once", () => {
       },
     ]);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[1],
@@ -2055,7 +2040,7 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     expect(laterRun.results.map((result) => result.userId)).toEqual([
-      await getUserId(mockUser.username),
+      mockUser.userId,
     ]);
     expect(laterRun.results[0].assignmentSignup.programItemId).toEqual(
       testProgramItem2.programItemId,
@@ -2070,7 +2055,7 @@ describe("The lottery for a start time runs once", () => {
     );
     expect(
       otherSignup?.userSignups.map((userSignup) => userSignup.userId),
-    ).toEqual([await getUserId(mockUser.username)]);
+    ).toEqual([mockUser.userId]);
   });
 });
 
@@ -2121,7 +2106,7 @@ test("Should not place anyone into a cancelled program item", async () => {
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -2161,7 +2146,7 @@ test("Should remove a lottery sign-up for a deleted program item before lotteryi
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       { ...mockLotterySignups[0], priority: 1 },
       // testProgramItem2 was never saved, so this names a deleted program item
@@ -2192,7 +2177,7 @@ test("Should leave lottery sign-ups alone when no lottery program item starts at
   // users or sign-ups, so the cleanup above does not run either
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     // testProgramItem2 was never saved, so this names a deleted program item
     lotterySignups: [{ ...mockLotterySignups[1], priority: 1 }],
   });
@@ -2251,7 +2236,7 @@ test("Should write a results snapshot even when the lottery places nobody", asyn
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -2284,7 +2269,7 @@ test("Should write a snapshot of the lottery groups to the results collection", 
 
   // Only the group creator stores lottery sign-ups; members inherit them
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -2301,11 +2286,8 @@ test("Should write a snapshot of the lottery groups to the results collection", 
   expect(savedResults[0].groups).toEqual([
     {
       groupCode,
-      groupCreatorId: await getUserId(mockUser.username),
-      groupMemberIds: [
-        await getUserId(mockUser.username),
-        await getUserId(mockUser2.username),
-      ],
+      groupCreatorId: mockUser.userId,
+      groupMemberIds: [mockUser.userId, mockUser2.userId],
     },
   ]);
 });
@@ -2329,7 +2311,7 @@ test("Program item with parent startTime from 'startTimesByParentIds' should not
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -2372,7 +2354,7 @@ test("Should keep a past lottery sign-up but not let it affect an upcoming lotte
 
   // User keeps a leftover lottery sign-up for the past item and also has one for the current item
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       {
         programItemId: pastProgramItem.programItemId,
@@ -2399,7 +2381,7 @@ test("Should keep a past lottery sign-up but not let it affect an upcoming lotte
   expect(assignResults.results).toHaveLength(1);
   expect(assignResults.results[0]).toMatchObject(
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       programItem: currentProgramItem,
     }),
   );
@@ -2432,7 +2414,7 @@ test("Should not fail assignment or skip overlap cleanup when notification queue
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       { ...mockLotterySignups[0], priority: 1 },
       { ...mockLotterySignups[1], priority: 1 },
@@ -2459,9 +2441,7 @@ test("Should not fail assignment or skip overlap cleanup when notification queue
   const signupsByProgramItem = await findSignupsByProgramItem();
   const wonSignup = signupsByProgramItem.get(testProgramItem.programItemId);
   expect(wonSignup?.userSignups).toHaveLength(1);
-  expect(wonSignup?.userSignups[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the queue failure
   const userAfterRun = unsafelyUnwrap(await findUser(mockUser.username));
@@ -2505,14 +2485,14 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
   await saveUser(mockUser);
   await saveUser(mockUser2);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       { ...mockLotterySignups[0], priority: 1 },
       { ...mockLotterySignups[1], priority: 1 },
     ],
   });
   await saveLotterySignups({
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
     lotterySignups: [
       {
         programItemId: "under-min-attendance-item",
@@ -2533,9 +2513,7 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
   const assignResults = unsafelyUnwrap(assignResultsResult);
   expect(assignResults.status).toEqual(AssignmentResultStatus.SUCCESS);
   expect(assignResults.results).toHaveLength(1);
-  expect(assignResults.results[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(assignResults.results[0].userId).toEqual(mockUser.userId);
   expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
     testProgramItem.programItemId,
   );
@@ -2544,9 +2522,7 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
   const signupsByProgramItem = await findSignupsByProgramItem();
   const wonSignup = signupsByProgramItem.get(testProgramItem.programItemId);
   expect(wonSignup?.userSignups).toHaveLength(1);
-  expect(wonSignup?.userSignups[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the event log failures
   const userAfterRun = unsafelyUnwrap(await findUser(mockUser.username));
@@ -2564,13 +2540,9 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
     (task) => task.type === NotificationTaskType.SEND_EMAIL_REJECTED,
   );
   expect(acceptedNotifications).toHaveLength(1);
-  expect(acceptedNotifications[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(acceptedNotifications[0].userId).toEqual(mockUser.userId);
   expect(rejectedNotifications).toHaveLength(1);
-  expect(rejectedNotifications[0].userId).toEqual(
-    await getUserId(mockUser2.username),
-  );
+  expect(rejectedNotifications[0].userId).toEqual(mockUser2.userId);
 });
 
 test("Should not fail assignment or skip overlap cleanup when email queueing fails", async () => {
@@ -2595,7 +2567,7 @@ test("Should not fail assignment or skip overlap cleanup when email queueing fai
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       { ...mockLotterySignups[0], priority: 1 },
       { ...mockLotterySignups[1], priority: 1 },
@@ -2622,9 +2594,7 @@ test("Should not fail assignment or skip overlap cleanup when email queueing fai
   const signupsByProgramItem = await findSignupsByProgramItem();
   const wonSignup = signupsByProgramItem.get(testProgramItem.programItemId);
   expect(wonSignup?.userSignups).toHaveLength(1);
-  expect(wonSignup?.userSignups[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the queueing failure
   const userAfterRun = unsafelyUnwrap(await findUser(mockUser.username));
@@ -2654,7 +2624,7 @@ test("Should mark a batched program item with its own start time, not the parent
   ]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -2685,7 +2655,7 @@ test("Should keep the lottery sign-ups of a program item added to a lotteried st
   await saveUser(mockUser);
   await saveUser(mockUser2);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -2707,7 +2677,7 @@ test("Should keep the lottery sign-ups of a program item added to a lotteried st
     addedProgramItem,
   ]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
     lotterySignups: [
       {
         programItemId: addedProgramItem.programItemId,

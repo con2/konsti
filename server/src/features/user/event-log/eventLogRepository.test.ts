@@ -9,7 +9,6 @@ import { addEventLogItems } from "server/features/user/event-log/eventLogReposit
 import { findUser, saveUser } from "server/features/user/userRepository";
 import { UserModel } from "server/features/user/userSchema";
 import { mockUser, mockUser2, mockUser3 } from "server/test/mock-data/mockUser";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
 beforeEach(async () => {
@@ -28,14 +27,14 @@ test("should insert new event log items to user", async () => {
 
   await addEventLogItems([
     {
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       programItemId: testProgramItem.programItemId,
       programItemStartTime: testProgramItem.startTime,
       createdAt: "2019-07-26T17:00:00.000Z",
       action: EventLogAction.NEW_ASSIGNMENT,
     },
     {
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       programItemId: testProgramItem.programItemId,
       programItemStartTime: testProgramItem.startTime,
       createdAt: "2020-07-26T17:00:00.000Z",
@@ -45,14 +44,14 @@ test("should insert new event log items to user", async () => {
 
   await addEventLogItems([
     {
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       programItemId: "",
       programItemStartTime: testProgramItem.startTime,
       createdAt: "2019-07-26T17:00:00.000Z",
       action: EventLogAction.NO_ASSIGNMENT,
     },
     {
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
       programItemId: "",
       programItemStartTime: testProgramItem.startTime,
       createdAt: "2020-07-26T17:00:00.000Z",

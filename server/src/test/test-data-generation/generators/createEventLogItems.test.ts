@@ -26,7 +26,6 @@ import {
   mockUser2,
 } from "server/test/mock-data/mockUser";
 import { createEventLogItems } from "server/test/test-data-generation/generators/createEventLogItems";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { withUserId } from "server/test/utils/withUserId";
 
@@ -56,7 +55,7 @@ test("every lottery sign-up slot gets either a newAssignment with a matching dir
   await saveProgramItems([testProgramItem, testProgramItem2]);
   // Lottery sign-ups in two different start time slots
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 
@@ -77,7 +76,7 @@ test("every lottery sign-up slot gets either a newAssignment with a matching dir
   // Won slots reference a lottery-signed program item and have the direct
   // sign-up the real assignment would create
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(await getUserId(mockUser.username)),
+    await findUserDirectSignups(mockUser.userId),
   );
   const directSignupProgramItemIds = new Set(
     directSignups.map((signup) => signup.programItemId),
@@ -121,7 +120,7 @@ test("a full program item produces a noAssignment entry instead of an assignment
     }),
   );
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
 
@@ -144,7 +143,7 @@ test("records the lottery it simulates, so a later programme import does not pas
   await saveUser(mockUser2);
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
   // A spot the import can pass the program item over for, whichever way the simulated
@@ -195,7 +194,7 @@ test("a batched lottery decides one slot for the whole batch", async () => {
     { ...testProgramItem2, parentId, startTime: secondStartTime },
   ]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       {
         programItemId: testProgramItem.programItemId,
@@ -258,7 +257,7 @@ test("a rejection from a batched lottery names the span the lottery covered", as
     );
   }
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       {
         programItemId: testProgramItem.programItemId,
@@ -295,7 +294,7 @@ test("users without lottery sign-ups get no assignment event log entries", async
   expect(user?.eventLogItems).toEqual([]);
 
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(await getUserId(mockUser.username)),
+    await findUserDirectSignups(mockUser.userId),
   );
   expect(directSignups).toEqual([]);
 });

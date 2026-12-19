@@ -51,7 +51,6 @@ import {
   mockUser5,
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { withUserId } from "server/test/utils/withUserId";
 import { NewUser } from "server/types/userTypes";
@@ -140,7 +139,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(response.status).toEqual(200);
 
     const signups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(signups[0].userSignups[0].priority).toEqual(DIRECT_SIGNUP_PRIORITY);
   });
@@ -227,7 +226,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.errorId).toEqual("invalidProgramItem");
 
     const signups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(signups).toHaveLength(0);
   });
@@ -292,7 +291,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
 
     const signups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(signups).toHaveLength(1);
   });
@@ -357,7 +356,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
 
     const signups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(signups).toHaveLength(1);
   });
@@ -393,7 +392,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveUser(mockUser);
 
     const nonModifiedSignups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(nonModifiedSignups.length).toEqual(0);
 
@@ -413,7 +412,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
 
     const modifiedSignups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
 
     expect(modifiedSignups[0].programItemId).toEqual(
@@ -525,7 +524,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
 
     const modifiedSignups = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
 
     expect(
@@ -597,7 +596,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
-    await saveGroupCode("group-123", await getUserId(mockUser.username));
+    await saveGroupCode("group-123", mockUser.userId);
 
     const signup: PostDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,
@@ -624,12 +623,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
     await saveUser(mockUser2);
-    await saveGroupCreator(
-      "group-123",
-      true,
-      await getUserId(mockUser.username),
-    );
-    await saveGroupCode("group-123", await getUserId(mockUser2.username));
+    await saveGroupCreator("group-123", true, mockUser.userId);
+    await saveGroupCode("group-123", mockUser2.userId);
 
     const signup: PostDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,
@@ -664,12 +659,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveUser(mockUser);
     await saveUser(mockUser2);
     await saveUser(mockUser3);
-    await saveGroupCreator(
-      "group-123",
-      true,
-      await getUserId(mockUser.username),
-    );
-    await saveGroupCode("group-123", await getUserId(mockUser2.username));
+    await saveGroupCreator("group-123", true, mockUser.userId);
+    await saveGroupCode("group-123", mockUser2.userId);
 
     // Fill the single seat so the group creator's sign-up below fails
     await saveDirectSignup(
@@ -716,7 +707,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
-    await saveGroupCode("group-123", await getUserId(mockUser.username));
+    await saveGroupCode("group-123", mockUser.userId);
 
     const signup: PostDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,
@@ -758,7 +749,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     ]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           programItemId: testProgramItem2.programItemId,
@@ -803,7 +794,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveUser(mockUser);
     await saveUser(mockUser2);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           programItemId: testProgramItem2.programItemId,
@@ -936,7 +927,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
 
     const nonModifiedSignup = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
 
     expect(nonModifiedSignup[0].programItemId).toEqual(
@@ -959,7 +950,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
 
     const modifiedSignup = unsafelyUnwrap(
-      await findUserDirectSignups(await getUserId(mockUser.username)),
+      await findUserDirectSignups(mockUser.userId),
     );
     expect(modifiedSignup.length).toEqual(0);
   });

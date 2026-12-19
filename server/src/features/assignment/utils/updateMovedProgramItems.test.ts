@@ -25,7 +25,6 @@ import {
   mockPostDirectSignupRequest2,
   mockUser,
 } from "server/test/mock-data/mockUser";
-import { getUserId } from "server/test/utils/getUserId";
 import { withLotteryStillAhead } from "server/test/utils/lotteryClock";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { withUserId } from "server/test/utils/withUserId";
@@ -46,7 +45,7 @@ test("should remove lottery sign-ups for moved program items from users", async 
 
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
   const insertedUser = await UserModel.findOne({
@@ -80,7 +79,7 @@ test("should notify a user about a moved lottery sign-up and a moved direct sign
   await saveUser(mockUser);
   // Lottery sign-up for item A
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
   // Direct sign-up for a different item B
@@ -138,7 +137,7 @@ test("should notify a user only once for a moved item they have both a lottery a
 
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
   await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
@@ -185,7 +184,7 @@ test("should keep lottery sign-ups for other program items when one moves onto t
     await withUserId({ ...mockPostDirectSignupRequest, priority: 1 }),
   );
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       {
         programItemId: testProgramItem2.programItemId,
@@ -216,7 +215,7 @@ test("should keep lottery sign-ups whose lottery has already run when the progra
 
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 
@@ -251,7 +250,7 @@ test("should keep lottery sign-ups of a lotteried program item moved to a later 
 
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 

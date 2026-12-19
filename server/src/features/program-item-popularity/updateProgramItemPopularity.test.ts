@@ -17,7 +17,6 @@ import {
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
 import { saveUser } from "server/features/user/userRepository";
 import { mockUser, mockUser2 } from "server/test/mock-data/mockUser";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { closeServer, startServer } from "server/utils/server";
 
@@ -53,7 +52,7 @@ test("Should update program item popularity", async () => {
         signedToStartTime: testProgramItem.startTime,
       },
     ],
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
   });
   await saveLotterySignups({
     lotterySignups: [
@@ -63,7 +62,7 @@ test("Should update program item popularity", async () => {
         signedToStartTime: testProgramItem.startTime,
       },
     ],
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
   });
 
   const programItems = unsafelyUnwrap(await findProgramItems());
@@ -131,7 +130,7 @@ test("Should only update program item popularity of upcoming program items", asy
         signedToStartTime: testProgramItem.startTime,
       },
     ],
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
   });
 
   // Upcoming program item
@@ -146,7 +145,7 @@ test("Should only update program item popularity of upcoming program items", asy
         ).toISOString(),
       },
     ],
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
   });
 
   const programItems = unsafelyUnwrap(await findProgramItems());
@@ -214,7 +213,7 @@ test("Should update popularity of upcoming program item with parent", async () =
         signedToStartTime: upcomingStartTime,
       },
     ],
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
   });
 
   const programItems = unsafelyUnwrap(await findProgramItems());
@@ -274,7 +273,7 @@ test("Should not update upcoming program item popularity if parent starTime in p
         signedToStartTime: upcomingStartTime,
       },
     ],
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
   });
 
   const programItems = unsafelyUnwrap(await findProgramItems());
@@ -323,7 +322,7 @@ test("Should not update popularity once the lottery sign-up has closed", async (
         signedToStartTime: testProgramItem.startTime,
       },
     ],
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
   });
 
   await updateProgramItemPopularity();
