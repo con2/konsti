@@ -39,7 +39,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
       .send({
         username: "testuser",
       })
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(422);
   });
 
@@ -54,7 +54,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(422);
   });
 
@@ -69,7 +69,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
     const body = response.body as PostUpdateUserPasswordResult;
     expect(body.status).toEqual("success");
@@ -84,7 +84,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(401);
   });
 
@@ -106,7 +106,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.USER, "admin"));
+      .set(authorizedAs(UserGroup.USER, mockUser2.userId));
     expect(response.status).toEqual(401);
   });
 
@@ -121,7 +121,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.HELPER, "desk-volunteer"));
+      .set(authorizedAs(UserGroup.HELPER, "desk-volunteer-id"));
     expect(response.status).toEqual(200);
     const body = response.body as PostUpdateUserPasswordResult;
     expect(body.status).toEqual("success");
@@ -138,7 +138,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.HELPER, "helper"));
+      .set(authorizedAs(UserGroup.HELPER, "helper-id"));
     expect(response.status).toEqual(200);
     const body = response.body as PostUpdateUserPasswordResult;
     expect(body.status).toEqual("success");
@@ -157,7 +157,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
         userIdToUpdate: mockUser.userId,
         password: "testpass",
       })
-      .set(await authorizedAs(UserGroup.HELPER, "desk-volunteer"));
+      .set(authorizedAs(UserGroup.HELPER, "desk-volunteer-id"));
 
     const body = response.body as PostUpdateUserPasswordError;
     expect(body.errorId).toEqual("notAllowed");
@@ -183,7 +183,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(adminRequestData)
-      .set(await authorizedAs(UserGroup.HELPER, "helper"));
+      .set(authorizedAs(UserGroup.HELPER, mockUser2.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostUpdateUserPasswordError;
@@ -198,7 +198,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response2 = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(helperRequestData)
-      .set(await authorizedAs(UserGroup.HELPER, "helper"));
+      .set(authorizedAs(UserGroup.HELPER, mockUser2.userId));
     expect(response2.status).toEqual(200);
 
     const body2 = response2.body as PostUpdateUserPasswordError;
@@ -221,7 +221,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(adminRequestData)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostUpdateUserPasswordResult;
@@ -235,7 +235,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response2 = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(helperRequestData)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, mockUser.userId));
     expect(response2.status).toEqual(200);
 
     const body2 = response2.body as PostUpdateUserPasswordResult;
@@ -253,7 +253,7 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.USERS_PASSWORD)
       .send(requestData)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostUpdateUserPasswordError;

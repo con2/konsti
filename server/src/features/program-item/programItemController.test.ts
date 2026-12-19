@@ -302,7 +302,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
     expect(spy).toHaveBeenCalledTimes(1);
 
@@ -323,7 +323,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
     expect(response.body).toEqual({
       message: "Lottery in progress, program items not updated",
@@ -359,7 +359,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
     const programItems = unsafelyUnwrap(await findProgramItems());
@@ -396,7 +396,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
     const programItems = unsafelyUnwrap(await findProgramItems());
@@ -420,7 +420,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
     const programItems = unsafelyUnwrap(await findProgramItems());
@@ -461,7 +461,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
     const programItems = unsafelyUnwrap(await findProgramItems());
@@ -513,7 +513,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
     const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
@@ -575,7 +575,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
     const programItems = unsafelyUnwrap(await findProgramItems());
@@ -608,7 +608,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const response = await request(server)
       .post(ApiEndpoint.PROGRAM_ITEMS)
-      .set(await authorizedAs(UserGroup.ADMIN, "admin"));
+      .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
 
     expect(response.status).toEqual(200);
 

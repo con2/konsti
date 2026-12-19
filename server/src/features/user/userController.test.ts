@@ -41,7 +41,7 @@ describe(`GET ${ApiEndpoint.USERS_BY_SERIAL_OR_USERNAME}`, () => {
   test("should return 422 without valid body", async () => {
     const response = await request(server)
       .get(ApiEndpoint.USERS_BY_SERIAL_OR_USERNAME)
-      .set(await authorizedAs(UserGroup.HELPER, "helper"));
+      .set(authorizedAs(UserGroup.HELPER, "helper-id"));
     expect(response.status).toEqual(422);
   });
 });

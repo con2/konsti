@@ -43,6 +43,7 @@ import {
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
 import { findUser, saveUser } from "server/features/user/userRepository";
 import {
+  MockUser,
   mockPostDirectSignupRequest,
   mockUser,
   mockUser2,
@@ -52,12 +53,11 @@ import {
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { NewUser } from "server/types/userTypes";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
 
-const postDirectSignupAs = async (user: NewUser): Promise<Test> => {
+const postDirectSignupAs = async (user: MockUser): Promise<Test> => {
   const signup: PostDirectSignupRequest = {
     directSignupProgramItemId: testProgramItem.programItemId,
     message: "Test message",
@@ -65,7 +65,7 @@ const postDirectSignupAs = async (user: NewUser): Promise<Test> => {
   return await request(server)
     .post(ApiEndpoint.DIRECT_SIGNUP)
     .send(signup)
-    .set(await authorizedAs(UserGroup.USER, user.username));
+    .set(authorizedAs(UserGroup.USER, user.userId));
 };
 
 beforeEach(async () => {
@@ -102,7 +102,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(422);
   });
 
@@ -115,7 +115,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(422);
   });
 
@@ -134,7 +134,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const signups = unsafelyUnwrap(
@@ -156,7 +156,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostDirectSignupError;
@@ -177,7 +177,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostDirectSignupError;
@@ -198,7 +198,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostDirectSignupError;
@@ -217,7 +217,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostDirectSignupError;
@@ -246,7 +246,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -282,7 +282,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -318,7 +318,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -347,7 +347,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -375,7 +375,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -402,7 +402,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -442,7 +442,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -473,7 +473,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostDirectSignupResult;
     expect(body.allSignups.userSignups).toEqual([
@@ -515,7 +515,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -604,7 +604,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -632,7 +632,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -674,7 +674,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -713,7 +713,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -768,7 +768,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -814,7 +814,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.DIRECT_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -838,7 +838,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.DIRECT_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(422);
   });
 
@@ -854,7 +854,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.DIRECT_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostDirectSignupError;
@@ -874,7 +874,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.DIRECT_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, "user_not_found"));
+      .set(authorizedAs(UserGroup.USER, "unknown-user-id"));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostDirectSignupError;
@@ -904,7 +904,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.DIRECT_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostDirectSignupResult;
     expect(body.allSignups.userSignups).toEqual([
@@ -934,7 +934,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.DIRECT_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
