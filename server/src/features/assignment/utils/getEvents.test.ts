@@ -58,7 +58,7 @@ test("should not produce negative max or min greater than max when existing dire
 test("should return as many events as program items", () => {
   const events = getEvents(
     [testProgramItem, testProgramItem2],
-    [getPreviousDirectSignup({ username: "some username" })],
+    [getPreviousDirectSignup({ userId: "some-user-id" })],
   );
 
   expect(events).toEqual(
@@ -91,7 +91,7 @@ test("should return events for program items using parent startTime via 'startTi
     [testProgramItem, testProgramItem2],
     [
       getPreviousDirectSignup({
-        username: "some username",
+        userId: "some-user-id",
         signedToStartTime: subHours(new Date(parentStartTime), 1).toISOString(),
       }),
     ],
@@ -125,7 +125,7 @@ test("should count a direct sign-up made for this same start time against capaci
       count: 1,
       userSignups: [
         {
-          userId: "some username-id",
+          userId: "some-user-id",
           priority: 1,
           signedToStartTime: testProgramItem.startTime,
           signupTime: testProgramItem.startTime,

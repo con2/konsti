@@ -40,7 +40,6 @@ test("should still give the first-time bonus when a member's only direct sign-up
   const directSignups = [
     getPreviousDirectSignup({
       userId: user.userId,
-      username: user.username,
       priority: 1,
       signedToStartTime: assignmentTime,
       signupTime: assignmentTime,
@@ -64,7 +63,6 @@ test("should strip the first-time bonus for a first-come-first-served direct sig
   const directSignups = [
     getPreviousDirectSignup({
       userId: user.userId,
-      username: user.username,
       priority: DIRECT_SIGNUP_PRIORITY,
       signedToStartTime: assignmentTime,
       signupTime: assignmentTime,
@@ -103,7 +101,6 @@ test("should strip the first-time bonus for a genuine previous direct sign-up at
   const directSignups = [
     getPreviousDirectSignup({
       userId: user.userId,
-      username: user.username,
       priority: DIRECT_SIGNUP_PRIORITY,
       signedToStartTime: earlierStartTime,
     }),
@@ -151,7 +148,6 @@ test("should still give the first-time bonus when exactly half of the group has 
   const directSignups = [
     getPreviousDirectSignup({
       userId: users[0].userId,
-      username: users[0].username,
       priority: DIRECT_SIGNUP_PRIORITY,
       signedToStartTime: earlierStartTime,
     }),
@@ -175,7 +171,6 @@ test("should give no bonus when more than half of the group has a previous direc
       count: 2,
       userSignups: users.map((user) => ({
         userId: user.userId,
-        username: user.username,
         priority: DIRECT_SIGNUP_PRIORITY,
         signedToStartTime: earlierStartTime,
         signupTime: earlierStartTime,
@@ -323,7 +318,7 @@ test("should strip the first-time bonus for another lottery's win at one of this
   // can cover one hour, so the hour alone cannot say whose result this was.
   const directSignups = [
     getPreviousDirectSignup({
-      username: user.username,
+      userId: user.userId,
       programItemId: testProgramItem2.programItemId,
       priority: 1,
       signedToStartTime: assignmentTime,

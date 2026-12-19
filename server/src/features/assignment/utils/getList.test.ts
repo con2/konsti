@@ -134,8 +134,8 @@ const testBonusCases = (cases: BonusCase[]): void => {
         lotteryParticipantDirectSignups: previousDirectSignupHolders.map(
           (holder) =>
             getPreviousDirectSignup({
-              username:
-                holder === "outsider" ? "foobar user" : users[holder].username,
+              userId:
+                holder === "outsider" ? "outsider-id" : users[holder].userId,
             }),
         ),
       });
@@ -228,7 +228,7 @@ describe("should give first time bonus", () => {
       lotteryParticipantDirectSignups: getLotteryParticipantDirectSignups(
         [
           getPreviousDirectSignup({
-            username: users[0].username,
+            userId: users[0].userId,
             programItemId: testProgramItem2.programItemId,
             priority: DIRECT_SIGNUP_PRIORITY,
           }),
@@ -252,7 +252,7 @@ describe("should give first time bonus", () => {
       lotteryParticipantDirectSignups: getLotteryParticipantDirectSignups(
         [
           getPreviousDirectSignup({
-            username: users[0].username,
+            userId: users[0].userId,
             programItemId: preConventionWeekProgramItem.programItemId,
             priority: DIRECT_SIGNUP_PRIORITY,
           }),
