@@ -43,7 +43,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.EVENT_LOG_IS_SEEN)
       .send(data)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(422);
   });
 
@@ -57,7 +57,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.EVENT_LOG_IS_SEEN)
       .send(data)
-      .set(await authorizedAs(UserGroup.USER, "user_not_found"));
+      .set(authorizedAs(UserGroup.USER, "unknown-user-id"));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostEventLogIsSeenResult;
@@ -77,7 +77,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.EVENT_LOG_IS_SEEN)
       .send(data)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostEventLogIsSeenResult;
     expect(body.status).toEqual("error");
@@ -106,7 +106,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.EVENT_LOG_IS_SEEN)
       .send(data)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostEventLogIsSeenResult;
     expect(body.status).toEqual("success");

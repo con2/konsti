@@ -71,7 +71,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
   test("should return 422 without valid body", async () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(422);
   });
 
@@ -93,7 +93,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -130,7 +130,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -174,7 +174,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -214,7 +214,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -247,7 +247,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -274,7 +274,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -296,7 +296,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -315,7 +315,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -336,7 +336,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -363,7 +363,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -391,7 +391,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, "user_not_found"));
+      .set(authorizedAs(UserGroup.USER, "unknown-user-id"));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -428,7 +428,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -444,7 +444,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupError;
@@ -475,7 +475,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -506,7 +506,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostLotterySignupResult;
@@ -533,7 +533,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.LOTTERY_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(422);
   });
 
@@ -551,7 +551,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -572,7 +572,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.LOTTERY_SIGNUP)
       .send(signup)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as DeleteLotterySignupError;
@@ -609,7 +609,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const response = await request(server)
       .delete(ApiEndpoint.LOTTERY_SIGNUP)
       .send(deleteRequest)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
     const body = response.body as DeleteLotterySignupResponse;

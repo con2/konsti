@@ -96,7 +96,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({})
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(422);
   });
 
@@ -104,7 +104,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({ username: "ab" })
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(422);
   });
 
@@ -115,7 +115,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, "testuser"));
+      .set(authorizedAs(UserGroup.USER, "testuser-id"));
     expect(response.status).toEqual(200);
   });
 
@@ -126,7 +126,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, "user-removed-from-db"));
+      .set(authorizedAs(UserGroup.USER, "removed-user-id"));
     expect(response.status).toEqual(200);
 
     const body = response.body as PostVerifyKompassiLoginError;
@@ -144,7 +144,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
     const body = response.body as PostVerifyKompassiLoginResult;
     expect(body.status).toEqual("success");
@@ -165,7 +165,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
 
@@ -177,7 +177,6 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
   test("should return error if username is taken between the check and the update", async () => {
     await saveUser({ ...mockUser, kompassiId: "10" });
     await saveUser(mockUser2);
-    const authHeader = await authorizedAs(UserGroup.USER, mockUser.username);
     vi.spyOn(userRepository, "findUser").mockResolvedValueOnce(
       makeSuccessResult(null),
     );
@@ -185,7 +184,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({ username: mockUser2.username })
-      .set(authHeader);
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostVerifyKompassiLoginError;
     expect(body.errorId).toEqual("usernameNotFree");
@@ -201,7 +200,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.status).toEqual(200);
     const body = response.body as PostVerifyKompassiLoginResult;
@@ -221,11 +220,11 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send(requestBody)
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostVerifyKompassiLoginResult;
     expect(body.status).toEqual("success");
@@ -233,7 +232,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
 
   test("should succeed when a rename is retried with the token from before it", async () => {
     await saveUser({ ...mockUser, kompassiId: "10" });
-    const authHeader = await authorizedAs(UserGroup.USER, mockUser.username);
+    const authHeader = authorizedAs(UserGroup.USER, mockUser.userId);
     await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({ username: "new_username" })
@@ -253,12 +252,12 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({ username: mockUser.username })
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({ username: "second_name" })
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     expect(response.body).toMatchObject({
       status: "success",
@@ -270,7 +269,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
 
   test("should keep the session when a simultaneous submit accepts another name first", async () => {
     await saveUser({ ...mockUser, kompassiId: "10" });
-    const authHeader = await authorizedAs(UserGroup.USER, mockUser.username);
+    const authHeader = authorizedAs(UserGroup.USER, mockUser.userId);
     // The second request reads the account before the first one's rename lands
     const userBeforeAccepting = unsafelyUnwrap(
       await findUser(mockUser.username),
@@ -302,7 +301,7 @@ describe(`POST ${ApiEndpoint.VERIFY_KOMPASSI_LOGIN}`, () => {
     const response = await request(server)
       .post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN)
       .send({ username: "second_name" })
-      .set(await authorizedAs(UserGroup.USER, mockUser.username));
+      .set(authorizedAs(UserGroup.USER, mockUser.userId));
 
     const body = response.body as PostVerifyKompassiLoginError;
     expect(body.errorId).toEqual("loginFailed");
