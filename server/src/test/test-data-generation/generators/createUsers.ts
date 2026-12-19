@@ -26,46 +26,44 @@ const getTestPasswordHash = async (): Promise<string> => {
   return unsafelyUnwrap(await testPasswordHashPromise);
 };
 
+const saveGeneratedUser = async (
+  user: Pick<NewUser, "username" | "passwordHash"> & Partial<NewUser>,
+): Promise<void> => {
+  unsafelyUnwrap(
+    await saveUser({
+      kompassiId: "",
+      serial: faker.string.numeric(SERIAL_LENGTH),
+      email: `${user.username}@example.local`,
+      emailNotificationPermitAsked: true,
+      ...user,
+    }),
+  );
+};
+
+const getPasswordHash = async (password?: string): Promise<string> => {
+  return password === undefined
+    ? await getTestPasswordHash()
+    : unsafelyUnwrap(await hashPassword(password));
+};
+
 export const createAdminUser = async (password?: string): Promise<void> => {
   logger.info('Generate data for admin user "admin:test"');
 
-  const passwordHash =
-    password === undefined
-      ? await getTestPasswordHash()
-      : unsafelyUnwrap(await hashPassword(password));
-
-  const registrationData: NewUser = {
-    kompassiId: "",
+  await saveGeneratedUser({
     username: "admin",
-    passwordHash,
+    passwordHash: await getPasswordHash(password),
     userGroup: UserGroup.ADMIN,
-    serial: faker.string.numeric(SERIAL_LENGTH),
-    email: "admin@example.local",
-    emailNotificationPermitAsked: true,
-  };
-
-  unsafelyUnwrap(await saveUser(registrationData));
+  });
 };
 
 export const createHelpUser = async (password?: string): Promise<void> => {
   logger.info('Generate data for help user "helper:test"');
 
-  const passwordHash =
-    password === undefined
-      ? await getTestPasswordHash()
-      : unsafelyUnwrap(await hashPassword(password));
-
-  const registrationData: NewUser = {
-    kompassiId: "",
+  await saveGeneratedUser({
     username: "helper",
-    passwordHash,
+    passwordHash: await getPasswordHash(password),
     userGroup: UserGroup.HELPER,
-    serial: faker.string.numeric(SERIAL_LENGTH),
-    email: "helper@example.local",
-    emailNotificationPermitAsked: true,
-  };
-
-  unsafelyUnwrap(await saveUser(registrationData));
+  });
 };
 
 interface CreateTestUserParams {
@@ -77,24 +75,14 @@ const createTestUser = async ({
 }: CreateTestUserParams): Promise<void> => {
   logger.info(`Generate data for user "test${userNumber}:test"`);
 
-  const passwordHash = await getTestPasswordHash();
-
-  const registrationData: NewUser = {
-    kompassiId: "",
+  await saveGeneratedUser({
     username: `test${userNumber}`,
-    passwordHash,
-    userGroup: UserGroup.USER,
-    serial: faker.string.numeric(SERIAL_LENGTH),
-    email: `test${userNumber}@example.local`,
-    emailNotificationPermitAsked: true,
-  };
-
-  unsafelyUnwrap(await saveUser(registrationData));
+    passwordHash: await getTestPasswordHash(),
+  });
 };
 
 interface CreateTestUsersParams {
   userCount: number;
-  inSameGroup?: boolean;
 }
 
 export const createTestUsers = async ({
@@ -121,19 +109,13 @@ const createUser = async ({
   const passwordHash = testUsers ? await getTestPasswordHash() : "testPass"; // Skip hashing to save time
 
   const username = testUsers ? `group${userNumber}` : generateUsername();
-  const registrationData: NewUser = {
-    kompassiId: "",
+
+  await saveGeneratedUser({
     username,
     passwordHash,
-    userGroup: UserGroup.USER,
-    serial: faker.string.numeric(SERIAL_LENGTH),
     groupCode,
     isGroupCreator,
-    email: `${username}@example.local`,
-    emailNotificationPermitAsked: true,
-  };
-
-  unsafelyUnwrap(await saveUser(registrationData));
+  });
 };
 
 interface CreateUsersInGroupParams {
