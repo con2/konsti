@@ -4,7 +4,7 @@ import {
   testProgramItem2,
 } from "shared/tests/testProgramItem";
 import { LotterySignup, UserGroup } from "shared/types/models/user";
-import { DirectSignupFixture } from "server/test/utils/withUserId";
+import { SignupRepositoryAddSignup } from "server/features/direct-signup/directSignupTypes";
 import { NewUser } from "server/types/userTypes";
 
 // The ids are fixed so a test can name a user's id without reading the saved user back
@@ -79,8 +79,8 @@ export const mockLotterySignups: readonly LotterySignup[] = [
   },
 ];
 
-export const mockPostDirectSignupRequest: DirectSignupFixture = {
-  username: mockUser.username,
+export const mockPostDirectSignupRequest: SignupRepositoryAddSignup = {
+  userId: mockUser.userId,
   directSignupProgramItemId: testProgramItem.programItemId,
   signedToStartTime: testProgramItem.startTime,
   signupTime: testProgramItem.startTime,
@@ -88,8 +88,8 @@ export const mockPostDirectSignupRequest: DirectSignupFixture = {
   priority: DIRECT_SIGNUP_PRIORITY,
 };
 
-export const mockPostDirectSignupRequest2: DirectSignupFixture = {
-  username: mockUser.username,
+export const mockPostDirectSignupRequest2: SignupRepositoryAddSignup = {
+  userId: mockUser.userId,
   directSignupProgramItemId: testProgramItem2.programItemId,
   signedToStartTime: testProgramItem2.startTime,
   signupTime: testProgramItem2.startTime,

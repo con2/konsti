@@ -36,7 +36,6 @@ import {
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 import { authorizedAs } from "server/test/utils/authorizedAs";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { withUserId } from "server/test/utils/withUserId";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
@@ -74,12 +73,10 @@ describe(`GET ${ApiEndpoint.GROUP}`, () => {
       isGroupCreator: true,
     });
     await saveUser({ ...mockUser2, groupCode: mockUser.serial });
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        username: mockUser2.username,
-      }),
-    );
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      userId: mockUser2.userId,
+    });
 
     const response = await request(server)
       .get(ApiEndpoint.GROUP)
@@ -400,12 +397,10 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
       isGroupCreator: true,
     });
     await saveUser(mockUser2);
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        username: mockUser2.username,
-      }),
-    );
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      userId: mockUser2.userId,
+    });
 
     const groupRequest: PostJoinGroupRequest = {
       groupCode: mockUser.serial,

@@ -34,7 +34,6 @@ import {
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { withUserId } from "server/test/utils/withUserId";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
@@ -118,13 +117,11 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
       { ...testProgramItem2, startTime: testProgramItem.startTime },
     ]);
     await saveUser(mockUser);
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        directSignupProgramItemId: testProgramItem2.programItemId,
-        signedToStartTime: testProgramItem.startTime,
-      }),
-    );
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      directSignupProgramItemId: testProgramItem2.programItemId,
+      signedToStartTime: testProgramItem.startTime,
+    });
 
     const signup: PostLotterySignupRequest = {
       programItemId: testProgramItem.programItemId,
@@ -164,13 +161,11 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
       { ...testProgramItem2, startTime: earlierStartTime },
     ]);
     await saveUser(mockUser);
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        directSignupProgramItemId: testProgramItem2.programItemId,
-        signedToStartTime: earlierStartTime,
-      }),
-    );
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      directSignupProgramItemId: testProgramItem2.programItemId,
+      signedToStartTime: earlierStartTime,
+    });
 
     const signup: PostLotterySignupRequest = {
       programItemId: testProgramItem.programItemId,

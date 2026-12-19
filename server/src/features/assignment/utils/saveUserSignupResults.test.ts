@@ -43,7 +43,6 @@ import {
 import { findSignupsByProgramItem } from "server/test/utils/findSignupsByProgramItem";
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { withUserId } from "server/test/utils/withUserId";
 import { logger } from "server/utils/logger";
 import {
   NotificationQueueService,
@@ -562,20 +561,16 @@ test("should remove all of a winner's existing same-time direct sign-ups, not ju
   ]);
 
   // Two existing direct sign-ups for the same start time
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      directSignupProgramItemId: alwaysOpenId1,
-      signedToStartTime: testProgramItem.startTime,
-    }),
-  );
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      directSignupProgramItemId: alwaysOpenId2,
-      signedToStartTime: testProgramItem.startTime,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    directSignupProgramItemId: alwaysOpenId1,
+    signedToStartTime: testProgramItem.startTime,
+  });
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    directSignupProgramItemId: alwaysOpenId2,
+    signedToStartTime: testProgramItem.startTime,
+  });
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
@@ -894,13 +889,11 @@ test("should keep a spot held at another hour when a batched lottery places the 
   ]);
 
   // They already hold a spot in the later sub-session
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      directSignupProgramItemId: testProgramItem2.programItemId,
-      signedToStartTime: laterStartTime,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    directSignupProgramItemId: testProgramItem2.programItemId,
+    signedToStartTime: laterStartTime,
+  });
 
   await saveLotterySignups({
     userId: mockUser.userId,
@@ -943,12 +936,10 @@ test("should replace a winner's own direct sign-up for the program item they win
   // state, since it skips a program item holding sign-ups, so the case is driven here directly
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 2 }]);
 
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser.username,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser.userId,
+  });
 
   const results: UserAssignmentResult[] = [mockUser, mockUser2].map((user) =>
     getAssignmentResult({
@@ -1153,20 +1144,16 @@ test("should drop a whole group whose program item no longer has room for all of
     { ...testProgramItem2, startTime: testProgramItem.startTime },
   ]);
 
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser3.username,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser3.userId,
+  });
   // Held at the hour the group is being placed at, so a placement would replace it
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser.username,
-      directSignupProgramItemId: testProgramItem2.programItemId,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser.userId,
+    directSignupProgramItemId: testProgramItem2.programItemId,
+  });
 
   const results: UserAssignmentResult[] = [mockUser, mockUser2].map((user) =>
     getAssignmentResult({
@@ -1214,12 +1201,10 @@ test("should place a whole group that still has room for all of it", async () =>
   // One spot more than the case above, so the same group fits
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 3 }]);
 
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser3.username,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser3.userId,
+  });
 
   const results: UserAssignmentResult[] = [mockUser, mockUser2].map((user) =>
     getAssignmentResult({
@@ -1262,12 +1247,10 @@ test("should drop a whole group whose room is taken by a spot the write has not 
     { ...testProgramItem2, startTime: testProgramItem.startTime },
   ]);
 
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser3.username,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser3.userId,
+  });
 
   const results: UserAssignmentResult[] = [
     {
@@ -1355,20 +1338,16 @@ test("should displace spots at every hour a batched lottery placed somebody at",
     },
   ]);
 
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      directSignupProgramItemId: heldAtFirstHourId,
-    }),
-  );
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser2.username,
-      directSignupProgramItemId: heldAtLaterHourId,
-      signedToStartTime: laterStartTime,
-    }),
-  );
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    directSignupProgramItemId: heldAtFirstHourId,
+  });
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser2.userId,
+    directSignupProgramItemId: heldAtLaterHourId,
+    signedToStartTime: laterStartTime,
+  });
 
   unsafelyUnwrap(
     await saveUserSignupResults({

@@ -27,7 +27,6 @@ import {
 } from "server/test/mock-data/mockUser";
 import { createEventLogItems } from "server/test/test-data-generation/generators/createEventLogItems";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { withUserId } from "server/test/utils/withUserId";
 
 // A batch of the test's own, so the tests don't depend on the live event configuring one
 const mockBatch = (): { parentId: string; batchStartTime: string } => {
@@ -109,16 +108,14 @@ test("a full program item produces a noAssignment entry instead of an assignment
   await saveUser(mockUser2);
   // The only lottery-signed item is already full of other attendees
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 1 }]);
-  await saveDirectSignup(
-    await withUserId({
-      username: mockUser2.username,
-      directSignupProgramItemId: testProgramItem.programItemId,
-      signedToStartTime: testProgramItem.startTime,
-      signupTime: testProgramItem.startTime,
-      message: "",
-      priority: DIRECT_SIGNUP_PRIORITY,
-    }),
-  );
+  await saveDirectSignup({
+    userId: mockUser2.userId,
+    directSignupProgramItemId: testProgramItem.programItemId,
+    signedToStartTime: testProgramItem.startTime,
+    signupTime: testProgramItem.startTime,
+    message: "",
+    priority: DIRECT_SIGNUP_PRIORITY,
+  });
   await saveLotterySignups({
     userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
@@ -148,16 +145,14 @@ test("records the lottery it simulates, so a later programme import does not pas
   });
   // A spot the import can pass the program item over for, whichever way the simulated
   // lottery's coin flip lands
-  await saveDirectSignup(
-    await withUserId({
-      username: mockUser2.username,
-      directSignupProgramItemId: testProgramItem.programItemId,
-      signedToStartTime: testProgramItem.startTime,
-      signupTime: testProgramItem.startTime,
-      message: "",
-      priority: DIRECT_SIGNUP_PRIORITY,
-    }),
-  );
+  await saveDirectSignup({
+    userId: mockUser2.userId,
+    directSignupProgramItemId: testProgramItem.programItemId,
+    signedToStartTime: testProgramItem.startTime,
+    signupTime: testProgramItem.startTime,
+    message: "",
+    priority: DIRECT_SIGNUP_PRIORITY,
+  });
 
   await createEventLogItems();
 
@@ -245,16 +240,14 @@ test("a rejection from a batched lottery names the span the lottery covered", as
   ].map((programItem) => ({ ...programItem, maxAttendance: 1 }));
   await saveProgramItems(batchProgramItems);
   for (const programItem of batchProgramItems) {
-    await saveDirectSignup(
-      await withUserId({
-        username: mockUser2.username,
-        directSignupProgramItemId: programItem.programItemId,
-        signedToStartTime: programItem.startTime,
-        signupTime: programItem.startTime,
-        message: "",
-        priority: DIRECT_SIGNUP_PRIORITY,
-      }),
-    );
+    await saveDirectSignup({
+      userId: mockUser2.userId,
+      directSignupProgramItemId: programItem.programItemId,
+      signedToStartTime: programItem.startTime,
+      signupTime: programItem.startTime,
+      message: "",
+      priority: DIRECT_SIGNUP_PRIORITY,
+    });
   }
   await saveLotterySignups({
     userId: mockUser.userId,
