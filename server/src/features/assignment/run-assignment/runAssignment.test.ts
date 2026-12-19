@@ -48,7 +48,7 @@ import { findResults } from "server/features/results/resultsRepository";
 import { saveSettings } from "server/features/settings/settingsRepository";
 import { addEventLogItems } from "server/features/user/event-log/eventLogRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   mockLotterySignups,
   mockPostDirectSignupRequest,
@@ -58,6 +58,7 @@ import {
   mockUser3,
 } from "server/test/mock-data/mockUser";
 import { findSignupsByProgramItem } from "server/test/utils/findSignupsByProgramItem";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { seedRandomness } from "server/test/utils/seedRandomness";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
@@ -317,9 +318,9 @@ describe.each([
         }),
       );
 
-      const userAfterSave = unsafelyUnwrap(await findUser(mockUser.username));
-      expect(userAfterSave?.eventLogItems).toHaveLength(1);
-      expect(userAfterSave?.eventLogItems[0].action).toEqual(
+      const userAfterSave = await getSavedUser(mockUser.userId);
+      expect(userAfterSave.eventLogItems).toHaveLength(1);
+      expect(userAfterSave.eventLogItems[0].action).toEqual(
         EventLogAction.NEW_ASSIGNMENT,
       );
     });
@@ -372,15 +373,15 @@ describe.each([
         }),
       ]);
 
-      const user1AfterSave = unsafelyUnwrap(await findUser(mockUser.username));
-      expect(user1AfterSave?.eventLogItems).toHaveLength(1);
-      expect(user1AfterSave?.eventLogItems[0].action).toEqual(
+      const user1AfterSave = await getSavedUser(mockUser.userId);
+      expect(user1AfterSave.eventLogItems).toHaveLength(1);
+      expect(user1AfterSave.eventLogItems[0].action).toEqual(
         EventLogAction.NEW_ASSIGNMENT,
       );
 
-      const user2AfterSave = unsafelyUnwrap(await findUser(mockUser2.username));
-      expect(user2AfterSave?.eventLogItems).toHaveLength(1);
-      expect(user2AfterSave?.eventLogItems[0].action).toEqual(
+      const user2AfterSave = await getSavedUser(mockUser2.userId);
+      expect(user2AfterSave.eventLogItems).toHaveLength(1);
+      expect(user2AfterSave.eventLogItems[0].action).toEqual(
         EventLogAction.NEW_ASSIGNMENT,
       );
     });
@@ -1100,8 +1101,8 @@ describe("The lottery for a start time runs once", () => {
     ).toEqual([mockUser.userId]);
 
     // The second run decided nothing, so it told nobody anything
-    const user2 = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(user2?.eventLogItems).toHaveLength(0);
+    const user2 = await getSavedUser(mockUser2.userId);
+    expect(user2.eventLogItems).toHaveLength(0);
   });
 
   test("does not reopen a lotteried start time when preferences change", async () => {
@@ -1171,9 +1172,9 @@ describe("The lottery for a start time runs once", () => {
     expect(secondItemSignup?.userSignups).toHaveLength(0);
 
     // Still exactly one "you got a spot" entry, from the run that placed them
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
+    const user = await getSavedUser(mockUser.userId);
     expect(
-      user?.eventLogItems.filter(
+      user.eventLogItems.filter(
         (eventLogItem) => eventLogItem.action === EventLogAction.NEW_ASSIGNMENT,
       ),
     ).toHaveLength(1);
@@ -1467,9 +1468,9 @@ describe("The lottery for a start time runs once", () => {
     ).toEqual([mockUser.userId]);
 
     // They took part and heard the outcome, so they know to go and take a spot themselves
-    const user2 = unsafelyUnwrap(await findUser(mockUser2.username));
+    const user2 = await getSavedUser(mockUser2.userId);
     expect(
-      user2?.eventLogItems.map((eventLogItem) => eventLogItem.action),
+      user2.eventLogItems.map((eventLogItem) => eventLogItem.action),
     ).toEqual([EventLogAction.NO_ASSIGNMENT]);
   });
 
@@ -1551,9 +1552,9 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
+    const user = await getSavedUser(mockUser.userId);
     expect(
-      user?.eventLogItems.map((eventLogItem) => eventLogItem.action),
+      user.eventLogItems.map((eventLogItem) => eventLogItem.action),
     ).toEqual([]);
   });
 
@@ -1691,9 +1692,9 @@ describe("The lottery for a start time runs once", () => {
     expect(unsafelyUnwrap(await findResults())).toHaveLength(0);
 
     // They took part, so they still hear that they got nothing
-    const user2 = unsafelyUnwrap(await findUser(mockUser2.username));
+    const user2 = await getSavedUser(mockUser2.userId);
     expect(
-      user2?.eventLogItems.map((eventLogItem) => eventLogItem.action),
+      user2.eventLogItems.map((eventLogItem) => eventLogItem.action),
     ).toEqual([EventLogAction.NO_ASSIGNMENT]);
   });
 
@@ -1838,9 +1839,9 @@ describe("The lottery for a start time runs once", () => {
     expect(skippedSignup?.userSignups[0].priority).toEqual(1);
 
     // The hopeful took part and heard the outcome rather than being placed into it
-    const user3 = unsafelyUnwrap(await findUser(mockUser3.username));
+    const user3 = await getSavedUser(mockUser3.userId);
     expect(
-      user3?.eventLogItems.map((eventLogItem) => eventLogItem.action),
+      user3.eventLogItems.map((eventLogItem) => eventLogItem.action),
     ).toEqual([EventLogAction.NO_ASSIGNMENT]);
 
     // Both are marked, so neither goes through a lottery later
@@ -2133,13 +2134,13 @@ test("Should remove a lottery sign-up for a deleted program item before lotteryi
   );
 
   expect(assignResults.status).toEqual(AssignmentResultStatus.SUCCESS);
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
+  const user = await getSavedUser(mockUser.userId);
   expect(
-    user?.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
+    user.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
   ).not.toContain(testProgramItem2.programItemId);
   // The import that deleted the program item has already told them, so the run stays quiet
   expect(
-    user?.eventLogItems.map((eventLogItem) => eventLogItem.action),
+    user.eventLogItems.map((eventLogItem) => eventLogItem.action),
   ).not.toContain(EventLogAction.PROGRAM_ITEM_DELETED);
 });
 
@@ -2163,9 +2164,9 @@ test("Should leave lottery sign-ups alone when no lottery program item starts at
   expect(assignResults.status).toEqual(
     AssignmentResultStatus.NO_STARTING_PROGRAM_ITEMS,
   );
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
+  const user = await getSavedUser(mockUser.userId);
   expect(
-    user?.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
+    user.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
   ).toEqual([testProgramItem2.programItemId]);
 });
 
@@ -2358,8 +2359,8 @@ test("Should keep a past lottery sign-up but not let it affect an upcoming lotte
   );
 
   // The past lottery sign-up is preserved for data accuracy, not removed by the run
-  const userAfterSave = unsafelyUnwrap(await findUser(mockUser.username));
-  const pastSignup = userAfterSave?.lotterySignups.find(
+  const userAfterSave = await getSavedUser(mockUser.userId);
+  const pastSignup = userAfterSave.lotterySignups.find(
     (signup) => signup.programItemId === pastProgramItem.programItemId,
   );
   expect(pastSignup).toBeDefined();
@@ -2415,9 +2416,9 @@ test("Should not fail assignment or skip overlap cleanup when notification queue
   expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the queue failure
-  const userAfterRun = unsafelyUnwrap(await findUser(mockUser.username));
+  const userAfterRun = await getSavedUser(mockUser.userId);
   expect(
-    userAfterRun?.lotterySignups.map((signup) => signup.programItemId),
+    userAfterRun.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([testProgramItem.programItemId]);
 });
 
@@ -2496,9 +2497,9 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
   expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the event log failures
-  const userAfterRun = unsafelyUnwrap(await findUser(mockUser.username));
+  const userAfterRun = await getSavedUser(mockUser.userId);
   expect(
-    userAfterRun?.lotterySignups.map((signup) => signup.programItemId),
+    userAfterRun.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([testProgramItem.programItemId]);
 
   // Event log failures don't skip email queueing: the winner's accepted email
@@ -2568,9 +2569,9 @@ test("Should not fail assignment or skip overlap cleanup when email queueing fai
   expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the queueing failure
-  const userAfterRun = unsafelyUnwrap(await findUser(mockUser.username));
+  const userAfterRun = await getSavedUser(mockUser.userId);
   expect(
-    userAfterRun?.lotterySignups.map((signup) => signup.programItemId),
+    userAfterRun.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([testProgramItem.programItemId]);
 });
 
@@ -2666,14 +2667,14 @@ test("Should keep the lottery sign-ups of a program item added to a lotteried st
   );
   expect(secondRun.status).toEqual(AssignmentResultStatus.ALREADY_LOTTERIED);
 
-  const secondUser = unsafelyUnwrap(await findUser(mockUser2.username));
+  const secondUser = await getSavedUser(mockUser2.userId);
 
-  expect(secondUser?.lotterySignups).toEqual([
+  expect(secondUser.lotterySignups).toEqual([
     expect.objectContaining({
       programItemId: addedProgramItem.programItemId,
     }),
   ]);
   expect(
-    secondUser?.eventLogItems.map((eventLogItem) => eventLogItem.action),
+    secondUser.eventLogItems.map((eventLogItem) => eventLogItem.action),
   ).not.toContain(EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE);
 });

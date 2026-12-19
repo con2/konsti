@@ -6,10 +6,10 @@ import { EventLogAction } from "shared/types/models/eventLog";
 import { db } from "server/db/mongodb";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { addEventLogItems } from "server/features/user/event-log/eventLogRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import { UserModel } from "server/features/user/userSchema";
 import { mockUser, mockUser2, mockUser3 } from "server/test/mock-data/mockUser";
-import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 
 beforeEach(async () => {
   await db.connectToDb(globalThis.__MONGO_URI__, randomUUID());
@@ -59,7 +59,7 @@ test("should insert new event log items to user", async () => {
     },
   ]);
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+  const updatedUser = await getSavedUser(mockUser.userId);
 
   expect(updatedUser).toMatchObject({
     username: mockUser.username,
@@ -79,7 +79,7 @@ test("should insert new event log items to user", async () => {
     ],
   });
 
-  const updatedUser2 = unsafelyUnwrap(await findUser(mockUser2.username));
+  const updatedUser2 = await getSavedUser(mockUser2.userId);
 
   expect(updatedUser2).toMatchObject({
     username: mockUser2.username,

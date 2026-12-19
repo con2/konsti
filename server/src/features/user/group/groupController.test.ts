@@ -25,7 +25,7 @@ import { UserGroup } from "shared/types/models/user";
 import { saveDirectSignup } from "server/features/direct-signup/directSignupRepository";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   mockLotterySignups,
   mockPostDirectSignupRequest,
@@ -35,6 +35,7 @@ import {
 } from "server/test/mock-data/mockUser";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 import { authorizedAs } from "server/test/utils/authorizedAs";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { closeServer, startServer } from "server/utils/server";
 
@@ -141,13 +142,13 @@ describe(`POST ${ApiEndpoint.GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(updatedUser?.isGroupCreator).toEqual(true);
+    const updatedUser = await getSavedUser(mockUser.userId);
+    expect(updatedUser.isGroupCreator).toEqual(true);
 
     const groupCodeMatcher = new RegExp(
       "^[a-zA-Z0-9]{3}-[a-zA-Z0-9]{3}-[a-zA-Z0-9]{3}$",
     );
-    expect(groupCodeMatcher.test(updatedUser?.groupCode ?? "")).toBeTruthy();
+    expect(groupCodeMatcher.test(updatedUser.groupCode)).toBeTruthy();
   });
 
   test("should not create group if user is already in a group", async () => {
@@ -167,9 +168,9 @@ describe(`POST ${ApiEndpoint.GROUP}`, () => {
     expect(body.errorId).toEqual("groupExists");
 
     // User stays a regular member of the original group
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual(groupCode);
-    expect(updatedUser?.isGroupCreator).toEqual(false);
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual(groupCode);
+    expect(updatedUser.isGroupCreator).toEqual(false);
   });
 });
 
@@ -236,10 +237,10 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser2.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual(groupCode);
-    expect(updatedUser?.lotterySignups.length).toEqual(1);
-    expect(updatedUser?.lotterySignups[0].programItemId).toEqual(
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual(groupCode);
+    expect(updatedUser.lotterySignups.length).toEqual(1);
+    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
       pastLotterySignup.programItemId,
     );
   });
@@ -276,10 +277,10 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser2.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual(groupCode);
-    expect(updatedUser?.lotterySignups.length).toEqual(1);
-    expect(updatedUser?.lotterySignups[0].programItemId).toEqual(
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual(groupCode);
+    expect(updatedUser.lotterySignups.length).toEqual(1);
+    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
       pastLotterySignup.programItemId,
     );
   });
@@ -329,9 +330,9 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser2.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual(groupCode);
-    expect(updatedUser?.lotterySignups.length).toEqual(0);
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual(groupCode);
+    expect(updatedUser.lotterySignups.length).toEqual(0);
   });
 
   test("should join group and not remove upcoming lottery sign-up with parent startTime in past", async () => {
@@ -372,10 +373,10 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser2.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual(groupCode);
-    expect(updatedUser?.lotterySignups.length).toEqual(1);
-    expect(updatedUser?.lotterySignups[0].programItemId).toEqual(
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual(groupCode);
+    expect(updatedUser.lotterySignups.length).toEqual(1);
+    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
       upcomingLotterySignup.programItemId,
     );
   });
@@ -434,8 +435,8 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
     expect(body.status).toEqual("error");
     expect(body.errorId).toEqual("groupDoesNotExist");
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual("0");
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual("0");
   });
 
   test("should return error when user is already in a group", async () => {
@@ -464,8 +465,8 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
     expect(body.status).toEqual("error");
     expect(body.errorId).toEqual("alreadyInGroup");
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual(groupCode);
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual(groupCode);
   });
 });
 
@@ -488,8 +489,8 @@ describe(`POST ${ApiEndpoint.LEAVE_GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser2.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser?.groupCode).toEqual("0");
+    const updatedUser = await getSavedUser(mockUser2.userId);
+    expect(updatedUser.groupCode).toEqual("0");
   });
 
   test("should not let group creator leave group", async () => {
@@ -509,9 +510,9 @@ describe(`POST ${ApiEndpoint.LEAVE_GROUP}`, () => {
     expect(body.errorId).toEqual("creatorCannotLeave");
 
     // Creator stays in their group
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(updatedUser?.groupCode).toEqual(mockUser.serial);
-    expect(updatedUser?.isGroupCreator).toEqual(true);
+    const updatedUser = await getSavedUser(mockUser.userId);
+    expect(updatedUser.groupCode).toEqual(mockUser.serial);
+    expect(updatedUser.isGroupCreator).toEqual(true);
   });
 });
 
@@ -544,10 +545,10 @@ describe(`POST ${ApiEndpoint.CLOSE_GROUP}`, () => {
       .set(authorizedAs(UserGroup.USER, mockUser.userId));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(updatedUser?.groupCode).toEqual("0");
-    const updatedUser2 = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(updatedUser2?.groupCode).toEqual("0");
+    const updatedUser = await getSavedUser(mockUser.userId);
+    expect(updatedUser.groupCode).toEqual("0");
+    const updatedUser2 = await getSavedUser(mockUser2.userId);
+    expect(updatedUser2.groupCode).toEqual("0");
   });
 
   test("should not let non-creator group member close group", async () => {
@@ -573,10 +574,10 @@ describe(`POST ${ApiEndpoint.CLOSE_GROUP}`, () => {
     });
 
     // Group stays intact
-    const creator = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(creator?.groupCode).toEqual(groupCode);
-    expect(creator?.isGroupCreator).toEqual(true);
-    const member = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(member?.groupCode).toEqual(groupCode);
+    const creator = await getSavedUser(mockUser.userId);
+    expect(creator.groupCode).toEqual(groupCode);
+    expect(creator.isGroupCreator).toEqual(true);
+    const member = await getSavedUser(mockUser2.userId);
+    expect(member.groupCode).toEqual(groupCode);
   });
 });

@@ -17,7 +17,7 @@ import {
 } from "server/features/program-item/programItemRepository";
 import { ProgramItemModel } from "server/features/program-item/programItemSchema";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import { UserModel } from "server/features/user/userSchema";
 import {
   mockLotterySignups,
@@ -25,6 +25,7 @@ import {
   mockPostDirectSignupRequest2,
   mockUser,
 } from "server/test/mock-data/mockUser";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { withLotteryStillAhead } from "server/test/utils/lotteryClock";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
@@ -62,10 +63,10 @@ test("should remove lottery sign-ups for moved program items from users", async 
   const updatedProgramItems = unsafelyUnwrap(await findProgramItems());
   await updateMovedProgramItems(updatedProgramItems, insertedProgramItems);
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+  const updatedUser = await getSavedUser(mockUser.userId);
 
-  expect(updatedUser?.lotterySignups.length).toEqual(1);
-  expect(updatedUser?.lotterySignups[0].programItemId).toEqual(
+  expect(updatedUser.lotterySignups.length).toEqual(1);
+  expect(updatedUser.lotterySignups[0].programItemId).toEqual(
     testProgramItem2.programItemId,
   );
 });
@@ -104,8 +105,8 @@ test("should notify a user about a moved lottery sign-up and a moved direct sign
   const movedProgramItems = unsafelyUnwrap(await findProgramItems());
   await updateMovedProgramItems(movedProgramItems, originalProgramItems);
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  const movedEvents = updatedUser?.eventLogItems.filter(
+  const updatedUser = await getSavedUser(mockUser.userId);
+  const movedEvents = updatedUser.eventLogItems.filter(
     (eventLogItem) => eventLogItem.action === EventLogAction.PROGRAM_ITEM_MOVED,
   );
 
@@ -151,15 +152,15 @@ test("should notify a user only once for a moved item they have both a lottery a
   const movedProgramItems = unsafelyUnwrap(await findProgramItems());
   await updateMovedProgramItems(movedProgramItems, originalProgramItems);
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  const movedEvents = updatedUser?.eventLogItems.filter(
+  const updatedUser = await getSavedUser(mockUser.userId);
+  const movedEvents = updatedUser.eventLogItems.filter(
     (eventLogItem) => eventLogItem.action === EventLogAction.PROGRAM_ITEM_MOVED,
   );
 
   // Same item via both sign-up types -> a single notification, not two
   expect(movedEvents).toHaveLength(1);
-  expect(movedEvents?.[0].programItemId).toEqual(testProgramItem.programItemId);
-  expect(movedEvents?.[0].programItemStartTime).toEqual(
+  expect(movedEvents[0].programItemId).toEqual(testProgramItem.programItemId);
+  expect(movedEvents[0].programItemStartTime).toEqual(
     addHours(new Date(testProgramItem.startTime), 1).toISOString(),
   );
 });
@@ -200,8 +201,8 @@ test("should keep lottery sign-ups for other program items when one moves onto t
     currentProgramItems,
   );
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.lotterySignups.map((signup) => signup.programItemId)).toEqual([
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.lotterySignups.map((signup) => signup.programItemId)).toEqual([
     testProgramItem2.programItemId,
   ]);
 });
@@ -227,9 +228,9 @@ test("should keep lottery sign-ups whose lottery has already run when the progra
   await updateMovedProgramItems(updatedProgramItems, insertedProgramItems);
 
   // The clock is past both lotteries, so the move takes nothing away and says nothing
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(updatedUser?.lotterySignups).toHaveLength(2);
-  expect(updatedUser?.eventLogItems).toEqual([]);
+  const updatedUser = await getSavedUser(mockUser.userId);
+  expect(updatedUser.lotterySignups).toHaveLength(2);
+  expect(updatedUser.eventLogItems).toEqual([]);
 });
 
 test("should keep lottery sign-ups of a lotteried program item moved to a later slot", async () => {
@@ -259,7 +260,7 @@ test("should keep lottery sign-ups of a lotteried program item moved to a later 
   const updatedProgramItems = unsafelyUnwrap(await findProgramItems());
   await updateMovedProgramItems(updatedProgramItems, insertedProgramItems);
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(updatedUser?.lotterySignups).toHaveLength(2);
-  expect(updatedUser?.eventLogItems).toEqual([]);
+  const updatedUser = await getSavedUser(mockUser.userId);
+  expect(updatedUser.lotterySignups).toHaveLength(2);
+  expect(updatedUser.eventLogItems).toEqual([]);
 });
