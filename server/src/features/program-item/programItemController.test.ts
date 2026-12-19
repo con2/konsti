@@ -38,7 +38,6 @@ import {
 import { saveFavorite } from "server/features/user/favorite-program-item/favoriteProgramItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
 import {
-  findUser,
   saveUser,
   updateUserKompassiLoginStatus,
 } from "server/features/user/userRepository";
@@ -59,6 +58,7 @@ import {
 } from "server/test/mock-data/mockUser";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 import { authorizedAs } from "server/test/utils/authorizedAs";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { logger } from "server/utils/logger";
 import { closeServer, startServer } from "server/utils/server";
@@ -367,13 +367,13 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     expect(programItems).toHaveLength(1);
     expect(programItems[0].title).toEqual(testProgramItem.title);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(updatedUser?.lotterySignups).toHaveLength(1);
-    expect(updatedUser?.lotterySignups[0].programItemId).toEqual(
+    const updatedUser = await getSavedUser(mockUser.userId);
+    expect(updatedUser.lotterySignups).toHaveLength(1);
+    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
       testProgramItem.programItemId,
     );
-    expect(updatedUser?.favoriteProgramItemIds).toHaveLength(1);
-    expect(updatedUser?.favoriteProgramItemIds[0]).toEqual(
+    expect(updatedUser.favoriteProgramItemIds).toHaveLength(1);
+    expect(updatedUser.favoriteProgramItemIds[0]).toEqual(
       testProgramItem.programItemId,
     );
 
@@ -516,11 +516,11 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
       .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(200);
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+    const updatedUser = await getSavedUser(mockUser.userId);
     // Both lotteries are long past, so moving one of the program items takes nothing away
-    expect(updatedUser?.lotterySignups).toHaveLength(2);
+    expect(updatedUser.lotterySignups).toHaveLength(2);
     expect(
-      updatedUser?.lotterySignups.map(
+      updatedUser.lotterySignups.map(
         (lotterySignup) => lotterySignup.programItemId,
       ),
     ).toEqual(
@@ -529,9 +529,9 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
         testProgramItem2.programItemId,
       ]),
     );
-    expect(updatedUser?.favoriteProgramItemIds).toHaveLength(2);
-    expect(updatedUser?.eventLogItems).toHaveLength(1);
-    expect(updatedUser?.eventLogItems[0].action).toEqual(
+    expect(updatedUser.favoriteProgramItemIds).toHaveLength(2);
+    expect(updatedUser.eventLogItems).toHaveLength(1);
+    expect(updatedUser.eventLogItems[0].action).toEqual(
       EventLogAction.PROGRAM_ITEM_MOVED,
     );
 

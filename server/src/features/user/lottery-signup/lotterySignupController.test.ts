@@ -26,14 +26,14 @@ import {
   saveProgramItems,
 } from "server/features/program-item/programItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   mockLotterySignups,
   mockPostDirectSignupRequest,
   mockUser,
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
@@ -137,9 +137,9 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     const body = response.body as PostLotterySignupResult;
     expect(body.status).toEqual("success");
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
+    const user = await getSavedUser(mockUser.userId);
     expect(
-      user?.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
+      user.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
     ).toEqual([testProgramItem.programItemId]);
   });
 
@@ -222,8 +222,8 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     expect(body.status).toEqual("error");
     expect(body.errorId).toEqual("lotteryAlreadyRun");
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.lotterySignups).toHaveLength(0);
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.lotterySignups).toHaveLength(0);
   });
 
   test("should return error when the program item was passed over for the lottery", async () => {
@@ -255,8 +255,8 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     expect(body.status).toEqual("error");
     expect(body.errorId).toEqual("lotteryAlreadyRun");
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.lotterySignups).toHaveLength(0);
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.lotterySignups).toHaveLength(0);
   });
 
   test("should return error when lottery sign-up is closed", async () => {
@@ -370,8 +370,8 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     expect(body.status).toEqual("error");
     expect(body.errorId).toEqual("invalidProgramItem");
 
-    const modifiedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(modifiedUser?.lotterySignups).toHaveLength(0);
+    const modifiedUser = await getSavedUser(mockUser.userId);
+    expect(modifiedUser.lotterySignups).toHaveLength(0);
   });
 
   test("should return error when user is not found", async () => {
@@ -484,8 +484,8 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     expect(body.errorId).toEqual("groupMember");
 
     // No lottery sign-up should be saved for a group member
-    const modifiedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(modifiedUser?.lotterySignups).toHaveLength(0);
+    const modifiedUser = await getSavedUser(mockUser.userId);
+    expect(modifiedUser.lotterySignups).toHaveLength(0);
   });
 
   test("should return success when user and program item are found", async () => {
@@ -513,12 +513,12 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     expect(body.message).toEqual("Lottery signup success");
     expect(body.status).toEqual("success");
 
-    const modifiedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(modifiedUser?.lotterySignups).toHaveLength(1);
-    expect(modifiedUser?.lotterySignups[0].programItemId).toEqual(
+    const modifiedUser = await getSavedUser(mockUser.userId);
+    expect(modifiedUser.lotterySignups).toHaveLength(1);
+    expect(modifiedUser.lotterySignups[0].programItemId).toEqual(
       testProgramItem.programItemId,
     );
-    expect(modifiedUser?.lotterySignups[0].priority).toEqual(1);
+    expect(modifiedUser.lotterySignups[0].priority).toEqual(1);
   });
 });
 
@@ -599,8 +599,8 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
       ],
     });
 
-    const unmodifiedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(unmodifiedUser?.lotterySignups).toHaveLength(1);
+    const unmodifiedUser = await getSavedUser(mockUser.userId);
+    expect(unmodifiedUser.lotterySignups).toHaveLength(1);
 
     const deleteRequest: DeleteLotterySignupRequest = {
       lotterySignupProgramItemId: testProgramItem.programItemId,
@@ -616,7 +616,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     expect(body.message).toEqual("Lottery signup remove success");
     expect(body.status).toEqual("success");
 
-    const modifiedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(modifiedUser?.lotterySignups).toHaveLength(0);
+    const modifiedUser = await getSavedUser(mockUser.userId);
+    expect(modifiedUser.lotterySignups).toHaveLength(0);
   });
 });

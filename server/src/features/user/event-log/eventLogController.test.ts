@@ -11,10 +11,10 @@ import {
 import { EventLogAction } from "shared/types/models/eventLog";
 import { UserGroup } from "shared/types/models/user";
 import { addEventLogItems } from "server/features/user/event-log/eventLogRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import { mockUser } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
@@ -96,8 +96,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
       },
     ]);
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- Fine in test
-    const user = unsafelyUnwrap(await findUser(mockUser.username))!;
+    const user = await getSavedUser(mockUser.userId);
 
     const data: PostEventLogIsSeenRequest = {
       eventLogItemId: user.eventLogItems[0].eventLogItemId,
@@ -112,7 +111,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     expect(body.status).toEqual("success");
     expect(body.message).toEqual("Event saved");
 
-    const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(updatedUser?.eventLogItems[0].isSeen).toEqual(true);
+    const updatedUser = await getSavedUser(mockUser.userId);
+    expect(updatedUser.eventLogItems[0].isSeen).toEqual(true);
   });
 });

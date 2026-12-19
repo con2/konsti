@@ -27,7 +27,7 @@ import {
 } from "server/features/program-item/programItemRepository";
 import { saveFavorite } from "server/features/user/favorite-program-item/favoriteProgramItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   mockLotterySignups,
   mockPostDirectSignupRequest,
@@ -35,6 +35,7 @@ import {
   mockUser,
 } from "server/test/mock-data/mockUser";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import {
   withLotteryJustRun,
   withLotteryStillAhead,
@@ -115,13 +116,13 @@ test("should remove lottery sign-ups and favorites when program item is deleted 
   await saveProgramItems([]);
 
   // Should have removed favorites and lottery sign-ups
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.favoriteProgramItemIds).toHaveLength(0);
-  expect(user?.lotterySignups).toHaveLength(0);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.favoriteProgramItemIds).toHaveLength(0);
+  expect(user.lotterySignups).toHaveLength(0);
 
   // Should have added new event log items
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -168,9 +169,9 @@ test("should remove direct sign-ups when program item is deleted and add notific
   expect(directSignups).toHaveLength(0);
 
   // Should have added new event log items
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -226,13 +227,13 @@ test("should remove lottery sign-ups but keep favorites when program item is can
 
   // Favorites are kept because the item still exists in DB
   // Lottery sign-ups are removed (lottery hasn't run yet)
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.favoriteProgramItemIds).toHaveLength(2);
-  expect(user?.lotterySignups).toHaveLength(0);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.favoriteProgramItemIds).toHaveLength(2);
+  expect(user.lotterySignups).toHaveLength(0);
 
   // Should have added new event log items
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -287,9 +288,9 @@ test("should remove direct sign-ups when program item is cancelled and add notif
   expect(directSignups).toHaveLength(0);
 
   // Should have added new event log items
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -388,15 +389,15 @@ test("should remove lottery sign-ups but not favorites when program item doesn't
     { ...testProgramItem2, signupType: SignupType.OTHER },
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
+  const user = await getSavedUser(mockUser.userId);
   // Should have kept favorites
-  expect(user?.favoriteProgramItemIds).toHaveLength(2);
+  expect(user.favoriteProgramItemIds).toHaveLength(2);
   // Should have removed lottery sign-ups
-  expect(user?.lotterySignups).toHaveLength(0);
+  expect(user.lotterySignups).toHaveLength(0);
 
   // Should have added new event log items
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -449,8 +450,8 @@ test("should keep direct sign-up when program item programType is changed to non
   expect(directSignups).toHaveLength(1);
 
   // No notification should be added - direct sign-ups stay valid on a program type change
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  const noLotteryAnymoreEvents = user?.eventLogItems.filter(
+  const user = await getSavedUser(mockUser.userId);
+  const noLotteryAnymoreEvents = user.eventLogItems.filter(
     (e) => e.action === EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE,
   );
   expect(noLotteryAnymoreEvents).toHaveLength(0);
@@ -474,9 +475,9 @@ test("should remove direct sign-ups when program item doesn't use Konsti sign-up
   expect(directSignups).toHaveLength(0);
 
   // Should have added new event log items
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -528,9 +529,9 @@ test("should not add duplicate notification when program item is cancelled and u
 
   await saveProgramItems([{ ...testProgramItem, state: State.CANCELLED }]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(1);
-  expect(user?.eventLogItems).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(1);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -559,9 +560,9 @@ test("should not add duplicate notification when signupType is changed away from
     { ...testProgramItem, signupType: SignupType.OTHER },
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(1);
-  expect(user?.eventLogItems).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(1);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -588,8 +589,8 @@ test("should not add any notification when programType is changed to non-lottery
     { ...testProgramItem, programType: ProgramType.OTHER },
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(0);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(0);
   expect(queueService.getItems()).toHaveLength(0);
 });
 
@@ -607,9 +608,9 @@ test("should preserve lottery sign-up when program item is cancelled after its l
     testProgramItem2,
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.lotterySignups).toHaveLength(2);
-  const cancelEvents = user?.eventLogItems.filter(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.lotterySignups).toHaveLength(2);
+  const cancelEvents = user.eventLogItems.filter(
     (e) => e.action === EventLogAction.PROGRAM_ITEM_CANCELLED,
   );
   expect(cancelEvents).toHaveLength(0);
@@ -629,9 +630,9 @@ test("should preserve lottery sign-up when signupType is changed away from Konst
     testProgramItem2,
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.lotterySignups).toHaveLength(2);
-  const signupTypeChangedEvents = user?.eventLogItems.filter(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.lotterySignups).toHaveLength(2);
+  const signupTypeChangedEvents = user.eventLogItems.filter(
     (e) => e.action === EventLogAction.PROGRAM_ITEM_NO_KONSTI_SIGNUP_ANYMORE,
   );
   expect(signupTypeChangedEvents).toHaveLength(0);
@@ -658,17 +659,17 @@ test("should remove lottery sign-up but keep favorites when programType is chang
     testProgramItem2,
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.favoriteProgramItemIds).toHaveLength(2);
-  expect(user?.lotterySignups).toHaveLength(1);
-  expect(user?.lotterySignups[0].programItemId).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.favoriteProgramItemIds).toHaveLength(2);
+  expect(user.lotterySignups).toHaveLength(1);
+  expect(user.lotterySignups[0].programItemId).toEqual(
     testProgramItem2.programItemId,
   );
-  expect(user?.eventLogItems).toHaveLength(1);
-  expect(user?.eventLogItems[0].programItemId).toEqual(
+  expect(user.eventLogItems).toHaveLength(1);
+  expect(user.eventLogItems[0].programItemId).toEqual(
     testProgramItem.programItemId,
   );
-  expect(user?.eventLogItems[0].action).toEqual(
+  expect(user.eventLogItems[0].action).toEqual(
     EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE,
   );
 
@@ -702,9 +703,9 @@ test("should preserve lottery sign-up when programType is changed to non-lottery
     testProgramItem2,
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.lotterySignups).toHaveLength(2);
-  const noLotteryAnymoreEvents = user?.eventLogItems.filter(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.lotterySignups).toHaveLength(2);
+  const noLotteryAnymoreEvents = user.eventLogItems.filter(
     (e) => e.action === EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE,
   );
   expect(noLotteryAnymoreEvents).toHaveLength(0);
@@ -733,10 +734,10 @@ test("should add event notification if user has lottery sign-up and program item
     },
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
+  const user = await getSavedUser(mockUser.userId);
 
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -805,9 +806,9 @@ test("should add event notification if user has direct sign-up and program item 
     },
   ]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(2);
-  expect(user?.eventLogItems).toEqual(
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(2);
+  expect(user.eventLogItems).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
         programItemId: testProgramItem.programItemId,
@@ -922,11 +923,11 @@ test("should remove lottery sign-ups made for a program item that stops taking p
 
   await saveProgramItems([testProgramItem]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.lotterySignups).toHaveLength(0);
-  expect(
-    user?.eventLogItems.map((eventLogItem) => eventLogItem.action),
-  ).toEqual([EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE]);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.lotterySignups).toHaveLength(0);
+  expect(user.eventLogItems.map((eventLogItem) => eventLogItem.action)).toEqual(
+    [EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE],
+  );
 });
 
 test("should keep lottery sign-ups whose lottery has run when a program item stops taking part in a lottery", async () => {
@@ -943,9 +944,9 @@ test("should keep lottery sign-ups whose lottery has run when a program item sto
 
   await saveProgramItems([testProgramItem]);
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.lotterySignups).toHaveLength(1);
-  expect(user?.eventLogItems).toEqual([]);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.lotterySignups).toHaveLength(1);
+  expect(user.eventLogItems).toEqual([]);
 
   // The program item is still taken out of the lottery, only its sign-ups are left alone
   const programItem = unsafelyUnwrap(

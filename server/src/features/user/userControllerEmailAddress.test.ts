@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import { PostUpdateUserEmailAddressRequest } from "shared/types/api/login";
 import { UserGroup } from "shared/types/models/user";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import { mockUser } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { closeServer, startServer } from "server/utils/server";
 
 let server: Server;
@@ -65,9 +65,9 @@ describe(`POST ${ApiEndpoint.UPDATE_USER_EMAIL_ADDRESS}`, () => {
     expect(body.email).toEqual("new@example.com");
     expect(body.emailNotificationPermitAsked).toEqual(true);
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.email).toEqual("new@example.com");
-    expect(user?.emailNotificationPermitAsked).toEqual(true);
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.email).toEqual("new@example.com");
+    expect(user.emailNotificationPermitAsked).toEqual(true);
   });
 
   test("should allow clearing the email address with an empty string", async () => {
@@ -82,7 +82,7 @@ describe(`POST ${ApiEndpoint.UPDATE_USER_EMAIL_ADDRESS}`, () => {
     const body = response.body as { status: string };
     expect(body.status).toEqual("success");
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.email).toEqual("");
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.email).toEqual("");
   });
 });

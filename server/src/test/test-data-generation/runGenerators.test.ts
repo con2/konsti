@@ -13,9 +13,10 @@ import {
 } from "server/features/direct-signup/directSignupRepository";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import { mockLotterySignups, mockUser } from "server/test/mock-data/mockUser";
 import { runGenerators } from "server/test/test-data-generation/runGenerators";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { seedRandomness } from "server/test/utils/seedRandomness";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
@@ -47,8 +48,8 @@ test("event log phase empties the sign-up documents an earlier import created in
   expect(unsafelyUnwrap(await findDirectSignups())).toHaveLength(2);
 
   // Without a document to write into, every simulated win silently becomes a rejection
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  const newAssignments = (user?.eventLogItems ?? []).filter(
+  const user = await getSavedUser(mockUser.userId);
+  const newAssignments = user.eventLogItems.filter(
     (eventLogItem) => eventLogItem.action === EventLogAction.NEW_ASSIGNMENT,
   );
   const directSignups = unsafelyUnwrap(

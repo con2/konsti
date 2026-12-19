@@ -20,13 +20,14 @@ import {
   saveProgramItems,
 } from "server/features/program-item/programItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   mockLotterySignups,
   mockUser,
   mockUser2,
   mockUser3,
 } from "server/test/mock-data/mockUser";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
 beforeEach(async () => {
@@ -133,9 +134,9 @@ test("should remove overlapping lottery sign-ups from user", async () => {
   );
 
   // User 1: One overlapping sign-up removed
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(updatedUser?.lotterySignups.length).toEqual(1);
-  expect(updatedUser?.lotterySignups).toMatchObject([
+  const updatedUser = await getSavedUser(mockUser.userId);
+  expect(updatedUser.lotterySignups.length).toEqual(1);
+  expect(updatedUser.lotterySignups).toMatchObject([
     {
       programItemId: testProgramItem.programItemId,
       signedToStartTime: testProgramItem.startTime,
@@ -143,9 +144,9 @@ test("should remove overlapping lottery sign-ups from user", async () => {
   ]);
 
   // User 2: No sign-ups removed
-  const updatedUser2 = unsafelyUnwrap(await findUser(mockUser2.username));
-  expect(updatedUser2?.lotterySignups.length).toEqual(2);
-  expect(updatedUser2?.lotterySignups).toMatchObject([
+  const updatedUser2 = await getSavedUser(mockUser2.userId);
+  expect(updatedUser2.lotterySignups.length).toEqual(2);
+  expect(updatedUser2.lotterySignups).toMatchObject([
     {
       programItemId: testProgramItem.programItemId,
       signedToStartTime: testProgramItem.startTime,
@@ -157,9 +158,9 @@ test("should remove overlapping lottery sign-ups from user", async () => {
   ]);
 
   // User 3: No sign-ups removed
-  const updatedUser3 = unsafelyUnwrap(await findUser(mockUser3.username));
-  expect(updatedUser3?.lotterySignups.length).toEqual(3);
-  expect(updatedUser3?.lotterySignups).toMatchObject([
+  const updatedUser3 = await getSavedUser(mockUser3.userId);
+  expect(updatedUser3.lotterySignups.length).toEqual(3);
+  expect(updatedUser3.lotterySignups).toMatchObject([
     {
       programItemId: testProgramItem.programItemId,
       signedToStartTime: testProgramItem.startTime,
@@ -285,9 +286,9 @@ test("should remove all upcoming lottery sign-ups from user", async () => {
   );
 
   // Upcoming sign-ups removed
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(updatedUser?.lotterySignups.length).toEqual(2);
-  expect(updatedUser?.lotterySignups).toMatchObject([
+  const updatedUser = await getSavedUser(mockUser.userId);
+  expect(updatedUser.lotterySignups.length).toEqual(2);
+  expect(updatedUser.lotterySignups).toMatchObject([
     {
       programItemId: resultProgramItemId,
       signedToStartTime: resultProgramItemStartTime,
@@ -299,9 +300,9 @@ test("should remove all upcoming lottery sign-ups from user", async () => {
   ]);
 
   // All sign-ups remaining
-  const updatedUser2 = unsafelyUnwrap(await findUser(mockUser2.username));
-  expect(updatedUser2?.lotterySignups.length).toEqual(2);
-  expect(updatedUser2?.lotterySignups).toMatchObject([
+  const updatedUser2 = await getSavedUser(mockUser2.userId);
+  expect(updatedUser2.lotterySignups.length).toEqual(2);
+  expect(updatedUser2.lotterySignups).toMatchObject([
     {
       programItemId: pastProgramItemId,
       signedToStartTime: pastProgramItemStartTime,
@@ -378,9 +379,9 @@ test("should not remove upcoming lottery sign-ups when strategy is NONE", async 
   );
 
   // No sign-ups removed
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(updatedUser?.lotterySignups.length).toEqual(2);
-  expect(updatedUser?.lotterySignups).toMatchObject([
+  const updatedUser = await getSavedUser(mockUser.userId);
+  expect(updatedUser.lotterySignups.length).toEqual(2);
+  expect(updatedUser.lotterySignups).toMatchObject([
     {
       programItemId: resultProgramItemId,
       signedToStartTime: resultProgramItemStartTime,
@@ -460,9 +461,9 @@ test("should not remove an upcoming lottery sign-up whose lottery has already ru
     resultProgramItemStartTime,
   );
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+  const updatedUser = await getSavedUser(mockUser.userId);
   expect(
-    updatedUser?.lotterySignups.map((signup) => signup.programItemId),
+    updatedUser.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([resultProgramItemId, lotteriedProgramItemId]);
 });
 
@@ -533,9 +534,9 @@ test("should not remove upcoming lottery sign-up with past parent startTime", as
   );
 
   // No sign-ups removed
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(updatedUser?.lotterySignups.length).toEqual(2);
-  expect(updatedUser?.lotterySignups).toMatchObject([
+  const updatedUser = await getSavedUser(mockUser.userId);
+  expect(updatedUser.lotterySignups.length).toEqual(2);
+  expect(updatedUser.lotterySignups).toMatchObject([
     {
       programItemId: resultProgramItemId,
       signedToStartTime: resultProgramItemStartTime,
@@ -600,9 +601,9 @@ test("should not remove an overlapping lottery sign-up whose lottery has already
     testProgramItem.startTime,
   );
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+  const updatedUser = await getSavedUser(mockUser.userId);
   expect(
-    updatedUser?.lotterySignups.map((signup) => signup.programItemId),
+    updatedUser.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([testProgramItem.programItemId, lotteriedProgramItemId]);
 });
 
@@ -652,9 +653,9 @@ test("should keep a winner's lottery sign-up for another program item in the sam
     testProgramItem.startTime,
   );
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+  const updatedUser = await getSavedUser(mockUser.userId);
   expect(
-    updatedUser?.lotterySignups.map((signup) => signup.programItemId),
+    updatedUser.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([testProgramItem.programItemId, testProgramItem2.programItemId]);
 });
 
@@ -702,8 +703,8 @@ test("should not remove an overlapping lottery sign-up for a program item passed
     testProgramItem.startTime,
   );
 
-  const updatedUser = unsafelyUnwrap(await findUser(mockUser.username));
+  const updatedUser = await getSavedUser(mockUser.userId);
   expect(
-    updatedUser?.lotterySignups.map((signup) => signup.programItemId),
+    updatedUser.lotterySignups.map((signup) => signup.programItemId),
   ).toEqual([testProgramItem.programItemId, passedOverProgramItemId]);
 });

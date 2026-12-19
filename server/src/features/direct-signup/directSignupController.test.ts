@@ -41,7 +41,7 @@ import {
   saveGroupCreator,
 } from "server/features/user/group/groupRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   MockUser,
   mockPostDirectSignupRequest,
@@ -52,6 +52,7 @@ import {
   mockUser5,
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { closeServer, startServer } from "server/utils/server";
 
@@ -612,8 +613,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
     expect(body.leftGroup).toEqual(true);
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.groupCode).toEqual("0");
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.groupCode).toEqual("0");
   });
 
   test("should close group when group creator direct signs up to program item", async () => {
@@ -641,12 +642,12 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.leftGroup).toEqual(true);
 
     // Creator and members are removed from the group
-    const creator = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(creator?.groupCode).toEqual("0");
-    expect(creator?.isGroupCreator).toEqual(false);
+    const creator = await getSavedUser(mockUser.userId);
+    expect(creator.groupCode).toEqual("0");
+    expect(creator.isGroupCreator).toEqual(false);
 
-    const member = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(member?.groupCode).toEqual("0");
+    const member = await getSavedUser(mockUser2.userId);
+    expect(member.groupCode).toEqual("0");
   });
 
   test("should not disband the group when the direct sign-up fails because the program item is full", async () => {
@@ -683,12 +684,12 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.leftGroup).toEqual(false);
 
     // The group must remain intact since the sign-up did not happen
-    const creator = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(creator?.groupCode).toEqual("group-123");
-    expect(creator?.isGroupCreator).toEqual(true);
+    const creator = await getSavedUser(mockUser.userId);
+    expect(creator.groupCode).toEqual("group-123");
+    expect(creator.isGroupCreator).toEqual(true);
 
-    const member = unsafelyUnwrap(await findUser(mockUser2.username));
-    expect(member?.groupCode).toEqual("group-123");
+    const member = await getSavedUser(mockUser2.userId);
+    expect(member.groupCode).toEqual("group-123");
   });
 
   test("should not remove user from group when signing up to 'sign-up always open' program item", async () => {
@@ -721,8 +722,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.status).toEqual("success");
     expect(body.leftGroup).toEqual(false);
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.groupCode).toEqual("group-123");
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.groupCode).toEqual("group-123");
   });
 
   test("should keep lottery sign-ups competing for the same start time", async () => {
@@ -775,9 +776,9 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const body = response.body as PostDirectSignupResult;
     expect(body.status).toEqual("success");
 
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
+    const user = await getSavedUser(mockUser.userId);
     expect(
-      user?.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
+      user.lotterySignups.map((lotterySignup) => lotterySignup.programItemId),
     ).toEqual([testProgramItem2.programItemId, "later-program-item"]);
   });
 
@@ -822,8 +823,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     expect(body.message).toEqual("Program item full");
 
     // No spot was taken, so nothing settles the user and their sign-up stands
-    const user = unsafelyUnwrap(await findUser(mockUser.username));
-    expect(user?.lotterySignups).toHaveLength(1);
+    const user = await getSavedUser(mockUser.userId);
+    expect(user.lotterySignups).toHaveLength(1);
   });
 });
 

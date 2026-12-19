@@ -19,13 +19,14 @@ import {
   saveProgramItems,
 } from "server/features/program-item/programItemRepository";
 import { saveLotterySignups } from "server/features/user/lottery-signup/lotterySignupRepository";
-import { findUser, saveUser } from "server/features/user/userRepository";
+import { saveUser } from "server/features/user/userRepository";
 import {
   mockLotterySignups,
   mockUser,
   mockUser2,
 } from "server/test/mock-data/mockUser";
 import { createEventLogItems } from "server/test/test-data-generation/generators/createEventLogItems";
+import { getSavedUser } from "server/test/utils/getSavedUser";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
 // A batch of the test's own, so the tests don't depend on the live event configuring one
@@ -60,8 +61,7 @@ test("every lottery sign-up slot gets either a newAssignment with a matching dir
 
   await createEventLogItems();
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  const eventLogItems = user?.eventLogItems ?? [];
+  const { eventLogItems } = await getSavedUser(mockUser.userId);
   const newAssignments = eventLogItems.filter(
     (item) => item.action === EventLogAction.NEW_ASSIGNMENT,
   );
@@ -125,8 +125,7 @@ test("a full program item produces a noAssignment entry instead of an assignment
 
   // Whether the slot "wins" or "loses" the coin flip, a full program item must
   // never produce a newAssignment message
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  const eventLogItems = user?.eventLogItems ?? [];
+  const { eventLogItems } = await getSavedUser(mockUser.userId);
   expect(eventLogItems).toHaveLength(1);
   expect(eventLogItems[0].action).toEqual(EventLogAction.NO_ASSIGNMENT);
 });
@@ -208,8 +207,8 @@ test("a batched lottery decides one slot for the whole batch", async () => {
 
   // The two sign-ups are one lottery, so the user hears about it once rather than once per
   // starting time inside the batch
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toHaveLength(1);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toHaveLength(1);
 });
 
 test("a rejection from a batched lottery names the span the lottery covered", async () => {
@@ -267,8 +266,7 @@ test("a rejection from a batched lottery names the span the lottery covered", as
 
   await createEventLogItems();
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  const eventLogItems = user?.eventLogItems ?? [];
+  const { eventLogItems } = await getSavedUser(mockUser.userId);
   expect(eventLogItems).toHaveLength(1);
   expect(eventLogItems[0].action).toEqual(EventLogAction.NO_ASSIGNMENT);
   // Both ends of the span, not the parent hour the batch was lotteried at
@@ -283,8 +281,8 @@ test("users without lottery sign-ups get no assignment event log entries", async
 
   await createEventLogItems();
 
-  const user = unsafelyUnwrap(await findUser(mockUser.username));
-  expect(user?.eventLogItems).toEqual([]);
+  const user = await getSavedUser(mockUser.userId);
+  expect(user.eventLogItems).toEqual([]);
 
   const directSignups = unsafelyUnwrap(
     await findUserDirectSignups(mockUser.userId),
