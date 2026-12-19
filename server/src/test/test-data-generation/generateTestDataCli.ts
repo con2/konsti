@@ -23,7 +23,10 @@ const generateTestDataCli = async (): Promise<void> => {
 
   commander.parse(process.argv);
 
-  await db.connectToDb();
+  // Cleaning builds the indexes once the data violating them is gone
+  await db.connectToDb(undefined, undefined, {
+    buildIndexes: options.clean !== true,
+  });
 
   await runGenerators(options, { closeDb: true });
 };
