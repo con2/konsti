@@ -25,7 +25,8 @@ const initializeDatabase = async (): Promise<void> => {
     throw new Error("Data creation not allowed in production");
   }
 
-  await db.connectToDb();
+  // Cleaning builds the indexes once the data violating them is gone
+  await db.connectToDb(undefined, undefined, { buildIndexes: false });
 
   logger.info("Clean all data");
   await cleanupDatabase();

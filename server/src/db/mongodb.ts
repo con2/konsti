@@ -5,6 +5,7 @@ import { logger } from "server/utils/logger";
 const connectToDb = async (
   dbConnString: string = config.server().dbConnString,
   dbName: string = config.server().dbName,
+  { buildIndexes = true }: { buildIndexes?: boolean } = {},
 ): Promise<void> => {
   logger.info(`MongoDB: Connecting to DB ${dbName}`);
 
@@ -26,6 +27,16 @@ const connectToDb = async (
   // connection to a different database (every integration test gets its own)
   // would otherwise silently skip them - including the unique keys that keep
   // single-document collections single.
+  if (buildIndexes) {
+    await buildDbIndexes();
+  }
+
+  mongoose.connection.on("error", (error) => {
+    logger.error(new Error("MongoDB: Connection error", { cause: error }));
+  });
+};
+
+const buildDbIndexes = async (): Promise<void> => {
   try {
     await Promise.all(
       Object.values(mongoose.models).map(async (model) => {
@@ -42,10 +53,6 @@ const connectToDb = async (
       { cause: error },
     );
   }
-
-  mongoose.connection.on("error", (error) => {
-    logger.error(new Error("MongoDB: Connection error", { cause: error }));
-  });
 };
 
 const gracefulExit = async (): Promise<void> => {
@@ -63,5 +70,6 @@ const gracefulExit = async (): Promise<void> => {
 
 export const db = {
   connectToDb,
+  buildDbIndexes,
   gracefulExit,
 };
