@@ -35,7 +35,6 @@ import {
   mockUser,
 } from "server/test/mock-data/mockUser";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
-import { getUserId } from "server/test/utils/getUserId";
 import {
   withLotteryJustRun,
   withLotteryStillAhead,
@@ -102,11 +101,11 @@ test("should remove lottery sign-ups and favorites when program item is deleted 
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [
       testProgramItem.programItemId,
       testProgramItem2.programItemId,
@@ -142,13 +141,13 @@ test("should remove lottery sign-ups and favorites when program item is deleted 
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_DELETED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_DELETED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
       }),
@@ -191,13 +190,13 @@ test("should remove direct sign-ups when program item is deleted and add notific
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_DELETED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_DELETED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
       }),
@@ -210,11 +209,11 @@ test("should remove lottery sign-ups but keep favorites when program item is can
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [
       testProgramItem.programItemId,
       testProgramItem2.programItemId,
@@ -253,13 +252,13 @@ test("should remove lottery sign-ups but keep favorites when program item is can
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_CANCELLED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_CANCELLED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
       }),
@@ -284,7 +283,7 @@ test("should remove direct sign-ups when program item is cancelled and add notif
 
   // Should have removed direct sign-ups
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(await getUserId(mockUser.username)),
+    await findUserDirectSignups(mockUser.userId),
   );
   expect(directSignups).toHaveLength(0);
 
@@ -310,13 +309,13 @@ test("should remove direct sign-ups when program item is cancelled and add notif
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_CANCELLED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_CANCELLED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
       }),
@@ -374,11 +373,11 @@ test("should remove lottery sign-ups but not favorites when program item doesn't
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [
       testProgramItem.programItemId,
       testProgramItem2.programItemId,
@@ -417,13 +416,13 @@ test("should remove lottery sign-ups but not favorites when program item doesn't
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_NO_KONSTI_SIGNUP_ANYMORE,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_NO_KONSTI_SIGNUP_ANYMORE,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
       }),
@@ -446,7 +445,7 @@ test("should keep direct sign-up when program item programType is changed to non
 
   // Direct sign-up remains valid - the item still exists and still uses Konsti sign-up
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(await getUserId(mockUser.username)),
+    await findUserDirectSignups(mockUser.userId),
   );
   expect(directSignups).toHaveLength(1);
 
@@ -471,7 +470,7 @@ test("should remove direct sign-ups when program item doesn't use Konsti sign-up
 
   // Should have removed direct sign-ups
   const directSignups = unsafelyUnwrap(
-    await findUserDirectSignups(await getUserId(mockUser.username)),
+    await findUserDirectSignups(mockUser.userId),
   );
   expect(directSignups).toHaveLength(0);
 
@@ -497,13 +496,13 @@ test("should remove direct sign-ups when program item doesn't use Konsti sign-up
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_NO_KONSTI_SIGNUP_ANYMORE,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_NO_KONSTI_SIGNUP_ANYMORE,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
       }),
@@ -520,11 +519,11 @@ test("should not add duplicate notification when program item is cancelled and u
   await saveUser(mockUser);
   await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [testProgramItem.programItemId],
   });
 
@@ -549,11 +548,11 @@ test("should not add duplicate notification when signupType is changed away from
   await saveUser(mockUser);
   await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [testProgramItem.programItemId],
   });
 
@@ -578,11 +577,11 @@ test("should not add any notification when programType is changed to non-lottery
   await saveUser(mockUser);
   await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [testProgramItem.programItemId],
   });
 
@@ -600,7 +599,7 @@ test("should preserve lottery sign-up when program item is cancelled after its l
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 
@@ -622,7 +621,7 @@ test("should preserve lottery sign-up when signupType is changed away from Konst
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 
@@ -644,11 +643,11 @@ test("should remove lottery sign-up but keep favorites when programType is chang
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
   await saveFavorite({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     favoriteProgramItemIds: [
       testProgramItem.programItemId,
       testProgramItem2.programItemId,
@@ -679,7 +678,7 @@ test("should remove lottery sign-up but keep favorites when programType is chang
   expect(queuedNotifications3[0]).toEqual(
     expect.objectContaining({
       type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_NO_LOTTERY_ANYMORE,
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       programItemId: testProgramItem.programItemId,
       programItemTitle: testProgramItem.title,
     }),
@@ -695,7 +694,7 @@ test("should preserve lottery sign-up when programType is changed to non-lottery
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 
@@ -717,7 +716,7 @@ test("should add event notification if user has lottery sign-up and program item
   await saveProgramItems([testProgramItem, testProgramItem2]);
   await saveUser(mockUser);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: mockLotterySignups,
   });
 
@@ -765,7 +764,7 @@ test("should add event notification if user has lottery sign-up and program item
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_TIME_CHANGED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
         programItemStartTime: addHours(
@@ -775,7 +774,7 @@ test("should add event notification if user has lottery sign-up and program item
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_TIME_CHANGED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
         programItemStartTime: addHours(
@@ -836,7 +835,7 @@ test("should add event notification if user has direct sign-up and program item 
     expect.arrayContaining([
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_TIME_CHANGED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem.programItemId,
         programItemTitle: testProgramItem.title,
         programItemStartTime: addHours(
@@ -846,7 +845,7 @@ test("should add event notification if user has direct sign-up and program item 
       }),
       expect.objectContaining({
         type: NotificationTaskType.SEND_EMAIL_PROGRAM_ITEM_TIME_CHANGED,
-        userId: await getUserId(mockUser.username),
+        userId: mockUser.userId,
         programItemId: testProgramItem2.programItemId,
         programItemTitle: testProgramItem2.title,
         programItemStartTime: addHours(
@@ -894,7 +893,7 @@ test("should keep a program item out of the lottery after its direct sign-ups ar
   await saveProgramItems([testProgramItem]);
 
   await delDirectSignup({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     directSignupProgramItemId: testProgramItem.programItemId,
   });
   await saveProgramItems([testProgramItem]);
@@ -918,7 +917,7 @@ test("should remove lottery sign-ups made for a program item that stops taking p
   await saveUser(mockUser);
   await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
 
@@ -939,7 +938,7 @@ test("should keep lottery sign-ups whose lottery has run when a program item sto
   await saveUser(mockUser);
   await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [mockLotterySignups[0]],
   });
 
@@ -1001,5 +1000,5 @@ test("should mark a program item holding direct sign-ups that moves onto a slot 
   );
   expect(
     programItemSignup?.userSignups.map((userSignup) => userSignup.userId),
-  ).toEqual([await getUserId(mockUser.username)]);
+  ).toEqual([mockUser.userId]);
 });

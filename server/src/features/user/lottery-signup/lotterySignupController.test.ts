@@ -33,7 +33,6 @@ import {
   mockUser,
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
-import { getUserId } from "server/test/utils/getUserId";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { withUserId } from "server/test/utils/withUserId";
 import { closeServer, startServer } from "server/utils/server";
@@ -418,7 +417,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[0],
@@ -596,7 +595,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
     await saveLotterySignups({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
       lotterySignups: [
         {
           ...mockLotterySignups[0],

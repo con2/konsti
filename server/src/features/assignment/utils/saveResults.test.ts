@@ -18,7 +18,6 @@ import {
 } from "server/features/program-item/programItemRepository";
 import { findUsers, saveUser } from "server/features/user/userRepository";
 import { mockUser } from "server/test/mock-data/mockUser";
-import { getUserId } from "server/test/utils/getUserId";
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
@@ -66,9 +65,7 @@ test("should mark the lotteried program items when the first attempt fails", asy
   const programItems = unsafelyUnwrap(await findProgramItems());
   unsafelyUnwrap(
     await saveResults({
-      results: [
-        getAssignmentResult({ userId: await getUserId(mockUser.username) }),
-      ],
+      results: [getAssignmentResult({ userId: mockUser.userId })],
       assignmentTime: testProgramItem.startTime,
       algorithm: AssignmentAlgorithm.RANDOM,
       message: "",
@@ -96,9 +93,7 @@ test("should still tell the winners when every attempt to mark the program items
   const programItems = unsafelyUnwrap(await findProgramItems());
   const finalResults = unsafelyUnwrap(
     await saveResults({
-      results: [
-        getAssignmentResult({ userId: await getUserId(mockUser.username) }),
-      ],
+      results: [getAssignmentResult({ userId: mockUser.userId })],
       assignmentTime: testProgramItem.startTime,
       algorithm: AssignmentAlgorithm.RANDOM,
       message: "",
@@ -118,7 +113,7 @@ test("should still tell the winners when every attempt to mark the program items
 
   // The spots are saved, so the run carries on and the winner hears about it
   expect(finalResults.map((result) => result.userId)).toEqual([
-    await getUserId(mockUser.username),
+    mockUser.userId,
   ]);
   const [user] = unsafelyUnwrap(await findUsers());
   expect(user.eventLogItems.map((item) => item.action)).toEqual([

@@ -41,7 +41,6 @@ import {
   mockUser4,
 } from "server/test/mock-data/mockUser";
 import { findSignupsByProgramItem } from "server/test/utils/findSignupsByProgramItem";
-import { getUserId } from "server/test/utils/getUserId";
 import { mockNotificationQueue } from "server/test/utils/mockNotificationQueue";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { withUserId } from "server/test/utils/withUserId";
@@ -124,17 +123,17 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items and email noti
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
   await saveLotterySignups({
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
   });
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
     }),
   ];
 
@@ -151,9 +150,7 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items and email noti
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(usersWithAssignEventLogItem[0].userId).toEqual(mockUser.userId);
 
   const usersWithNoAssignEventLogItem = usersWithEventLogAction(
     usersAfterSave,
@@ -161,9 +158,7 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items and email noti
   );
 
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(
-    await getUserId(mockUser2.username),
-  );
+  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(mockUser2.userId);
 });
 
 test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTimesByParentIds' program item", async () => {
@@ -182,17 +177,17 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTime
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
   await saveLotterySignups({
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
   });
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
     }),
   ];
 
@@ -209,9 +204,7 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTime
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(usersWithAssignEventLogItem[0].userId).toEqual(mockUser.userId);
 
   // The hour the attendee turns up, not the parent hour the run was scheduled at
   const newAssignmentItems =
@@ -229,9 +222,7 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTime
   );
 
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(
-    await getUserId(mockUser2.username),
-  );
+  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(mockUser2.userId);
 
   // One starting time in the batch, so the rejection names that hour and records no span
   const noAssignmentItems =
@@ -247,15 +238,11 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTime
   const queueAfterUserSignup = queueService.getItems();
 
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(queueAfterUserSignup[0].userId).toEqual(mockUser.userId);
   expect(queueAfterUserSignup[0].type).toEqual(
     NotificationTaskType.SEND_EMAIL_ACCEPTED,
   );
-  expect(queueAfterUserSignup[1].userId).toEqual(
-    await getUserId(mockUser2.username),
-  );
+  expect(queueAfterUserSignup[1].userId).toEqual(mockUser2.userId);
   expect(queueAfterUserSignup[1].type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
@@ -307,7 +294,7 @@ test("should add NO_ASSIGNMENT event log item to group members", async () => {
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0] }],
   });
 
@@ -358,7 +345,7 @@ test("should only add one event log item with multiple lottery sign-ups", async 
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [
       { ...mockLotterySignups[0], priority: 1 },
       {
@@ -370,7 +357,7 @@ test("should only add one event log item with multiple lottery sign-ups", async 
   });
 
   await saveLotterySignups({
-    userId: await getUserId(mockUser2.username),
+    userId: mockUser2.userId,
     lotterySignups: [
       { ...mockLotterySignups[0], priority: 3 },
       {
@@ -383,7 +370,7 @@ test("should only add one event log item with multiple lottery sign-ups", async 
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
     }),
   ];
 
@@ -399,9 +386,7 @@ test("should only add one event log item with multiple lottery sign-ups", async 
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(usersWithAssignEventLogItem[0].userId).toEqual(mockUser.userId);
   expect(usersWithAssignEventLogItem[0].eventLogItems).lengthOf(1);
   expect(usersWithAssignEventLogItem[0].eventLogItems[0].action).toEqual(
     EventLogAction.NEW_ASSIGNMENT,
@@ -413,9 +398,7 @@ test("should only add one event log item with multiple lottery sign-ups", async 
   );
 
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(
-    await getUserId(mockUser2.username),
-  );
+  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(mockUser2.userId);
   expect(usersWithNoAssignEventLogItem[0].eventLogItems).lengthOf(1);
   expect(usersWithNoAssignEventLogItem[0].eventLogItems[0].action).toEqual(
     EventLogAction.NO_ASSIGNMENT,
@@ -423,15 +406,11 @@ test("should only add one event log item with multiple lottery sign-ups", async 
 
   const queueAfterUserSignup = queueService.getItems();
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].userId).toEqual(
-    await getUserId(mockUser.username),
-  );
+  expect(queueAfterUserSignup[0].userId).toEqual(mockUser.userId);
   expect(queueAfterUserSignup[0].type).toEqual(
     NotificationTaskType.SEND_EMAIL_ACCEPTED,
   );
-  expect(queueAfterUserSignup[1].userId).toEqual(
-    await getUserId(mockUser2.username),
-  );
+  expect(queueAfterUserSignup[1].userId).toEqual(mockUser2.userId);
   expect(queueAfterUserSignup[1].type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
@@ -446,16 +425,16 @@ test("should not add event log items after assignment if a direct sign-up is dro
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
     }),
     getAssignmentResult({
-      userId: await getUserId(mockUser2.username),
+      userId: mockUser2.userId,
     }),
     getAssignmentResult({
-      userId: await getUserId(mockUser3.username),
+      userId: mockUser3.userId,
     }),
     getAssignmentResult({
-      userId: await getUserId(mockUser4.username),
+      userId: mockUser4.userId,
     }),
   ];
 
@@ -499,17 +478,15 @@ test("should give users a NO_ASSIGNMENT message when multiple direct sign-ups ar
   // All four are real lottery participants for the starting program item
   for (const user of lotteryUsers) {
     await saveLotterySignups({
-      userId: await getUserId(user.username),
+      userId: user.userId,
       lotterySignups: [{ ...mockLotterySignups[0] }],
     });
   }
 
-  const results: UserAssignmentResult[] = await Promise.all(
-    lotteryUsers.map(async (user) =>
-      getAssignmentResult({
-        userId: await getUserId(user.username),
-      }),
-    ),
+  const results: UserAssignmentResult[] = lotteryUsers.map((user) =>
+    getAssignmentResult({
+      userId: user.userId,
+    }),
   );
 
   await saveAndNotify({
@@ -602,7 +579,7 @@ test("should remove all of a winner's existing same-time direct sign-ups, not ju
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
     }),
   ];
 
@@ -613,10 +590,9 @@ test("should remove all of a winner's existing same-time direct sign-ups, not ju
 
   // Both prior same-time sign-ups must be removed, leaving only the assignment result
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
-  const mockUserId = await getUserId(mockUser.username);
   const userProgramItemIds = signupsAfterSave.flatMap((signup) =>
     signup.userSignups
-      .filter((userSignup) => userSignup.userId === mockUserId)
+      .filter((userSignup) => userSignup.userId === mockUser.userId)
       .map(() => signup.programItemId),
   );
   expect(userProgramItemIds).toEqual([testProgramItem.programItemId]);
@@ -634,17 +610,17 @@ test("should not send notifications to users without email addresses but still c
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(userWithoutEmail.username),
+    userId: userWithoutEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
   await saveLotterySignups({
-    userId: await getUserId(userWithEmail.username),
+    userId: userWithEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
   });
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(userWithoutEmail.username),
+      userId: userWithoutEmail.userId,
     }),
   ];
 
@@ -666,25 +642,19 @@ test("should not send notifications to users without email addresses but still c
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
   expect(usersWithAssignEventLogItem[0].userId).toEqual(
-    await getUserId(userWithoutEmail.username),
+    userWithoutEmail.userId,
   );
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(
-    await getUserId(userWithEmail.username),
-  );
+  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(userWithEmail.userId);
 
   const queueAfterUserSignup = queueService.getItems();
 
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].userId).toEqual(
-    await getUserId(userWithoutEmail.username),
-  );
+  expect(queueAfterUserSignup[0].userId).toEqual(userWithoutEmail.userId);
   expect(queueAfterUserSignup[0].type).toEqual(
     NotificationTaskType.SEND_EMAIL_ACCEPTED,
   );
-  expect(queueAfterUserSignup[1].userId).toEqual(
-    await getUserId(userWithEmail.username),
-  );
+  expect(queueAfterUserSignup[1].userId).toEqual(userWithEmail.userId);
   expect(queueAfterUserSignup[1].type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
@@ -707,11 +677,11 @@ test("should summarize sent and skipped emails once the queue drains", async () 
     { ...testProgramItem, minAttendance: 1, maxAttendance: 1 },
   ]);
   await saveLotterySignups({
-    userId: await getUserId(userWithoutEmail.username),
+    userId: userWithoutEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
   await saveLotterySignups({
-    userId: await getUserId(userWithEmail.username),
+    userId: userWithEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
   });
 
@@ -721,7 +691,7 @@ test("should summarize sent and skipped emails once the queue drains", async () 
     assignmentTime: testProgramItem.startTime,
     results: [
       getAssignmentResult({
-        userId: await getUserId(userWithoutEmail.username),
+        userId: userWithoutEmail.userId,
       }),
     ],
   });
@@ -754,17 +724,17 @@ test("should respect email notification permissions based on email field", async
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(userWithEmail.username),
+    userId: userWithEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
   await saveLotterySignups({
-    userId: await getUserId(userWithoutEmail.username),
+    userId: userWithoutEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 2 }],
   });
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(userWithEmail.username),
+      userId: userWithEmail.userId,
     }),
   ];
 
@@ -817,7 +787,7 @@ test("should handle mixed email permissions in groups", async () => {
   ]);
 
   await saveLotterySignups({
-    userId: await getUserId(userWithEmail.username),
+    userId: userWithEmail.userId,
     lotterySignups: [{ ...mockLotterySignups[0] }],
   });
 
@@ -867,13 +837,13 @@ test("should store the won slot's own start time on a batched program item's dir
     { ...testProgramItem, minAttendance: 1, maxAttendance: 1 },
   ]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
   const results: UserAssignmentResult[] = [
     getAssignmentResult({
-      userId: await getUserId(mockUser.username),
+      userId: mockUser.userId,
     }),
   ];
 
@@ -888,10 +858,9 @@ test("should store the won slot's own start time on a batched program item's dir
   );
 
   const signups = unsafelyUnwrap(await findDirectSignups());
-  const mockUserId = await getUserId(mockUser.username);
   const userSignup = signups
     .flatMap((signup) => signup.userSignups)
-    .find((signup) => signup.userId === mockUserId);
+    .find((signup) => signup.userId === mockUser.userId);
 
   expect(new Date(userSignup?.signedToStartTime ?? "").toISOString()).toEqual(
     new Date(testProgramItem.startTime).toISOString(),
@@ -934,7 +903,7 @@ test("should keep a spot held at another hour when a batched lottery places the 
   );
 
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -943,7 +912,7 @@ test("should keep a spot held at another hour when a batched lottery places the 
       assignmentTime: parentStartTime,
       results: [
         getAssignmentResult({
-          userId: await getUserId(mockUser.username),
+          userId: mockUser.userId,
         }),
       ],
       users: unsafelyUnwrap(await findUsers()),
@@ -952,10 +921,11 @@ test("should keep a spot held at another hour when a batched lottery places the 
   );
 
   const signups = unsafelyUnwrap(await findDirectSignups());
-  const mockUserId = await getUserId(mockUser.username);
   const heldProgramItemIds = signups
     .filter((signup) =>
-      signup.userSignups.some((userSignup) => userSignup.userId === mockUserId),
+      signup.userSignups.some(
+        (userSignup) => userSignup.userId === mockUser.userId,
+      ),
     )
     .map((signup) => signup.programItemId);
 
@@ -980,12 +950,10 @@ test("should replace a winner's own direct sign-up for the program item they win
     }),
   );
 
-  const results: UserAssignmentResult[] = await Promise.all(
-    [mockUser, mockUser2].map(async (user) =>
-      getAssignmentResult({
-        userId: await getUserId(user.username),
-      }),
-    ),
+  const results: UserAssignmentResult[] = [mockUser, mockUser2].map((user) =>
+    getAssignmentResult({
+      userId: user.userId,
+    }),
   );
 
   await saveAndNotify({
@@ -996,9 +964,8 @@ test("should replace a winner's own direct sign-up for the program item they win
   const [signup] = unsafelyUnwrap(await findDirectSignups());
 
   // The spot they already held is rewritten, not added beside itself
-  const mockUserId = await getUserId(mockUser.username);
   const mockUserSignups = signup.userSignups.filter(
-    (userSignup) => userSignup.userId === mockUserId,
+    (userSignup) => userSignup.userId === mockUser.userId,
   );
   expect(mockUserSignups).toHaveLength(1);
   expect(mockUserSignups[0].priority).toEqual(1);
@@ -1006,10 +973,7 @@ test("should replace a winner's own direct sign-up for the program item they win
   // The spot they held was theirs either way, so it never counted against the other winner
   const usernames = signup.userSignups.map((userSignup) => userSignup.userId);
   expect(usernames).toEqual(
-    expect.arrayContaining([
-      await getUserId(mockUser.username),
-      await getUserId(mockUser2.username),
-    ]),
+    expect.arrayContaining([mockUser.userId, mockUser2.userId]),
   );
   expect(signup.count).toEqual(2);
 });
@@ -1045,7 +1009,7 @@ const saveBatchedProgramItems = async (): Promise<{
   await saveUser(mockUser);
   await saveProgramItems([firstProgramItem, laterProgramItem]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -1099,7 +1063,7 @@ test("should not record a span when the lottery covered a single starting time",
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -1156,7 +1120,7 @@ test("should still tell the losers when the placed spots cannot be read", async 
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
   await saveLotterySignups({
-    userId: await getUserId(mockUser.username),
+    userId: mockUser.userId,
     lotterySignups: [{ ...mockLotterySignups[0], priority: 1 }],
   });
 
@@ -1204,12 +1168,10 @@ test("should drop a whole group whose program item no longer has room for all of
     }),
   );
 
-  const results: UserAssignmentResult[] = await Promise.all(
-    [mockUser, mockUser2].map(async (user) =>
-      getAssignmentResult({
-        userId: await getUserId(user.username),
-      }),
-    ),
+  const results: UserAssignmentResult[] = [mockUser, mockUser2].map((user) =>
+    getAssignmentResult({
+      userId: user.userId,
+    }),
   );
 
   await saveAndNotify({
@@ -1224,7 +1186,7 @@ test("should drop a whole group whose program item no longer has room for all of
   );
   expect(
     wonProgramItemSignup?.userSignups.map((userSignup) => userSignup.userId),
-  ).toEqual([await getUserId(mockUser3.username)]);
+  ).toEqual([mockUser3.userId]);
 
   // The spot a dropped member holds is left in place, since nothing was given to replace it
   const heldProgramItemSignup = signupsByProgramItem.get(
@@ -1232,7 +1194,7 @@ test("should drop a whole group whose program item no longer has room for all of
   );
   expect(
     heldProgramItemSignup?.userSignups.map((userSignup) => userSignup.userId),
-  ).toEqual([await getUserId(mockUser.username)]);
+  ).toEqual([mockUser.userId]);
 
   const usersAfterSave = unsafelyUnwrap(await findUsers());
   const usersWithNewAssignment = usersWithEventLogAction(
@@ -1259,12 +1221,10 @@ test("should place a whole group that still has room for all of it", async () =>
     }),
   );
 
-  const results: UserAssignmentResult[] = await Promise.all(
-    [mockUser, mockUser2].map(async (user) =>
-      getAssignmentResult({
-        userId: await getUserId(user.username),
-      }),
-    ),
+  const results: UserAssignmentResult[] = [mockUser, mockUser2].map((user) =>
+    getAssignmentResult({
+      userId: user.userId,
+    }),
   );
 
   await saveAndNotify({
@@ -1281,9 +1241,9 @@ test("should place a whole group that still has room for all of it", async () =>
     wonProgramItemSignup?.userSignups.map((userSignup) => userSignup.userId),
   ).toEqual(
     expect.arrayContaining([
-      await getUserId(mockUser3.username),
-      await getUserId(mockUser.username),
-      await getUserId(mockUser2.username),
+      mockUser3.userId,
+      mockUser.userId,
+      mockUser2.userId,
     ]),
   );
 });
@@ -1311,20 +1271,18 @@ test("should drop a whole group whose room is taken by a spot the write has not 
 
   const results: UserAssignmentResult[] = [
     {
-      userId: await getUserId(mockUser3.username),
+      userId: mockUser3.userId,
       assignmentSignup: {
         programItemId: testProgramItem2.programItemId,
         priority: 1,
         signedToStartTime: testProgramItem.startTime,
       },
     },
-    ...(await Promise.all(
-      [mockUser, mockUser2].map(async (user) =>
-        getAssignmentResult({
-          userId: await getUserId(user.username),
-        }),
-      ),
-    )),
+    ...[mockUser, mockUser2].map((user) =>
+      getAssignmentResult({
+        userId: user.userId,
+      }),
+    ),
   ];
 
   await saveAndNotify({
@@ -1417,10 +1375,10 @@ test("should displace spots at every hour a batched lottery placed somebody at",
       assignmentTime: parentStartTime,
       results: [
         getAssignmentResult({
-          userId: await getUserId(mockUser.username),
+          userId: mockUser.userId,
         }),
         {
-          userId: await getUserId(mockUser2.username),
+          userId: mockUser2.userId,
           assignmentSignup: {
             programItemId: testProgramItem2.programItemId,
             priority: 1,
@@ -1443,10 +1401,6 @@ test("should displace spots at every hour a batched lottery placed somebody at",
   };
 
   // Each winner holds what they won and nothing else at that hour, whichever hour it was
-  expect(heldBy(await getUserId(mockUser.username))).toEqual([
-    testProgramItem.programItemId,
-  ]);
-  expect(heldBy(await getUserId(mockUser2.username))).toEqual([
-    testProgramItem2.programItemId,
-  ]);
+  expect(heldBy(mockUser.userId)).toEqual([testProgramItem.programItemId]);
+  expect(heldBy(mockUser2.userId)).toEqual([testProgramItem2.programItemId]);
 });
