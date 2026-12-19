@@ -52,7 +52,6 @@ import {
 } from "server/test/mock-data/mockUser";
 import { authorizedAs } from "server/test/utils/authorizedAs";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import { withUserId } from "server/test/utils/withUserId";
 import { NewUser } from "server/types/userTypes";
 import { closeServer, startServer } from "server/utils/server";
 
@@ -573,7 +572,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveUser(mockUser3);
 
     // Save on sign-up -> one seat left
-    await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+    await saveDirectSignup(mockPostDirectSignupRequest);
 
     // Save two more sign-ups at the same time -> one should fail and only one sign-up collection should exist
     await Promise.all([
@@ -663,12 +662,10 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveGroupCode("group-123", mockUser2.userId);
 
     // Fill the single seat so the group creator's sign-up below fails
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        username: mockUser3.username,
-      }),
-    );
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      userId: mockUser3.userId,
+    });
 
     const signup: PostDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,
@@ -805,12 +802,10 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     });
 
     // Fill the single spot so mockUser's sign-up below can't land
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        username: mockUser2.username,
-      }),
-    );
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      userId: mockUser2.userId,
+    });
 
     const signup: PostDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,
@@ -897,13 +892,11 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
     await saveUser(mockUser2);
-    await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
-    await saveDirectSignup(
-      await withUserId({
-        ...mockPostDirectSignupRequest,
-        username: mockUser2.username,
-      }),
-    );
+    await saveDirectSignup(mockPostDirectSignupRequest);
+    await saveDirectSignup({
+      ...mockPostDirectSignupRequest,
+      userId: mockUser2.userId,
+    });
 
     const deleteRequest: DeleteDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,
@@ -924,7 +917,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
     await saveProgramItems([testProgramItem]);
     await saveUser(mockUser);
-    await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+    await saveDirectSignup(mockPostDirectSignupRequest);
 
     const nonModifiedSignup = unsafelyUnwrap(
       await findUserDirectSignups(mockUser.userId),

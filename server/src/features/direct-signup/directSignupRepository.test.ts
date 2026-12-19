@@ -17,6 +17,7 @@ import {
   saveDirectSignups,
 } from "server/features/direct-signup/directSignupRepository";
 import { SignupModel } from "server/features/direct-signup/directSignupSchema";
+import { SignupRepositoryAddSignup } from "server/features/direct-signup/directSignupTypes";
 import {
   findProgramItems,
   saveProgramItems,
@@ -30,11 +31,6 @@ import {
   mockUser4,
 } from "server/test/mock-data/mockUser";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
-import {
-  DirectSignupFixture,
-  withUserId,
-  withUserIds,
-} from "server/test/utils/withUserId";
 
 beforeEach(async () => {
   await db.connectToDb(globalThis.__MONGO_URI__, randomUUID());
@@ -50,7 +46,7 @@ test("should add new direct sign-up for user", async () => {
   await saveProgramItems([testProgramItem]);
 
   const response = unsafelyUnwrap(
-    await saveDirectSignup(await withUserId(mockPostDirectSignupRequest)),
+    await saveDirectSignup(mockPostDirectSignupRequest),
   );
 
   expect(response.programItemId).toEqual(testProgramItem.programItemId);
@@ -60,10 +56,10 @@ test("should add new direct sign-up for user", async () => {
 test("should delete direct sign-up from user", async () => {
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
   const response = unsafelyUnwrap(
-    await delDirectSignup(await withUserId(mockPostDirectSignupRequest)),
+    await delDirectSignup(mockPostDirectSignupRequest),
   );
 
   expect(response.userSignups.length).toEqual(0);
@@ -72,7 +68,7 @@ test("should delete direct sign-up from user", async () => {
 test("should fetch program item direct sign-ups", async () => {
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
   const response = unsafelyUnwrap(
     await findDirectSignupsByProgramItemIds([testProgramItem.programItemId]),
@@ -89,16 +85,16 @@ test("should limit max attendees if too many passed to saveDirectSignups", async
   await saveUser(mockUser4);
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 2 }]);
 
-  const signups: DirectSignupFixture[] = [
+  const signups: SignupRepositoryAddSignup[] = [
     mockPostDirectSignupRequest,
-    { ...mockPostDirectSignupRequest, username: mockUser2.username },
-    { ...mockPostDirectSignupRequest, username: mockUser3.username },
-    { ...mockPostDirectSignupRequest, username: mockUser4.username },
+    { ...mockPostDirectSignupRequest, userId: mockUser2.userId },
+    { ...mockPostDirectSignupRequest, userId: mockUser3.userId },
+    { ...mockPostDirectSignupRequest, userId: mockUser4.userId },
   ];
 
   const programItems = unsafelyUnwrap(await findProgramItems());
   const response = unsafelyUnwrap(
-    await saveDirectSignups(await withUserIds(signups), programItems),
+    await saveDirectSignups(signups, programItems),
   );
   expect(response.modifiedCount).toEqual(1);
   expect(response.droppedSignups).toHaveLength(2);
@@ -115,17 +111,15 @@ test("should set count to total userSignups when appending to a program item tha
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 5 }]);
 
   // Pre-existing sign-up, e.g. a non-lottery sign-up or one left over from a moved program item
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
   const programItems = unsafelyUnwrap(await findProgramItems());
 
   // Assignment appends a new sign-up to the same program item document
-  const signups: DirectSignupFixture[] = [
-    { ...mockPostDirectSignupRequest, username: mockUser2.username },
+  const signups: SignupRepositoryAddSignup[] = [
+    { ...mockPostDirectSignupRequest, userId: mockUser2.userId },
   ];
-  unsafelyUnwrap(
-    await saveDirectSignups(await withUserIds(signups), programItems),
-  );
+  unsafelyUnwrap(await saveDirectSignups(signups, programItems));
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
@@ -138,12 +132,11 @@ test("should not add multiple duplicate direct sign-ups for same user", async ()
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
 
-  const signup = await withUserId(mockPostDirectSignupRequest);
   await Promise.all([
-    saveDirectSignup(signup),
-    saveDirectSignup(signup),
-    saveDirectSignup(signup),
-    saveDirectSignup(signup),
+    saveDirectSignup(mockPostDirectSignupRequest),
+    saveDirectSignup(mockPostDirectSignupRequest),
+    saveDirectSignup(mockPostDirectSignupRequest),
+    saveDirectSignup(mockPostDirectSignupRequest),
   ]);
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
@@ -157,13 +150,11 @@ test("should remove several users' direct sign-ups in one delDirectSignups call"
   await saveUser(mockUser2);
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 5 }]);
 
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser2.username,
-    }),
-  );
+  await saveDirectSignup(mockPostDirectSignupRequest);
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser2.userId,
+  });
 
   unsafelyUnwrap(
     await delDirectSignups([
@@ -187,14 +178,13 @@ test("should remove several users' direct sign-ups in one delDirectSignups call"
 test("should not delete multiple times if delete called multiple times", async () => {
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
-  const signup = await withUserId(mockPostDirectSignupRequest);
   await Promise.all([
-    delDirectSignup(signup),
-    delDirectSignup(signup),
-    delDirectSignup(signup),
-    delDirectSignup(signup),
+    delDirectSignup(mockPostDirectSignupRequest),
+    delDirectSignup(mockPostDirectSignupRequest),
+    delDirectSignup(mockPostDirectSignupRequest),
+    delDirectSignup(mockPostDirectSignupRequest),
   ]);
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
@@ -215,7 +205,7 @@ test("should find a parent-batched item's direct sign-ups by its own start time"
 
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
   const programItems = unsafelyUnwrap(await findProgramItems());
 
@@ -245,15 +235,15 @@ test("should count existing attendees against maxAttendance when appending", asy
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 2 }]);
 
   // One spot already taken, so only one of the two new sign-ups fits
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
   const programItems = unsafelyUnwrap(await findProgramItems());
   const response = unsafelyUnwrap(
     await saveDirectSignups(
-      await withUserIds([
-        { ...mockPostDirectSignupRequest, username: mockUser2.username },
-        { ...mockPostDirectSignupRequest, username: mockUser3.username },
-      ]),
+      [
+        { ...mockPostDirectSignupRequest, userId: mockUser2.userId },
+        { ...mockPostDirectSignupRequest, userId: mockUser3.userId },
+      ],
       programItems,
     ),
   );
@@ -275,15 +265,10 @@ test("should report the assignment's direct sign-ups as dropped when the program
 
   const programItems = unsafelyUnwrap(await findProgramItems());
   const response = unsafelyUnwrap(
-    await saveDirectSignups(
-      await withUserIds([mockPostDirectSignupRequest]),
-      programItems,
-    ),
+    await saveDirectSignups([mockPostDirectSignupRequest], programItems),
   );
 
-  expect(response.droppedSignups).toEqual([
-    await withUserId(mockPostDirectSignupRequest),
-  ]);
+  expect(response.droppedSignups).toEqual([mockPostDirectSignupRequest]);
   expect(unsafelyUnwrap(await findDirectSignups())).toEqual([]);
 });
 
@@ -304,9 +289,7 @@ test("should treat an assignment's direct sign-ups as saved when the sign-up doc
   });
 
   const response = unsafelyUnwrap(
-    await saveDirectSignups(await withUserIds([mockPostDirectSignupRequest]), [
-      programItem,
-    ]),
+    await saveDirectSignups([mockPostDirectSignupRequest], [programItem]),
   );
 
   expect(response.droppedSignups).toEqual([]);
@@ -322,7 +305,7 @@ test("should treat an assignment's direct sign-ups as saved when the sign-up doc
 test("should keep existing direct sign-ups when the empty sign-up document is created again", async () => {
   await saveUser(mockUser);
   await saveProgramItems([testProgramItem]);
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
+  await saveDirectSignup(mockPostDirectSignupRequest);
 
   unsafelyUnwrap(
     await createEmptyDirectSignupDocumentForProgramItems([
@@ -411,25 +394,22 @@ test("should report an assignment's direct sign-up the attendance cap cut from a
   await saveUser(mockUser2);
   await saveProgramItems([{ ...testProgramItem, maxAttendance: 2 }]);
 
-  await saveDirectSignup(await withUserId(mockPostDirectSignupRequest));
-  await saveDirectSignup(
-    await withUserId({
-      ...mockPostDirectSignupRequest,
-      username: mockUser2.username,
-    }),
-  );
+  await saveDirectSignup(mockPostDirectSignupRequest);
+  await saveDirectSignup({
+    ...mockPostDirectSignupRequest,
+    userId: mockUser2.userId,
+  });
 
   // The lottery places somebody already in the program item, so the write rewrites their entry
   // rather than adding one, and drops nothing on its own
   const response = unsafelyUnwrap(
-    await saveDirectSignups(await withUserIds([mockPostDirectSignupRequest]), [
-      { ...testProgramItem, maxAttendance: 1 },
-    ]),
+    await saveDirectSignups(
+      [mockPostDirectSignupRequest],
+      [{ ...testProgramItem, maxAttendance: 1 }],
+    ),
   );
 
-  expect(response.droppedSignups).toEqual([
-    await withUserId(mockPostDirectSignupRequest),
-  ]);
+  expect(response.droppedSignups).toEqual([mockPostDirectSignupRequest]);
 
   const signups = unsafelyUnwrap(await findDirectSignups());
   expect(signups[0].userSignups.map((userSignup) => userSignup.userId)).toEqual(
