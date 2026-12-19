@@ -171,9 +171,8 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
       userGroup: UserGroup.ADMIN,
     });
     await saveUser({
-      ...mockUser,
+      ...mockUser2,
       username: "helper",
-      serial: "helper-serial",
       userGroup: UserGroup.HELPER,
     });
 
@@ -211,9 +210,8 @@ describe(`POST ${ApiEndpoint.USERS_PASSWORD}`, () => {
   test("should allow admin to change password for 'admin' or 'helper' users", async () => {
     await saveUser({ ...mockUser, username: "admin" });
     await saveUser({
-      ...mockUser,
+      ...mockUser2,
       username: "helper",
-      serial: "helper-serial",
     });
 
     const adminRequestData: PostUpdateUserPasswordRequest = {

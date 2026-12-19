@@ -38,8 +38,12 @@ test("should insert new user into collection", async () => {
 
 test("should give each new user a distinct userId that reads back unchanged", async () => {
   await saveProgramItems([testProgramItem]);
-  const firstUser = unsafelyUnwrap(await saveUser(mockUser));
-  const secondUser = unsafelyUnwrap(await saveUser(mockUser2));
+  const firstUser = unsafelyUnwrap(
+    await saveUser({ ...mockUser, userId: undefined }),
+  );
+  const secondUser = unsafelyUnwrap(
+    await saveUser({ ...mockUser2, userId: undefined }),
+  );
 
   expect(firstUser.userId).not.toEqual("");
   expect(firstUser.userId).not.toEqual(secondUser.userId);
@@ -62,8 +66,8 @@ test("should not insert a second user with an existing username", async () => {
   await saveUser(mockUser);
 
   const duplicateResult = await saveUser({
-    ...mockUser,
-    serial: "9999ZZZZ",
+    ...mockUser2,
+    username: mockUser.username,
   });
 
   // Reported distinctly from a generic failure so callers can tell that

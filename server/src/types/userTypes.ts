@@ -1,7 +1,7 @@
 import { UserGroup } from "shared/types/models/user";
 
 export interface NewUser {
-  // Generated when absent. Only a replayed past event keeps the id its dump recorded.
+  // Generated when absent. Only a replayed past event and test fixtures set their own.
   userId?: string;
   kompassiId: string;
   username: string;

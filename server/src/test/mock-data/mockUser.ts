@@ -7,7 +7,13 @@ import { LotterySignup, UserGroup } from "shared/types/models/user";
 import { DirectSignupFixture } from "server/test/utils/withUserId";
 import { NewUser } from "server/types/userTypes";
 
-export const mockUser: NewUser = {
+// The ids are fixed so a test can name a user's id without reading the saved user back
+export interface MockUser extends NewUser {
+  userId: string;
+}
+
+export const mockUser: MockUser = {
+  userId: "mock-user-id",
   kompassiId: "",
   username: "Test User",
   passwordHash: "$2a$10$RfH4QV71FPDta0wWfCwFreyAWJIZSTB7Rzmn8atwRldJWANuDDIpe", // Hash for password 'password'
@@ -17,7 +23,8 @@ export const mockUser: NewUser = {
   email: "user@example.com",
 };
 
-export const mockUser2: NewUser = {
+export const mockUser2: MockUser = {
+  userId: "mock-user-2-id",
   kompassiId: "",
   username: "Test User 2",
   passwordHash: "testpass",
@@ -27,7 +34,8 @@ export const mockUser2: NewUser = {
   email: "user@example.com",
 };
 
-export const mockUser3: NewUser = {
+export const mockUser3: MockUser = {
+  userId: "mock-user-3-id",
   kompassiId: "",
   username: "Test User 3",
   passwordHash: "testpass",
@@ -37,7 +45,8 @@ export const mockUser3: NewUser = {
   email: "user@example.com",
 };
 
-export const mockUser4: NewUser = {
+export const mockUser4: MockUser = {
+  userId: "mock-user-4-id",
   kompassiId: "",
   username: "Test User 4",
   passwordHash: "testpass",
@@ -47,7 +56,8 @@ export const mockUser4: NewUser = {
   email: "user@example.com",
 };
 
-export const mockUser5: NewUser = {
+export const mockUser5: MockUser = {
+  userId: "mock-user-5-id",
   kompassiId: "",
   username: "Test User 5",
   passwordHash: "testpass",
