@@ -13,15 +13,13 @@ export const groupCreatorGroupCode = "123-234-345";
 // A direct sign-up held going into the run, whatever path produced it: by default a spot an
 // hour before the run's time, signed up for an hour before that unless the case says when
 export const getPreviousDirectSignup = ({
-  username,
-  userId = `${username}-id`,
+  userId,
   programItemId = testProgramItem.programItemId,
   priority = 1,
   signedToStartTime = subHours(new Date(assignmentTime), 1).toISOString(),
   signupTime = subHours(new Date(signedToStartTime), 1).toISOString(),
 }: {
-  userId?: string;
-  username: string;
+  userId: string;
   programItemId?: string;
   priority?: number;
   signedToStartTime?: string;
