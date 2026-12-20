@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Event } from "server/types/assignmentTypes";
+import { Event, Group } from "server/types/assignmentTypes";
 import { PhantomEvents, UnassignedGroups } from "../typings";
 // eslint-disable-next-line import/named
 import { updateGroupsAfterAssignment } from "../updateGroupsAfterAssignment";
@@ -105,3 +105,50 @@ describe("#updateGroupsAfterAssignemnt", () => {
     });
   });
 });
+
+const getPhantomEvents = (): PhantomEvents => {
+  const phantomEvents = [] as unknown as PhantomEvents;
+  phantomEvents.createEntry = (newEntry) => {
+    phantomEvents.push(newEntry);
+  };
+  phantomEvents.removeEntry = (eventId) => {
+    phantomEvents.splice(
+      phantomEvents.findIndex((event) => event.id === eventId),
+      1,
+    );
+  };
+  phantomEvents.includesEvent = (event) =>
+    phantomEvents.some((phantomEvent) => phantomEvent.id === event.id) ? 1 : 0;
+  return phantomEvents;
+};
+
+it.each(["real", "phantomToReal"] as const)(
+  "should keep the group's id when its event falls below the minimum in %s mode",
+  (runmode) => {
+    const moving: Group = { id: "moving", size: 1, pref: ["left", "joined"] };
+    const staying: Group = { id: "staying", size: 1, pref: ["left"] };
+    const events: Event[] = [
+      { id: "left", min: 2, max: 3, groups: ["moving", "staying"] },
+      { id: "joined", min: 1, max: 3, groups: ["moving"] },
+    ];
+
+    const { returnAssignment } = updateGroupsAfterAssignment(
+      events,
+      getPhantomEvents(),
+      [moving, staying],
+      [] as unknown as UnassignedGroups,
+      [
+        { id: "moving", assignment: "joined" },
+        { id: "staying", assignment: "left" },
+      ],
+      moving,
+      "joined",
+      runmode,
+    );
+
+    expect(returnAssignment).toEqual([
+      { id: "moving", assignment: "joined" },
+      { id: "staying", assignment: -1 },
+    ]);
+  },
+);

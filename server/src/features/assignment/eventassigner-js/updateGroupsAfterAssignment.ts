@@ -92,8 +92,7 @@ function updateGroupsAfterAssignment(
                 returnAssignment[assignmentInd].assignment ===
                 returnEvents[eventInd].id
               ) {
-                returnAssignment[assignmentInd] =
-                  -1 as unknown as PadgRandomAssignResult;
+                returnAssignment[assignmentInd].assignment = -1;
               }
             }
           }
@@ -149,8 +148,7 @@ function updateGroupsAfterAssignment(
               returnAssignment[assignmentInd].assignment ===
               returnEvents[eventInd].id
             ) {
-              returnAssignment[assignmentInd] =
-                -1 as unknown as PadgRandomAssignResult;
+              returnAssignment[assignmentInd].assignment = -1;
             }
           }
         }
