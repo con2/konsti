@@ -1,0 +1,188 @@
+{
+  "cpu": "AMD Ryzen 9 3900X 12-Core Processor",
+  "node": "v26.15.1",
+  "events": {
+    "ropecon/2017": {
+      "padg": {
+        "timeMs": 127.49,
+        "attendees": 481,
+        "happiness": 54.32,
+        "digest": "1b034f0aae7ca284"
+      },
+      "random": {
+        "timeMs": 363.37,
+        "attendees": 649,
+        "happiness": 66.32,
+        "digest": "1222f5a2d8b347d3"
+      }
+    },
+    "ropecon/2018": {
+      "padg": {
+        "timeMs": 158.81,
+        "attendees": 878,
+        "happiness": 57.78,
+        "digest": "47bb11a6d25a827e"
+      },
+      "random": {
+        "timeMs": 496.55,
+        "attendees": 929,
+        "happiness": 56.78,
+        "digest": "6b24adaa24848f38"
+      }
+    },
+    "ropecon/2019": {
+      "padg": {
+        "timeMs": 169.6,
+        "attendees": 950,
+        "happiness": 60.3,
+        "digest": "c6edf8619dc39c14"
+      },
+      "random": {
+        "timeMs": 598.05,
+        "attendees": 980,
+        "happiness": 58.04,
+        "digest": "6d265bf7fc06e5b6"
+      }
+    },
+    "ropecon/2022": {
+      "padg": {
+        "timeMs": 159.12,
+        "attendees": 712,
+        "happiness": 46.42,
+        "digest": "a9b61e45a7772468"
+      },
+      "random": {
+        "timeMs": 516.39,
+        "attendees": 725,
+        "happiness": 47.17,
+        "digest": "ce2f5afbe8750a61"
+      }
+    },
+    "ropecon/2023": {
+      "padg": {
+        "timeMs": 404.61,
+        "attendees": 808,
+        "happiness": 34.23,
+        "digest": "676086ed4b759f10"
+      },
+      "random": {
+        "timeMs": 917.81,
+        "attendees": 820,
+        "happiness": 32.54,
+        "digest": "b77f5708cb13f8f2"
+      }
+    },
+    "tracon-hitpoint/2023": {
+      "padg": {
+        "timeMs": 3.79,
+        "attendees": 118,
+        "happiness": 77.64,
+        "digest": "b9da5dc8fa730cbd"
+      },
+      "random": {
+        "timeMs": 32.34,
+        "attendees": 119,
+        "happiness": 76.55,
+        "digest": "eb7052e1c79801e5"
+      }
+    },
+    "ropecon/2024": {
+      "padg": {
+        "timeMs": 678.04,
+        "attendees": 1132,
+        "happiness": 31.14,
+        "digest": "96d19a46d2afd8b5"
+      },
+      "random": {
+        "timeMs": 1590.44,
+        "attendees": 1137,
+        "happiness": 29.21,
+        "digest": "9925dd49304d8ff6"
+      }
+    },
+    "tracon/2024": {
+      "padg": {
+        "timeMs": 45222.09,
+        "attendees": 1778,
+        "happiness": 95,
+        "digest": "fe4efaf969b175ea"
+      },
+      "random": {
+        "timeMs": 5775.96,
+        "attendees": 1806,
+        "happiness": 66,
+        "digest": "d95201f771dda7d5"
+      }
+    },
+    "tracon-hitpoint/2024": {
+      "padg": {
+        "timeMs": 4.55,
+        "attendees": 138,
+        "happiness": 69.73,
+        "digest": "e5716c3a1a59d82d"
+      },
+      "random": {
+        "timeMs": 39.83,
+        "attendees": 137,
+        "happiness": 71.64,
+        "digest": "598396c1d9017041"
+      }
+    },
+    "ropecon/2025": {
+      "padg": {
+        "timeMs": 2478.63,
+        "attendees": 1786,
+        "happiness": 34.14,
+        "digest": "e513259ccc7caa65"
+      },
+      "random": {
+        "timeMs": 3395.79,
+        "attendees": 1821,
+        "happiness": 32.5,
+        "digest": "a1250f953f60a75b"
+      }
+    },
+    "tracon/2025": {
+      "padg": {
+        "timeMs": 17021.1,
+        "attendees": 1661,
+        "happiness": 78,
+        "digest": "303b45dbda220520"
+      },
+      "random": {
+        "timeMs": 3914.75,
+        "attendees": 1693,
+        "happiness": 63,
+        "digest": "ec3dbfd6416117d0"
+      }
+    },
+    "ropecon/2026": {
+      "padg": {
+        "timeMs": 5397.89,
+        "attendees": 2067,
+        "happiness": 38.1,
+        "digest": "857e46cfb4c6d4b0"
+      },
+      "random": {
+        "timeMs": 4474.76,
+        "attendees": 2103,
+        "happiness": 35.9,
+        "digest": "e5a596e3f0226969"
+      }
+    },
+    "tracon/2026": {
+      "padg": {
+        "timeMs": 19416.27,
+        "attendees": 1785,
+        "happiness": 73.33,
+        "digest": "86fa79eb8eb0fa6e"
+      },
+      "random": {
+        "timeMs": 4343.07,
+        "attendees": 1816,
+        "happiness": 58,
+        "digest": "70831b28bc8de3c5"
+      }
+    }
+  }
+}
