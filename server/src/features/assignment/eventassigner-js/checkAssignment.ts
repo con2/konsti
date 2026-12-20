@@ -43,7 +43,7 @@ function checkAssignment(
       }
       if (numPlayers > e.max) {
         valid = 0;
-        if (!wrongEventsArray.includes(e as unknown as id)) {
+        if (!wrongEventsArray.includes(e.id)) {
           wrongEventsArray.push(e.id);
           flag = flag.concat(" More than maximum number of players");
         }
