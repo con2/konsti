@@ -61,7 +61,6 @@ function checkAssignment(
         numPlayers + g.size < events[eInd].max &&
         g.size >= events[eInd].min
       ) {
-        valid = 1;
         flag = flag.concat(`Group ${g.id} could fit to pref ${gPref}`);
       }
     });

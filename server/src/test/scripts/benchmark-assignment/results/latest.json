@@ -6,15 +6,15 @@
   "events": {
     "ropecon/2017": {
       "padg": {
-        "steps": 18556451,
-        "timeMs": 126.95,
+        "steps": 18556441,
+        "timeMs": 122.91,
         "attendees": 481,
         "happiness": 54.32,
         "digest": "3ff5d5737b8a2b4b"
       },
       "random": {
         "steps": 38251814,
-        "timeMs": 348.52,
+        "timeMs": 343.41,
         "attendees": 649,
         "happiness": 66.32,
         "digest": "1222f5a2d8b347d3"
@@ -22,15 +22,15 @@
     },
     "ropecon/2018": {
       "padg": {
-        "steps": 25153354,
-        "timeMs": 145.09,
+        "steps": 25153257,
+        "timeMs": 143.22,
         "attendees": 878,
         "happiness": 57.78,
         "digest": "47bb11a6d25a827e"
       },
       "random": {
         "steps": 54641723,
-        "timeMs": 486.33,
+        "timeMs": 482.27,
         "attendees": 929,
         "happiness": 56.78,
         "digest": "6b24adaa24848f38"
@@ -38,15 +38,15 @@
     },
     "ropecon/2019": {
       "padg": {
-        "steps": 26796121,
-        "timeMs": 150.43,
+        "steps": 26796063,
+        "timeMs": 149.66,
         "attendees": 950,
         "happiness": 60.3,
         "digest": "9991c765be910dfb"
       },
       "random": {
         "steps": 58234783,
-        "timeMs": 520.24,
+        "timeMs": 515.45,
         "attendees": 980,
         "happiness": 58.04,
         "digest": "6d265bf7fc06e5b6"
@@ -54,15 +54,15 @@
     },
     "ropecon/2022": {
       "padg": {
-        "steps": 24652795,
-        "timeMs": 133.73,
+        "steps": 24652776,
+        "timeMs": 134.18,
         "attendees": 712,
         "happiness": 46.42,
         "digest": "a9b61e45a7772468"
       },
       "random": {
         "steps": 51304718,
-        "timeMs": 481.81,
+        "timeMs": 480.95,
         "attendees": 725,
         "happiness": 47.17,
         "digest": "ce2f5afbe8750a61"
@@ -70,15 +70,15 @@
     },
     "ropecon/2023": {
       "padg": {
-        "steps": 61730006,
-        "timeMs": 347.99,
+        "steps": 61729986,
+        "timeMs": 352.2,
         "attendees": 808,
         "happiness": 34.23,
         "digest": "676086ed4b759f10"
       },
       "random": {
         "steps": 98055446,
-        "timeMs": 901.59,
+        "timeMs": 900.55,
         "attendees": 820,
         "happiness": 32.54,
         "digest": "b77f5708cb13f8f2"
@@ -86,15 +86,15 @@
     },
     "tracon-hitpoint/2023": {
       "padg": {
-        "steps": 565355,
-        "timeMs": 3.55,
+        "steps": 565351,
+        "timeMs": 3.56,
         "attendees": 118,
         "happiness": 77.64,
         "digest": "b9da5dc8fa730cbd"
       },
       "random": {
         "steps": 2600177,
-        "timeMs": 32.39,
+        "timeMs": 31.94,
         "attendees": 119,
         "happiness": 76.55,
         "digest": "eb7052e1c79801e5"
@@ -102,15 +102,15 @@
     },
     "ropecon/2024": {
       "padg": {
-        "steps": 113049801,
-        "timeMs": 609.11,
+        "steps": 113049789,
+        "timeMs": 605.2,
         "attendees": 1132,
         "happiness": 31.14,
         "digest": "96d19a46d2afd8b5"
       },
       "random": {
         "steps": 166216063,
-        "timeMs": 1536.29,
+        "timeMs": 1534.32,
         "attendees": 1137,
         "happiness": 29.21,
         "digest": "9925dd49304d8ff6"
@@ -118,15 +118,15 @@
     },
     "tracon/2024": {
       "padg": {
-        "steps": 4787106411,
-        "timeMs": 25065.72,
+        "steps": 4787092902,
+        "timeMs": 25312.96,
         "attendees": 1778,
         "happiness": 95,
         "digest": "fe4efaf969b175ea"
       },
       "random": {
         "steps": 843789252,
-        "timeMs": 5227.79,
+        "timeMs": 5201,
         "attendees": 1806,
         "happiness": 66,
         "digest": "d95201f771dda7d5"
@@ -134,15 +134,15 @@
     },
     "tracon-hitpoint/2024": {
       "padg": {
-        "steps": 622094,
-        "timeMs": 3.83,
+        "steps": 622068,
+        "timeMs": 3.87,
         "attendees": 138,
         "happiness": 69.73,
         "digest": "e5716c3a1a59d82d"
       },
       "random": {
         "steps": 3040254,
-        "timeMs": 39.14,
+        "timeMs": 38.93,
         "attendees": 137,
         "happiness": 71.64,
         "digest": "598396c1d9017041"
@@ -150,15 +150,15 @@
     },
     "ropecon/2025": {
       "padg": {
-        "steps": 370305424,
-        "timeMs": 2090.59,
+        "steps": 370304966,
+        "timeMs": 2088.73,
         "attendees": 1786,
         "happiness": 34.14,
         "digest": "e513259ccc7caa65"
       },
       "random": {
         "steps": 378992973,
-        "timeMs": 3178.59,
+        "timeMs": 3168.28,
         "attendees": 1821,
         "happiness": 32.5,
         "digest": "a1250f953f60a75b"
@@ -166,15 +166,15 @@
     },
     "tracon/2025": {
       "padg": {
-        "steps": 2138899537,
-        "timeMs": 10781.84,
+        "steps": 2138890655,
+        "timeMs": 11063.93,
         "attendees": 1661,
         "happiness": 78,
         "digest": "303b45dbda220520"
       },
       "random": {
         "steps": 548161451,
-        "timeMs": 3549.45,
+        "timeMs": 3488.56,
         "attendees": 1693,
         "happiness": 63,
         "digest": "ec3dbfd6416117d0"
@@ -182,15 +182,15 @@
     },
     "ropecon/2026": {
       "padg": {
-        "steps": 725965943,
-        "timeMs": 4120.09,
+        "steps": 725965274,
+        "timeMs": 4116.05,
         "attendees": 2067,
         "happiness": 38.1,
         "digest": "857e46cfb4c6d4b0"
       },
       "random": {
         "steps": 550720600,
-        "timeMs": 4455.21,
+        "timeMs": 4449.77,
         "attendees": 2103,
         "happiness": 35.9,
         "digest": "e5a596e3f0226969"
@@ -198,15 +198,15 @@
     },
     "tracon/2026": {
       "padg": {
-        "steps": 2442887155,
-        "timeMs": 12198.3,
+        "steps": 2442879219,
+        "timeMs": 11983.32,
         "attendees": 1785,
         "happiness": 73.33,
         "digest": "86fa79eb8eb0fa6e"
       },
       "random": {
         "steps": 613541768,
-        "timeMs": 3867.69,
+        "timeMs": 3836.74,
         "attendees": 1816,
         "happiness": 58,
         "digest": "70831b28bc8de3c5"
