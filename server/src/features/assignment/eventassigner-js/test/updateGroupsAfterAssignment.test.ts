@@ -25,10 +25,8 @@ phantomEvents.createEntry = (newEntry) => {
   });
 };
 
-phantomEvents.removeEntry = (event) => {
-  const ind = phantomEvents.findIndex(
-    (e) => e.id === (event as unknown as Event).id,
-  );
+phantomEvents.removeEntry = (eventId) => {
+  const ind = phantomEvents.findIndex((e) => e.id === eventId);
   phantomEvents.splice(ind, 1);
 };
 
