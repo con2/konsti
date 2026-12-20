@@ -1,39 +1,41 @@
-const groups = [{
-  id: 1,
-  size: 2,
-  pref: [1, 2, 3],
-},
-{
-  id: 2,
-  size: 1,
-  pref: [2, 3],
-},
-{
-  id: 3,
-  size: 2,
-  pref: [3],
-},
-]
+const groups = [
+  {
+    id: 1,
+    size: 2,
+    pref: [1, 2, 3],
+  },
+  {
+    id: 2,
+    size: 1,
+    pref: [2, 3],
+  },
+  {
+    id: 3,
+    size: 2,
+    pref: [3],
+  },
+];
 
-const events = [{
-  id: 1,
-  min: 1,
-  max: 3,
-  groups: [],
-},
-{
-  id: 2,
-  min: 1,
-  max: 1,
-  groups: [],
-},
-{
-  id: 3,
-  min: 1,
-  max: 3,
-  groups: [],
-},
-]
+const events = [
+  {
+    id: 1,
+    min: 1,
+    max: 3,
+    groups: [],
+  },
+  {
+    id: 2,
+    min: 1,
+    max: 1,
+    groups: [],
+  },
+  {
+    id: 3,
+    min: 1,
+    max: 3,
+    groups: [],
+  },
+];
 
 let L = [
   {
@@ -72,22 +74,22 @@ let L = [
     event: 3,
     gain: 1,
   },
-]
+];
 
 L = L.sort((a, b) => {
   if (a.gain >= b.gain) {
-    return 1
+    return 1;
   } else {
-    return -1
+    return -1;
   }
-})
+});
 
-const updateL = input => input.list
+const updateL = (input) => input.list;
 
 const input = {
   groups,
   events,
   list: L,
   updateL,
-}
-module.exports = { input }
+};
+module.exports = { input };

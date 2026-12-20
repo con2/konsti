@@ -1,8 +1,8 @@
-import { id } from './id';
+import { id } from "./id";
 
 export interface ListElement {
-	id: id;
-	size: number;
-	event: id;
-	gain: number;
+  id: id;
+  size: number;
+  event: id;
+  gain: number;
 }
