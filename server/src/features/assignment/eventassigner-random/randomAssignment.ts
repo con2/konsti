@@ -34,9 +34,7 @@ export function randomAssignment(input: Input): AssignmentElement[] {
     let numLoops = 0;
 
     while (numPlayers < event.max) {
-      const randomInd = Math.round(
-        Math.random() * (groupsToThisEvent.length - 1),
-      );
+      const randomInd = Math.floor(Math.random() * groupsToThisEvent.length);
       if (groupsToThisEvent[randomInd].size + numPlayers <= event.max) {
         assignedGroups.push(groupsToThisEvent[randomInd]);
         numPlayers = numPlayers + groupsToThisEvent[randomInd].size;
