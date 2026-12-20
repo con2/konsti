@@ -30,3 +30,14 @@ describe("With wrong assignment", () => {
     expect(assignmentCheck.events).toContain(1);
   });
 });
+
+describe("With an event both below its minimum and above its maximum", () => {
+  it("should list the event once", () => {
+    const assignmentCheck = checkAssignment(
+      [{ id: 1, assignment: 1 }],
+      [{ id: 1, min: 3, max: 1, groups: [1] }],
+      [{ id: 1, size: 2, pref: [1] }],
+    );
+    expect(assignmentCheck.events).toEqual([1]);
+  });
+});
