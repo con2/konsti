@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, expect, it } from "vitest";
 import { Event } from "server/types/assignmentTypes";
 import { PhantomEvents, UnassignedGroups } from "../typings";
 // eslint-disable-next-line import/named
@@ -61,17 +61,15 @@ describe("#updateGroupsAfterAssignemnt", () => {
       const eventWhereGroupsShouldBeEmpty = res.returnEvents.filter(
         (e) => e.id === 4,
       )[0];
-      expect(eventWhereGroupsShouldBeEmpty.groups).to.have.length(0);
+      expect(eventWhereGroupsShouldBeEmpty.groups).toHaveLength(0);
     });
 
     it("should not add event 4 as a phantom event", () => {
-      expect(res.returnPhantomEvents.filter((e) => e.id === 4)).to.have.length(
-        0,
-      );
+      expect(res.returnPhantomEvents.filter((e) => e.id === 4)).toHaveLength(0);
     });
 
     it("should set deficit to 2", () => {
-      expect(res.returnDeficit).to.equal(2);
+      expect(res.returnDeficit).toBe(2);
     });
   });
 
@@ -92,18 +90,18 @@ describe("#updateGroupsAfterAssignemnt", () => {
       const eventWhereShouldNotBe13InGroups = res.returnEvents.filter(
         (e) => e.id === 53,
       );
-      expect(eventWhereShouldNotBe13InGroups).not.to.include(13);
+      expect(eventWhereShouldNotBe13InGroups).not.toContain(13);
       const anotherEvenetWhereShouldNotBe13InGroups = res.returnEvents.filter(
         (e) => e.id === 1,
       );
-      expect(anotherEvenetWhereShouldNotBe13InGroups).not.to.include(13);
-      expect(anotherEvenetWhereShouldNotBe13InGroups).not.to.include(14);
+      expect(anotherEvenetWhereShouldNotBe13InGroups).not.toContain(13);
+      expect(anotherEvenetWhereShouldNotBe13InGroups).not.toContain(14);
     });
     it("should set id 100 to be an unassigned group", () => {
       const unAssignedGroup = res.returnUnassignedGroups.filter(
         (g) => g.id === 100,
       )[0];
-      expect(unAssignedGroup.id).to.equal(100);
+      expect(unAssignedGroup.id).toBe(100);
     });
   });
 });
