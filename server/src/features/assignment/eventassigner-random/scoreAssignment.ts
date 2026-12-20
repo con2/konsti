@@ -13,7 +13,7 @@ export function scoreAssignment(
     const listele = list.find(
       (ele) => ele.id === a.id && ele.event === a.assignment,
     );
-    if (typeof listele !== "undefined") {
+    if (listele !== undefined) {
       result = result + listele.gain;
     }
   }

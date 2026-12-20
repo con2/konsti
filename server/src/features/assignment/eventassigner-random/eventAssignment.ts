@@ -25,9 +25,7 @@ export function eventAssignment(
       input.groups,
     );
 
-    if (assignmentCheck.value === 0) {
-      continue;
-    } else {
+    if (assignmentCheck.value !== 0) {
       const newScore = scoreAssignment(newAssignment, input.L);
 
       if (newScore > bestScore) {
@@ -43,16 +41,14 @@ export function eventAssignment(
       value: 0,
       msg: "No valid assignment",
     };
-  } else {
-    const assignmentCheck = checkAssignment(
-      bestAssignment,
-      input.events,
-      input.groups,
-    );
-    if (assignmentCheck.value === 0) {
-      return assignmentCheck;
-    } else {
-      return bestAssignment;
-    }
   }
+  const assignmentCheck = checkAssignment(
+    bestAssignment,
+    input.events,
+    input.groups,
+  );
+  if (assignmentCheck.value === 0) {
+    return assignmentCheck;
+  }
+  return bestAssignment;
 }
