@@ -3,9 +3,9 @@
   "algorithm": "random+padg",
   "totals": {
     "runs": 3,
-    "entrants": 1505,
-    "placed": 1364,
-    "placedByPriority": [1108, 157, 99],
+    "entrants": 1499,
+    "placed": 1360,
+    "placedByPriority": [887, 283, 190],
     "spotsOffered": 2470,
     "programItemsUnderMinAttendance": 0
   },
@@ -15,33 +15,33 @@
       "status": "success",
       "entrants": 751,
       "placed": 600,
-      "placedByPriority": [527, 59, 14],
+      "placedByPriority": [300, 174, 126],
       "programItemsLotteried": 6,
       "spotsOffered": 600,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "d1f693958724bf61"
+      "placementsDigest": "6879cca0e41e95e0"
     },
     {
       "assignmentTime": "2025-09-05T16:00:00Z",
       "status": "success",
-      "entrants": 378,
-      "placed": 386,
-      "placedByPriority": [217, 91, 78],
+      "entrants": 371,
+      "placed": 382,
+      "placedByPriority": [223, 101, 58],
       "programItemsLotteried": 6,
       "spotsOffered": 700,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "96e640d58600fcc8"
+      "placementsDigest": "5e5186d4f4066675"
     },
     {
       "assignmentTime": "2025-09-06T06:30:00Z",
       "status": "success",
-      "entrants": 376,
+      "entrants": 377,
       "placed": 378,
-      "placedByPriority": [364, 7, 7],
+      "placedByPriority": [364, 8, 6],
       "programItemsLotteried": 9,
       "spotsOffered": 1170,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "d525cbd60c5b9d5d"
+      "placementsDigest": "9f52458a75fc03cf"
     }
   ]
 }

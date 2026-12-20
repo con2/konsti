@@ -115,7 +115,7 @@ There is **no application-level rate limiting**. This is intentional:
 
 ## Assignment System
 
-Two lottery algorithms, PADG (preference-based) and random, under `server/src/features/assignment/`. `padg/` and `random/` build the input and read the result; the algorithms themselves are in `eventassigner-js/` and `eventassigner-random/`, moved in from the npm packages of the same names. They are still close to the published code, with types and a few bug fixes added to the PADG one. The random one matches npm 0.3.2, which has a fix its GitHub repo never got. Assignment runs automatically on a cron schedule; admins can trigger manual runs as a backup. Users submit weighted preferences during sign-up windows defined per-event in `shared/config/`. The orchestrator (`run-assignment/`) cleans up invalid sign-ups before running (see below).
+Two lottery algorithms, PADG (preference-based) and random, under `server/src/features/assignment/`. `padg/` and `random/` build the input and read the result; the algorithms themselves are in `eventassigner-js/` and `eventassigner-random/`, moved in from the npm packages of the same names. They are still close to the published code, with types added to the PADG one and a few bugs fixed in both. The random one started from npm 0.3.2, which has a fix its GitHub repo never got. Assignment runs automatically on a cron schedule; admins can trigger manual runs as a backup. Users submit weighted preferences during sign-up windows defined per-event in `shared/config/`. The orchestrator (`run-assignment/`) cleans up invalid sign-ups before running (see below).
 
 **The lottery for a start time runs once**, enforced at three scopes:
 
@@ -298,7 +298,7 @@ Three things about it are worth knowing before trusting a number:
 
 **Work is counted in steps, the statements the algorithm executes**, so the number is exact and the same on every machine, however busy. `countSteps.ts` loads a second copy of the algorithms with Istanbul's counters added; only modules under `features/assignment/` are counted. Two things steps don't show: work inside built-ins and packages (`includes`, `JSON.parse`, remeda), though the callbacks passed to them count, and that statements differ in cost. When a change trades on either, add `--time`, which also measures milliseconds. Those compare only on the same CPU and Node version with nothing else running (others are left out of the report), only in a full run, and even then only beyond about 5% in the totals. `--save` stores exactly what the run measured, so without `--time` it stores no times.
 
-A new Node, tsx or Istanbul version can move the steps, and Node the random algorithm's results, without any algorithm change; `--save` them in the upgrade's commit. The steps in `npm.json` were counted from the copies in this repo while they were still the packages' own code, since the packages were already gone.
+A new Node, tsx or Istanbul version can move the steps without any algorithm change; `--save` them in the upgrade's commit. The steps in `npm.json` were counted from the copies in this repo while they were still the packages' own code, since the packages were already gone.
 
 It calls the algorithms alone, without a database, direct sign-ups or event logs, so its placements are not the replay's: it shows what an algorithm change does, and `simulate-lottery` shows what that does to a whole event.
 
