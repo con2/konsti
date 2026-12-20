@@ -55,6 +55,7 @@
     "stylelint": "yarn workspace client stylelint",
     "test-assign": "yarn workspace server test-assign",
     "simulate-lottery": "yarn workspace server simulate-lottery",
+    "benchmark-assignment": "yarn workspace server benchmark-assignment",
     "test:watch": "yarn vitest watch",
     "knip": "knip --cache",
     "mutation:server": "cd server && stryker run",
