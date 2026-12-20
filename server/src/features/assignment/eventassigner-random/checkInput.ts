@@ -103,6 +103,7 @@ export function checkInput(input: UncheckedInput): CheckResult {
 
     if (!input.groups[groupInd].pref?.includes(listElement.event)) {
       result.msg = `Event field in List element in index ${ind} is not included in the groups preferences`;
+      return result;
     }
   }
   // Check that updateL exists

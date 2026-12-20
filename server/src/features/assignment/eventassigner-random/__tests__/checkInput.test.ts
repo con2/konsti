@@ -4,9 +4,13 @@ import { mockData } from "server/features/assignment/eventassigner-random/__data
 import { checkInput } from "server/features/assignment/eventassigner-random/checkInput";
 import { Input } from "server/features/assignment/eventassigner-random/typings/input";
 
-// Without updateL, because a function cannot be cloned
-const getTestData = (): Omit<Input, "updateL"> =>
-  structuredClone(omit(mockData, ["updateL"]));
+const getTestData = (): Input => {
+  // updateL is copied separately because a function cannot be cloned
+  return {
+    ...structuredClone(omit(mockData, ["updateL"])),
+    updateL: mockData.updateL,
+  };
+};
 
 describe("checkInputs", () => {
   it("should return 1 if the input is correct", () => {
@@ -43,7 +47,7 @@ describe("checkInputs", () => {
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if updateL is not in input", () => {
-    const result = checkInput(getTestData());
+    const result = checkInput(omit(getTestData(), ["updateL"]));
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
