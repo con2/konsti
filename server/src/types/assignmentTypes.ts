@@ -1,4 +1,4 @@
-import { ListElement } from "eventassigner-random/lib/typings/list";
+import { ListElement } from "server/features/assignment/eventassigner-random/typings/list";
 import { Input } from "server/types/resultTypes";
 
 export interface Group {

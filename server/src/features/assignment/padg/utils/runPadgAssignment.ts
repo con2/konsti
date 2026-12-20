@@ -1,4 +1,3 @@
-import eventassigner from "eventassigner-js";
 import { clone, groupBy, shuffle } from "remeda";
 import { config } from "shared/config";
 import { AssignmentError } from "shared/types/api/errors";
@@ -9,6 +8,7 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { eventAssignment } from "server/features/assignment/eventassigner-js/eventAssignment";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { formatResults } from "server/features/assignment/utils/formatResults";
 import { getEvents } from "server/features/assignment/utils/getEvents";
@@ -93,7 +93,7 @@ export const runPadgAssignment = (
 
     try {
       logger.debug("Run PADG algorithm: start");
-      assignResults = eventassigner.eventAssignment(input);
+      assignResults = eventAssignment(input);
       logger.debug("Run PADG algorithm: finished");
     } catch (error) {
       logger.error(

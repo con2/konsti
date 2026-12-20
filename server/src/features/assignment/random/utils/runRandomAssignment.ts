@@ -1,6 +1,3 @@
-import { eventAssignment } from "eventassigner-random";
-import { AssignmentElement } from "eventassigner-random/lib/typings/assignment";
-import { CheckResult } from "eventassigner-random/lib/typings/checkResult";
 import { config } from "shared/config";
 import { AssignmentError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
@@ -10,6 +7,9 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { eventAssignment } from "server/features/assignment/eventassigner-random/eventAssignment";
+import { AssignmentElement } from "server/features/assignment/eventassigner-random/typings/assignment";
+import { CheckResult } from "server/features/assignment/eventassigner-random/typings/checkResult";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { formatResults } from "server/features/assignment/utils/formatResults";
 import { getEvents } from "server/features/assignment/utils/getEvents";
