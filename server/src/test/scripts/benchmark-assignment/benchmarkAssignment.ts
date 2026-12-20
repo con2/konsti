@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Command } from "commander";
-import { mean, sumBy, unique } from "remeda";
+import { mapValues, mean, sumBy, unique } from "remeda";
 import { config } from "shared/config";
 import { AssignmentAlgorithm } from "shared/config/eventConfigTypes";
 import {
@@ -10,8 +10,6 @@ import {
   pastEvents,
 } from "shared/config/past-events";
 import { User } from "shared/types/models/user";
-import { eventAssignment as padgEventAssignment } from "server/features/assignment/eventassigner-js/eventAssignment";
-import { eventAssignment as randomEventAssignment } from "server/features/assignment/eventassigner-random/eventAssignment";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { sortList } from "server/features/assignment/padg/utils/runPadgAssignment";
 import { getEvents } from "server/features/assignment/utils/getEvents";
@@ -28,10 +26,16 @@ import {
   BenchmarkResults,
   BenchmarkedAlgorithm,
   EventResult,
-  getEnvironment,
+  getTimedOn,
   readResults,
   writeLatestResults,
 } from "server/test/scripts/benchmark-assignment/benchmarkResults";
+import {
+  Algorithms,
+  countSteps,
+  loadCountedAlgorithms,
+  plainAlgorithms,
+} from "server/test/scripts/benchmark-assignment/countSteps";
 import { overrideEventConfig } from "server/test/scripts/simulate-lottery/overrideEventConfig";
 import {
   PastEventDump,
@@ -49,7 +53,7 @@ import { runScript } from "server/utils/runScript";
 
 // Fixed rather than options, because results are comparable only when these are the same
 const seed = 1;
-const repetitions = 5;
+const timedRepetitions = 5;
 // PADG takes half a minute on the largest lotteries, where one run is long enough to trust
 const maxRepeatedMs = 1000;
 
@@ -60,6 +64,7 @@ const algorithms: readonly BenchmarkedAlgorithm[] = [
 
 interface Options {
   event?: string;
+  time?: boolean;
   save?: boolean;
   check?: boolean;
 }
@@ -146,8 +151,9 @@ const readInputs = (pastEvent: PastEvent): LotteryInput[] => {
 };
 
 // Returns every candidate the algorithm offers: one per round for PADG, its best one for random.
-// The algorithms may change their input, so each run gets a copy, made outside the timed call.
+// The algorithms may change their input, so each run gets a copy, made outside the measured call.
 const prepareRun = (
+  implementations: Algorithms,
   algorithm: BenchmarkedAlgorithm,
   input: LotteryInput,
 ): (() => unknown[]) => {
@@ -159,7 +165,7 @@ const prepareRun = (
     );
     return () =>
       rounds.map((round) =>
-        padgEventAssignment({
+        implementations.padg({
           ...round,
           updateL: (updateInput) => updateInput.list,
         }),
@@ -168,7 +174,7 @@ const prepareRun = (
 
   const copy = structuredClone({ groups, events, L: list });
   return () => [
-    randomEventAssignment({
+    implementations.random({
       ...copy,
       updateL: (updateInput) => updateInput.L,
       assignmentRounds: config.server().randomAssignmentRounds,
@@ -204,48 +210,65 @@ const getPlacement = (
 
 const round = (value: number): number => Math.round(value * 100) / 100;
 
-const benchmarkAlgorithm = (
+const measureResult = (
+  countedAlgorithms: Algorithms,
   algorithm: BenchmarkedAlgorithm,
   inputs: readonly LotteryInput[],
 ): AlgorithmResult => {
   const hash = createHash("sha256");
-  const placements: ReturnType<typeof getPlacement>[] = [];
-  const fastest = inputs.map(() => Infinity);
-  const spent = inputs.map(() => 0);
-
-  // Repeated over the whole event rather than lottery by lottery, so a moment of load on the
-  // machine does not hit every repetition of the same lottery
-  for (let repetition = 0; repetition < repetitions; repetition++) {
-    for (const [index, input] of inputs.entries()) {
-      if (spent[index] > maxRepeatedMs) {
-        continue;
-      }
-      const run = prepareRun(algorithm, input);
-      seedMathRandom(seed);
-      const startedAt = performance.now();
-      const candidates = run();
-      const elapsedMs = performance.now() - startedAt;
-      fastest[index] = Math.min(fastest[index], elapsedMs);
-      spent[index] += elapsedMs;
-
-      if (repetition === 0) {
-        hash.update(JSON.stringify([candidates, Math.random()]));
-        placements.push(getPlacement(candidates, input.groups));
-      }
-    }
-  }
+  const measurements = inputs.map((input) => {
+    const run = prepareRun(countedAlgorithms, algorithm, input);
+    seedMathRandom(seed);
+    const { result: candidates, steps } = countSteps(run);
+    hash.update(JSON.stringify([candidates, Math.random()]));
+    return { steps, ...getPlacement(candidates, input.groups) };
+  });
 
   return {
-    timeMs: round(sumBy(fastest, (timeMs) => timeMs)),
-    attendees: sumBy(placements, (placement) => placement.attendees),
+    steps: sumBy(measurements, (measurement) => measurement.steps),
+    attendees: sumBy(measurements, (measurement) => measurement.attendees),
     happiness: round(
-      mean(placements.map((placement) => placement.happiness)) ?? 0,
+      mean(measurements.map((measurement) => measurement.happiness)) ?? 0,
     ),
     digest: hash.digest("hex").slice(0, 16),
   };
 };
 
-const benchmarkEvent = (pastEvent: PastEvent): EventResult | undefined => {
+const measureTimeMs = (
+  algorithm: BenchmarkedAlgorithm,
+  inputs: readonly LotteryInput[],
+): number => {
+  const fastest = inputs.map(() => Infinity);
+  const spent = inputs.map(() => 0);
+
+  // Repeated over the whole event rather than lottery by lottery, so a moment of load on the
+  // machine does not hit every repetition of the same lottery
+  for (let repetition = 0; repetition < timedRepetitions; repetition++) {
+    for (const [index, input] of inputs.entries()) {
+      if (spent[index] > maxRepeatedMs) {
+        continue;
+      }
+      const run = prepareRun(plainAlgorithms, algorithm, input);
+      seedMathRandom(seed);
+      const startedAt = performance.now();
+      run();
+      const elapsedMs = performance.now() - startedAt;
+      fastest[index] = Math.min(fastest[index], elapsedMs);
+      spent[index] += elapsedMs;
+    }
+  }
+
+  return round(sumBy(fastest, (timeMs) => timeMs));
+};
+
+// Undefined when the event has no lotteries to run
+const measureEvent = <T>(
+  pastEvent: PastEvent,
+  measure: (
+    algorithm: BenchmarkedAlgorithm,
+    inputs: readonly LotteryInput[],
+  ) => T,
+): Record<BenchmarkedAlgorithm, T> | undefined => {
   const currentEventConfig = config.event;
   overrideEventConfig(pastEvent.eventConfig);
   try {
@@ -254,23 +277,40 @@ const benchmarkEvent = (pastEvent: PastEvent): EventResult | undefined => {
       return undefined;
     }
     return {
-      [AssignmentAlgorithm.PADG]: benchmarkAlgorithm(
-        AssignmentAlgorithm.PADG,
-        inputs,
-      ),
-      [AssignmentAlgorithm.RANDOM]: benchmarkAlgorithm(
-        AssignmentAlgorithm.RANDOM,
-        inputs,
-      ),
+      [AssignmentAlgorithm.PADG]: measure(AssignmentAlgorithm.PADG, inputs),
+      [AssignmentAlgorithm.RANDOM]: measure(AssignmentAlgorithm.RANDOM, inputs),
     };
   } finally {
     config.event = currentEventConfig;
   }
 };
 
-const formatTimeChange = (timeMs: number, savedMs: number): string => {
-  const percent = (timeMs / savedMs - 1) * 100;
-  return `${percent >= 0 ? "+" : ""}${percent.toFixed(1)}%`;
+const formatChange = (current: number, saved: number): string => {
+  const percent = (current / saved - 1) * 100;
+  return `${percent >= 0 ? "+" : ""}${percent.toFixed(2)}%`;
+};
+
+const describeMeasurement = ({
+  steps,
+  timeMs,
+}: Pick<AlgorithmResult, "steps" | "timeMs">): string => {
+  const time = timeMs === undefined ? "" : `, ${timeMs} ms`;
+  return `${steps.toLocaleString("en-US")} steps${time}`;
+};
+
+const describeMeasurementChange = (
+  current: Pick<AlgorithmResult, "steps" | "timeMs">,
+  saved: Pick<AlgorithmResult, "steps" | "timeMs">,
+): string => {
+  const steps =
+    current.steps === saved.steps
+      ? "same steps"
+      : `${formatChange(current.steps, saved.steps)} steps`;
+  const time =
+    current.timeMs === undefined || saved.timeMs === undefined
+      ? ""
+      : `, ${formatChange(current.timeMs, saved.timeMs)} time`;
+  return `${steps}${time}`;
 };
 
 const describeChange = (
@@ -280,11 +320,11 @@ const describeChange = (
   if (!saved) {
     return "-";
   }
-  const time = formatTimeChange(current.timeMs, saved.timeMs);
-  if (current.digest === saved.digest) {
-    return `${time}, same results`;
-  }
-  return `${time}, RESULTS DIFFER (${saved.attendees} attendees, happiness ${saved.happiness}%)`;
+  const results =
+    current.digest === saved.digest
+      ? "same results"
+      : `RESULTS DIFFER (${saved.attendees} attendees, happiness ${saved.happiness}%)`;
+  return `${describeMeasurementChange(current, saved)}, ${results}`;
 };
 
 const reportEvent = (
@@ -297,7 +337,7 @@ const reportEvent = (
   for (const algorithm of algorithms) {
     const current = result[algorithm];
     write(
-      `  ${algorithm}: ${current.timeMs} ms, ${current.attendees} attendees, happiness ${current.happiness}%`,
+      `  ${algorithm}: ${describeMeasurement(current)}, ${current.attendees} attendees, happiness ${current.happiness}%`,
     );
     write(
       `    vs latest: ${describeChange(current, latest?.events[event]?.[algorithm])}`,
@@ -313,26 +353,56 @@ const reportTotals = (
   latest: BenchmarkResults | undefined,
   npm: BenchmarkResults | undefined,
 ): void => {
-  write("\nTotal time");
+  write("\nTotal");
   const events = Object.keys(results.events);
   for (const algorithm of algorithms) {
-    const total = (from: BenchmarkResults): number =>
-      sumBy(events, (event) => from.events[event]?.[algorithm].timeMs ?? 0);
-    const timeMs = total(results);
+    const total = (
+      from: BenchmarkResults,
+    ): Pick<AlgorithmResult, "steps" | "timeMs"> => {
+      const sum = (key: "steps" | "timeMs"): number =>
+        sumBy(events, (event) => from.events[event]?.[algorithm][key] ?? 0);
+      return {
+        steps: sum("steps"),
+        timeMs: from.timedOn ? round(sum("timeMs")) : undefined,
+      };
+    };
+    const current = total(results);
     const versus = (saved: BenchmarkResults | undefined): string =>
-      saved ? formatTimeChange(timeMs, total(saved)) : "-";
-    write(
-      `  ${algorithm}: ${round(timeMs)} ms, vs latest ${versus(latest)}, vs npm ${versus(npm)}`,
-    );
+      saved ? describeMeasurementChange(current, total(saved)) : "-";
+    write(`  ${algorithm}: ${describeMeasurement(current)}`);
+    write(`    vs latest: ${versus(latest)}`);
+    write(`    vs npm:    ${versus(npm)}`);
   }
+};
 
-  for (const [name, saved] of Object.entries({ latest, npm })) {
-    if (saved && (saved.cpu !== results.cpu || saved.node !== results.node)) {
-      write(
-        `  WARNING: ${name} was measured on ${saved.cpu}, Node ${saved.node}, so its times do not compare with this run`,
-      );
-    }
+// Times from another machine or Node version are left out, since they say nothing about the code
+const readComparableResults = (
+  name: "npm" | "latest",
+  timedOn: BenchmarkResults["timedOn"],
+): BenchmarkResults | undefined => {
+  const saved = readResults(name);
+  if (!saved || !timedOn) {
+    return saved;
   }
+  const savedOn = saved.timedOn;
+  if (savedOn?.cpu === timedOn.cpu && savedOn.node === timedOn.node) {
+    return saved;
+  }
+  write(
+    savedOn
+      ? `Times of ${name} are from ${savedOn.cpu}, Node ${savedOn.node}, and not comparable with this run`
+      : `The ${name} numbers have no times to compare with`,
+  );
+  return {
+    events: mapValues(
+      saved.events,
+      (event) =>
+        event &&
+        mapValues(event, (result) => {
+          return { ...result, timeMs: undefined };
+        }),
+    ),
+  };
 };
 
 const benchmarkAssignment = async (): Promise<number> => {
@@ -340,16 +410,17 @@ const benchmarkAssignment = async (): Promise<number> => {
   commander
     .name("benchmark-assignment")
     .description(
-      "Time the assignment algorithms on past events' lotteries and compare with the saved numbers",
+      "Count the steps the assignment algorithms take on past events' lotteries and compare with the saved numbers",
     )
     .option(
       "-e, --event <key>",
       'Only this event, as "<datafile directory>/<year>"',
     )
+    .option("-t, --time", "Also measure the time, on an otherwise idle machine")
     .option("-s, --save", "Save the numbers as the latest ones")
     .option(
       "-c, --check",
-      "Exit non-zero when results differ from the latest ones, whatever the times",
+      "Exit non-zero when results differ from the latest ones, whatever the steps and times",
     )
     .addHelpText(
       "after",
@@ -369,13 +440,35 @@ const benchmarkAssignment = async (): Promise<number> => {
     return 1;
   }
 
-  const latest = readResults("latest");
-  const npm = readResults("npm");
-  const results: BenchmarkResults = { ...getEnvironment(), events: {} };
+  const timedOn = options.time ? getTimedOn() : undefined;
+  const latest = readComparableResults("latest", timedOn);
+  const npm = readComparableResults("npm", timedOn);
+  const results: BenchmarkResults = { timedOn, events: {} };
+  const selectedEvents = selectedEvent ? [selectedEvent] : pastEvents;
 
-  for (const pastEvent of selectedEvent ? [selectedEvent] : pastEvents) {
+  // Timed before anything is counted, so the counted copies cannot affect how V8 has optimized
+  // what the timed ones share with them
+  const times = new Map(
+    options.time
+      ? selectedEvents.map((pastEvent) => [
+          pastEvent,
+          measureEvent(pastEvent, measureTimeMs),
+        ])
+      : [],
+  );
+
+  const countedAlgorithms = await loadCountedAlgorithms();
+  for (const pastEvent of selectedEvents) {
     const event = getPastEventKey(pastEvent);
-    const result = benchmarkEvent(pastEvent);
+    const result = measureEvent(pastEvent, (algorithm, inputs) => {
+      const { steps, ...placement } = measureResult(
+        countedAlgorithms,
+        algorithm,
+        inputs,
+      );
+      const timeMs = times.get(pastEvent)?.[algorithm];
+      return { steps, timeMs, ...placement };
+    });
     if (!result) {
       write(`\n${event}\n  skipped, no lotteries to run`);
       continue;
@@ -384,9 +477,9 @@ const benchmarkAssignment = async (): Promise<number> => {
     reportEvent(event, result, latest, npm);
   }
   reportTotals(results, latest, npm);
-  if (selectedEvent) {
+  if (selectedEvent && options.time) {
     write(
-      "  NOTE: one event alone runs less warmed up than in the saved full runs, so only a full run compares times fairly",
+      "  NOTE: one event alone runs less warmed up than in the saved full runs, so compare times only in a full run",
     );
   }
 

@@ -8,7 +8,10 @@ export type BenchmarkedAlgorithm =
   AssignmentAlgorithm.PADG | AssignmentAlgorithm.RANDOM;
 
 export interface AlgorithmResult {
-  timeMs: number;
+  // Statements executed, which depends on the code and not on the machine
+  steps: number;
+  // Only in a timed run
+  timeMs?: number;
   attendees: number;
   happiness: number;
   // Changes when any lottery gives a different result or draws a different number of random numbers
@@ -17,21 +20,25 @@ export interface AlgorithmResult {
 
 export type EventResult = Record<BenchmarkedAlgorithm, AlgorithmResult>;
 
-export interface BenchmarkResults {
-  // Times compare only between runs on the same machine and Node version
+// Times compare only between runs with the same one of these
+interface TimedOn {
   cpu: string;
   node: string;
+}
+
+export interface BenchmarkResults {
+  timedOn?: TimedOn;
   events: Partial<Record<string, EventResult>>;
 }
 
-// "npm" holds the numbers of the packages the algorithms were moved from. It was measured once,
-// before they were removed, and is never rewritten.
+// "npm" holds the numbers of the packages the algorithms were moved from. It was measured once
+// and is never rewritten.
 type ResultsName = "npm" | "latest";
 
 const resultsFile = (name: ResultsName): string =>
   path.join(import.meta.dirname, "results", `${name}.json`);
 
-export const getEnvironment = (): Pick<BenchmarkResults, "cpu" | "node"> => {
+export const getTimedOn = (): TimedOn => {
   return { cpu: os.cpus()[0].model.trim(), node: process.version };
 };
 
