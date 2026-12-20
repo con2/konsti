@@ -3,9 +3,9 @@
   "algorithm": "random",
   "totals": {
     "runs": 11,
-    "entrants": 142,
+    "entrants": 141,
     "placed": 118,
-    "placedByPriority": [93, 21, 4],
+    "placedByPriority": [93, 23, 2],
     "spotsOffered": 140,
     "programItemsUnderMinAttendance": 4
   },
@@ -30,7 +30,7 @@
       "programItemsLotteried": 2,
       "spotsOffered": 11,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "32f8f83b67ac3418"
+      "placementsDigest": "84bcd16ee25cc426"
     },
     {
       "assignmentTime": "2023-11-04T14:00:00Z",
@@ -46,35 +46,35 @@
     {
       "assignmentTime": "2023-11-04T15:00:00Z",
       "status": "success",
-      "entrants": 22,
+      "entrants": 23,
       "placed": 15,
-      "placedByPriority": [15, 0, 0],
+      "placedByPriority": [13, 2, 0],
       "programItemsLotteried": 3,
       "spotsOffered": 15,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "0d383468a7809383"
+      "placementsDigest": "be1d99f72d2db677"
     },
     {
       "assignmentTime": "2023-11-04T16:00:00Z",
       "status": "success",
-      "entrants": 17,
+      "entrants": 15,
       "placed": 15,
       "placedByPriority": [11, 4, 0],
       "programItemsLotteried": 3,
       "spotsOffered": 16,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "1ea30e7de17b7a2d"
+      "placementsDigest": "9d0bb2bbaa3ba6aa"
     },
     {
       "assignmentTime": "2023-11-04T17:00:00Z",
       "status": "success",
       "entrants": 12,
       "placed": 12,
-      "placedByPriority": [8, 4, 0],
+      "placedByPriority": [7, 5, 0],
       "programItemsLotteried": 3,
       "spotsOffered": 16,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "0d5e840a422c8705"
+      "placementsDigest": "884153157470bd3a"
     },
     {
       "assignmentTime": "2023-11-04T18:00:00Z",
@@ -103,11 +103,11 @@
       "status": "success",
       "entrants": 36,
       "placed": 29,
-      "placedByPriority": [16, 9, 4],
+      "placedByPriority": [19, 8, 2],
       "programItemsLotteried": 7,
       "spotsOffered": 35,
       "programItemsUnderMinAttendance": 1,
-      "placementsDigest": "0d557ac13992a0b0"
+      "placementsDigest": "1875fb8763dfd4af"
     },
     {
       "assignmentTime": "2023-11-05T11:00:00Z",

@@ -1,3 +1,4 @@
+import { shuffle } from "remeda";
 import { AssignmentElement } from "./typings/assignment";
 import { Event } from "./typings/event";
 import { Group } from "./typings/group";
@@ -8,7 +9,7 @@ export function randomAssignment(input: Input): AssignmentElement[] {
     return { id: ele.id, assignment: -1 };
   });
 
-  const eventsCopy: Event[] = shuffleArray(input.events);
+  const eventsCopy: Event[] = shuffle(input.events);
 
   let groupsCopy: Group[] = [...input.groups];
 
@@ -64,9 +65,3 @@ export function randomAssignment(input: Input): AssignmentElement[] {
 
   return assignment;
 }
-
-const shuffleArray = <T>(array: T[]): T[] => {
-  // toSorted compares short arrays fewer times, which would change the random sequence
-  // eslint-disable-next-line unicorn/no-array-sort
-  return [...array].sort(() => (Math.random() < 0.5 ? 1 : 0));
-};
