@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { mockData } from "../__data__/mockData";
 import { countPlayersInEvent } from "../countPlayersInEvent";
 import { Event } from "../typings/event";

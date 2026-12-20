@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { scoreAssignment } from "../scoreAssignment";
 import { AssignmentElement } from "../typings/assignment";
 import { ListElement } from "../typings/list";

@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { realAssignment, realData } from "../__data__/realData";
 import { checkAssignment } from "../checkAssignment";
 

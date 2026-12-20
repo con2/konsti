@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, expect, it } from "vitest";
 import { checkAssignment } from "../checkAssignment";
 import {
   correctAssignment,
@@ -13,7 +13,7 @@ describe("With correct assignment", () => {
       correctInput.events,
       correctInput.groups,
     );
-    expect(assignmentCheck.result).to.equal(1);
+    expect(assignmentCheck.result).toBe(1);
   });
 });
 
@@ -24,9 +24,9 @@ describe("With wrong assignment", () => {
     correctInput.groups,
   );
   it("should return 0 as a result", () => {
-    expect(assignmentCheck.result).to.equal(0);
+    expect(assignmentCheck.result).toBe(0);
   });
   it("should have id 1 in events array", () => {
-    expect(assignmentCheck.events).to.include(1);
+    expect(assignmentCheck.events).toContain(1);
   });
 });
