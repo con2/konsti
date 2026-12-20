@@ -24,7 +24,7 @@ export function randomAssignment(input: Input): AssignmentElement[] {
 			return total + ele.size;
 		}, 0);
 
-		if (totalNumPlayers < event.min) {
+		if (totalNumPlayers < event.min || totalNumPlayers === 0) {
 			continue;
 		}
 		let numPlayers = 0;
