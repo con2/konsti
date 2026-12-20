@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { padgOpt } from "server/features/assignment/eventassigner-js/padg";
 import { id } from "server/types/assignmentTypes";
-// eslint-disable-next-line import/named
-import { padgOpt } from "../padg";
 import { input } from "./padgInput";
 
 describe("#padg", () => {

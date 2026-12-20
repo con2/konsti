@@ -1,42 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { Event, Group } from "server/types/assignmentTypes";
-import { PhantomEvents, UnassignedGroups } from "../typings";
-// eslint-disable-next-line import/named
-import { updateGroupsAfterAssignment } from "../updateGroupsAfterAssignment";
+import {
+  PhantomEvents,
+  UnassignedGroups,
+} from "server/features/assignment/eventassigner-js/typings";
+import { updateGroupsAfterAssignment } from "server/features/assignment/eventassigner-js/updateGroupsAfterAssignment";
+import { Event, Group, id } from "server/types/assignmentTypes";
 import { assignment, eventWithGroups, groups } from "./groupAndEventInputs";
 
-const phantomEvents = [
-  {
-    id: 22,
-    min: 4,
-    max: 5,
-  },
-  {
-    id: 551,
-    min: 3,
-    max: 5,
-  },
-] as unknown as PhantomEvents;
-phantomEvents.createEntry = (newEntry) => {
-  phantomEvents.push({
-    id: newEntry.id,
-    min: newEntry.min,
-    max: newEntry.max,
-  });
+const getPhantomEvents = (
+  entries: { id: number; min: number; max: number }[] = [],
+): PhantomEvents => {
+  const phantomEvents = [...entries] as unknown as PhantomEvents;
+  phantomEvents.createEntry = (newEntry) => {
+    phantomEvents.push(newEntry);
+  };
+  phantomEvents.removeEntry = (eventId) => {
+    phantomEvents.splice(
+      phantomEvents.findIndex((event) => event.id === eventId),
+      1,
+    );
+  };
+  phantomEvents.includesEvent = (event) =>
+    phantomEvents.some((phantomEvent) => phantomEvent.id === event.id) ? 1 : 0;
+  return phantomEvents;
 };
 
-phantomEvents.removeEntry = (eventId) => {
-  const ind = phantomEvents.findIndex((e) => e.id === eventId);
-  phantomEvents.splice(ind, 1);
-};
-
-phantomEvents.includesEvent = (event) => {
-  if (phantomEvents.filter((e) => e.id === event.id).length === 1) {
-    return 1;
-  } else {
-    return 0;
-  }
-};
+const phantomEvents22And551 = getPhantomEvents([
+  { id: 22, min: 4, max: 5 },
+  { id: 551, min: 3, max: 5 },
+]);
 const unassignedGroups = groups.slice() as UnassignedGroups;
 
 unassignedGroups.countPlayers = () =>
@@ -46,7 +38,7 @@ describe("#updateGroupsAfterAssignemnt", () => {
     const runMode = "real";
     const res = updateGroupsAfterAssignment(
       eventWithGroups,
-      phantomEvents,
+      phantomEvents22And551,
       groups,
       unassignedGroups,
       assignment,
@@ -56,10 +48,10 @@ describe("#updateGroupsAfterAssignemnt", () => {
     );
 
     it("should remove group from all other events", () => {
-      const eventWhereGroupsShouldBeEmpty = res.returnEvents.filter(
+      const eventWhereGroupsShouldBeEmpty = res.returnEvents.find(
         (e) => e.id === 4,
-      )[0];
-      expect(eventWhereGroupsShouldBeEmpty.groups).toHaveLength(0);
+      );
+      expect(eventWhereGroupsShouldBeEmpty?.groups).toHaveLength(0);
     });
 
     it("should not add event 4 as a phantom event", () => {
@@ -75,7 +67,7 @@ describe("#updateGroupsAfterAssignemnt", () => {
     const runMode = "phantomToReal";
     const res = updateGroupsAfterAssignment(
       eventWithGroups,
-      phantomEvents,
+      phantomEvents22And551,
       groups,
       unassignedGroups,
       assignment,
@@ -85,35 +77,19 @@ describe("#updateGroupsAfterAssignemnt", () => {
     );
 
     it("should remove assigned groups from all other events", () => {
-      const getGroupIds = (eventId: number) =>
+      const getGroupIds = (eventId: number): id[] | undefined =>
         res.returnEvents.find((e) => e.id === eventId)?.groups;
       expect(getGroupIds(53)).toEqual([44]);
       expect(getGroupIds(1)).toEqual([]);
     });
     it("should set id 100 to be an unassigned group", () => {
-      const unAssignedGroup = res.returnUnassignedGroups.filter(
+      const unAssignedGroup = res.returnUnassignedGroups.find(
         (g) => g.id === 100,
-      )[0];
-      expect(unAssignedGroup.id).toBe(100);
+      );
+      expect(unAssignedGroup?.id).toBe(100);
     });
   });
 });
-
-const getPhantomEvents = (): PhantomEvents => {
-  const phantomEvents = [] as unknown as PhantomEvents;
-  phantomEvents.createEntry = (newEntry) => {
-    phantomEvents.push(newEntry);
-  };
-  phantomEvents.removeEntry = (eventId) => {
-    phantomEvents.splice(
-      phantomEvents.findIndex((event) => event.id === eventId),
-      1,
-    );
-  };
-  phantomEvents.includesEvent = (event) =>
-    phantomEvents.some((phantomEvent) => phantomEvent.id === event.id) ? 1 : 0;
-  return phantomEvents;
-};
 
 it.each(["real", "phantomToReal"] as const)(
   "should keep the group's id when its event falls below the minimum in %s mode",

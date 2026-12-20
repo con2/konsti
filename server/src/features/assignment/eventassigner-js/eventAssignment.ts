@@ -3,10 +3,8 @@ import {
   PadgInput,
   PadgRandomAssignResult,
 } from "server/types/assignmentTypes";
-// eslint-disable-next-line import/named
 import { checkAssignment } from "./checkAssignment";
 import { checkInput } from "./checkInput";
-// eslint-disable-next-line import/named
 import { padgOpt } from "./padg";
 
 function eventAssignment(
@@ -30,9 +28,8 @@ function eventAssignment(
 
   if (assignmentCheck.result === 1) {
     return assignment;
-  } else {
-    return assignmentCheck as PadgError;
   }
+  return assignmentCheck as PadgError;
 }
 
 export { eventAssignment };

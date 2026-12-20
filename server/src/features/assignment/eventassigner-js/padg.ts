@@ -1,4 +1,3 @@
-/* eslint-disable import/named */
 import {
   ListItem,
   PadgInput,
@@ -45,9 +44,8 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
     // check if event named eventName is in P
     if (phantomEvents.filter((e) => e.id === event.id).length === 1) {
       return 1;
-    } else {
-      return 0;
     }
+    return 0;
   };
 
   // define deficit
@@ -72,7 +70,10 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
   list = list.filter((ele) => ele.gain > 0);
 
   while (list.length > 0) {
-    const listElement = (list as ListItem[]).pop() as ListItem;
+    const listElement = (list as ListItem[]).pop();
+    if (!listElement) {
+      break;
+    }
     const eventInd = events.findIndex((e) => e.id === listElement.event);
     const groupInd = groups.findIndex((g) => g.id === listElement.id);
     const assignmentInd = assignment.findIndex((a) => a.id === listElement.id);
@@ -83,13 +84,10 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
      without hope of this event ever happening */
 
     const numPlayersToThisEvent = groups.reduce((total, group) => {
-      if (
-        typeof group.pref.find((p) => p === listElement.event) !== "undefined"
-      ) {
+      if (group.pref.includes(listElement.event)) {
         return total + group.size;
-      } else {
-        return total;
       }
+      return total;
     }, 0);
 
     if (
@@ -99,7 +97,6 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
       // consider only cases where adding u to event increases happiness
       // and those where there is even theoretically possible to have
       // minimum number of players
-      // eslint-disable-next-line no-continue
       continue;
     }
 
@@ -132,7 +129,6 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
             phantomEvents.createEntry(newPEntry);
           }
         } else {
-          // eslint-disable-next-line no-continue
           continue;
         }
       } else if (phantomEvents.includesEvent(events[eventInd]) === 1) {

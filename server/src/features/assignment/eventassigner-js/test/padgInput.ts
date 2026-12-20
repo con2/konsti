@@ -84,15 +84,9 @@ let L: ListItem[] = [
   },
 ];
 
-L = L.sort((a, b) => {
-  if (a.gain >= b.gain) {
-    return 1;
-  } else {
-    return -1;
-  }
-});
+L = L.toSorted((a, b) => a.gain - b.gain);
 
-const updateL = (input: PadgUpdateLInput) => input.list;
+const updateL = (input: PadgUpdateLInput): readonly ListItem[] => input.list;
 
 const input: PadgInput = {
   groups,
