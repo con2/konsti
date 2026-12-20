@@ -1,4 +1,10 @@
-const groups = [
+import {
+  Event,
+  Group,
+  PadgRandomAssignResult,
+} from "server/types/assignmentTypes";
+
+const groups: Group[] = [
   {
     id: 1124,
     size: 5,
@@ -46,7 +52,7 @@ const groups = [
   },
 ];
 
-const eventWithGroups = [
+const eventWithGroups: Event[] = [
   {
     id: 2,
     min: 1,
@@ -109,7 +115,7 @@ const eventWithGroups = [
   },
 ];
 
-const assignment = [
+const assignment: PadgRandomAssignResult[] = [
   {
     id: 1124,
     assignment: 12,
@@ -144,4 +150,4 @@ const assignment = [
   },
 ];
 
-module.exports = { groups, eventWithGroups, assignment };
+export { groups, eventWithGroups, assignment };

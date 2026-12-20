@@ -1,5 +1,4 @@
 import { ListElement } from "server/features/assignment/eventassigner-random/typings/list";
-import { Input } from "server/types/resultTypes";
 
 export interface Group {
   id: id; // Group id
@@ -36,7 +35,17 @@ export interface PadgInput {
   groups: readonly Group[];
   events: readonly Event[];
   list: readonly ListItem[];
-  updateL: (input: Input) => string;
+  updateL: (input: PadgUpdateLInput) => readonly ListItem[];
+}
+
+export interface PadgUpdateLInput {
+  groups: readonly Group[];
+  events: readonly Event[];
+  assignment: readonly PadgRandomAssignResult[];
+  unassignedGroups: readonly Group[];
+  deficit: number;
+  list: readonly ListItem[];
+  groupId: id;
 }
 
 export interface PadgRandomAssignResult {
@@ -44,10 +53,10 @@ export interface PadgRandomAssignResult {
   assignment: id; // assigned program item id
 }
 
-type id = string | number;
+export type id = string | number;
 
 export interface PadgError {
   result: 0;
-  events: number[];
+  events: id[];
   flag: string;
 }

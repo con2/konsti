@@ -46,7 +46,3 @@ export interface RunRandomAndPadgInput {
   numberOfIndividuals: number;
   numberOfGroups: number;
 }
-
-export interface Input {
-  list: string;
-}

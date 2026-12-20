@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { countPlayersInEvent } from "../src/countPlayersInEvent";
+import { countPlayersInEvent } from "../countPlayersInEvent";
 import { eventWithGroups, groups } from "./groupAndEventInputs";
 
 describe("With groups and events with assigned groups", () => {

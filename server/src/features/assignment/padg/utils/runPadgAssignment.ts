@@ -20,8 +20,9 @@ import {
   PadgError,
   PadgInput,
   PadgRandomAssignResult,
+  PadgUpdateLInput,
 } from "server/types/assignmentTypes";
-import { AssignmentAlgorithmResult, Input } from "server/types/resultTypes";
+import { AssignmentAlgorithmResult } from "server/types/resultTypes";
 import { logger } from "server/utils/logger";
 
 export const sortList = (list: ListItem[], i: number): ListItem[] => {
@@ -43,7 +44,7 @@ export const sortList = (list: ListItem[], i: number): ListItem[] => {
   }
 };
 
-const updateL = (input: Input): string => input.list;
+const updateL = (input: PadgUpdateLInput): readonly ListItem[] => input.list;
 
 export const runPadgAssignment = (
   lotterySignupProgramItems: readonly ProgramItem[],
@@ -89,7 +90,7 @@ export const runPadgAssignment = (
       updateL,
     };
 
-    let assignResults: PadgRandomAssignResult[] | PadgError | undefined;
+    let assignResults: PadgRandomAssignResult[] | PadgError | 0 | undefined;
 
     try {
       logger.debug("Run PADG algorithm: start");

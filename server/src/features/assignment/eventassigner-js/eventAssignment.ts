@@ -1,10 +1,17 @@
+import {
+  PadgError,
+  PadgInput,
+  PadgRandomAssignResult,
+} from "server/types/assignmentTypes";
 // eslint-disable-next-line import/named
 import { checkAssignment } from "./checkAssignment";
 import { checkInput } from "./checkInput";
 // eslint-disable-next-line import/named
 import { padgOpt } from "./padg";
 
-function eventAssignment(input) {
+function eventAssignment(
+  input: PadgInput,
+): PadgRandomAssignResult[] | PadgError | 0 {
   // check input
 
   const inputCheck = checkInput(input);
@@ -24,7 +31,7 @@ function eventAssignment(input) {
   if (assignmentCheck.result === 1) {
     return assignment;
   } else {
-    return assignmentCheck;
+    return assignmentCheck as PadgError;
   }
 }
 

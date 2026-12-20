@@ -1,6 +1,8 @@
 import { expect } from "chai";
+import { Event } from "server/types/assignmentTypes";
+import { PhantomEvents, UnassignedGroups } from "../typings";
 // eslint-disable-next-line import/named
-import { updateGroupsAfterAssignment } from "../src/updateGroupsAfterAssignment";
+import { updateGroupsAfterAssignment } from "../updateGroupsAfterAssignment";
 import { assignment, eventWithGroups, groups } from "./groupAndEventInputs";
 
 const phantomEvents = [
@@ -14,7 +16,7 @@ const phantomEvents = [
     min: 3,
     max: 5,
   },
-];
+] as unknown as PhantomEvents;
 phantomEvents.createEntry = (newEntry) => {
   phantomEvents.push({
     id: newEntry.id,
@@ -24,7 +26,9 @@ phantomEvents.createEntry = (newEntry) => {
 };
 
 phantomEvents.removeEntry = (event) => {
-  const ind = phantomEvents.findIndex((e) => e.id === event.id);
+  const ind = phantomEvents.findIndex(
+    (e) => e.id === (event as unknown as Event).id,
+  );
   phantomEvents.splice(ind, 1);
 };
 
@@ -35,7 +39,7 @@ phantomEvents.includesEvent = (event) => {
     return 0;
   }
 };
-const unassignedGroups = groups.slice();
+const unassignedGroups = groups.slice() as UnassignedGroups;
 
 unassignedGroups.countPlayers = () =>
   unassignedGroups.reduce((total, group) => total + group.size, 0);

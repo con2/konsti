@@ -1,4 +1,6 @@
-const checkInput = (input) => {
+import { PadgInput, id } from "server/types/assignmentTypes";
+
+const checkInput = (input: PadgInput): number => {
   if (typeof input.events === "undefined") {
     return 0;
   }
@@ -14,7 +16,7 @@ const checkInput = (input) => {
   }
 
   // Check that events have unique ids
-  const eventIds = [];
+  const eventIds: id[] = [];
   for (let eventId = 0; eventId < input.events.length; eventId += 1) {
     if (eventIds.includes(input.events[eventId].id)) {
       return 0;
@@ -27,7 +29,7 @@ const checkInput = (input) => {
   }
 
   // Check that groups have unique ids
-  const groupIds = [];
+  const groupIds: id[] = [];
   for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
     if (groupIds.includes(input.groups[groupId].id)) {
       return 0;

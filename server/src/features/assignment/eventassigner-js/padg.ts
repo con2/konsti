@@ -1,8 +1,14 @@
 /* eslint-disable import/named */
+import {
+  ListItem,
+  PadgInput,
+  PadgRandomAssignResult,
+} from "server/types/assignmentTypes";
 import { countPlayersInEvent } from "./countPlayersInEvent";
+import { PhantomEvents, UnassignedGroups } from "./typings";
 import { updateGroupsAfterAssignment } from "./updateGroupsAfterAssignment";
 
-function padgOpt(input) {
+function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
   let {
     groups,
     events,
@@ -12,13 +18,13 @@ function padgOpt(input) {
   } = input;
 
   let assignment = groups.map((group) => {
-    const returnObject = {};
+    const returnObject = {} as PadgRandomAssignResult;
     returnObject.id = group.id;
     returnObject.assignment = -1;
     return returnObject;
   });
 
-  let phantomEvents = []; // Phantom events
+  let phantomEvents = [] as unknown as PhantomEvents; // Phantom events
 
   // function definitions for PhantomEvents
   phantomEvents.createEntry = (newEntry) => {
@@ -49,13 +55,13 @@ function padgOpt(input) {
   let deficit = 0;
 
   // initialize V to be the same as groups
-  let unassignedGroups = groups.slice();
+  let unassignedGroups = groups.slice() as UnassignedGroups;
   unassignedGroups.countPlayers = () =>
     unassignedGroups.reduce((total, group) => total + group.size, 0);
   unassignedGroups.removeGroup = (groupId) => {
     const returnArray = unassignedGroups.filter(
       (group) => group.id !== groupId,
-    );
+    ) as UnassignedGroups;
     returnArray.countPlayers = () =>
       returnArray.reduce((total, group) => total + group.size, 0);
     return returnArray;
@@ -65,7 +71,7 @@ function padgOpt(input) {
   list = list.filter((ele) => ele.gain > 0);
 
   while (list.length > 0) {
-    const listElement = list.pop();
+    const listElement = (list as ListItem[]).pop() as ListItem;
     const eventInd = events.findIndex((e) => e.id === listElement.event);
     const groupInd = groups.findIndex((g) => g.id === listElement.id);
     const assignmentInd = assignment.findIndex((a) => a.id === listElement.id);

@@ -1,6 +1,17 @@
+import {
+  Event,
+  Group,
+  PadgRandomAssignResult,
+  id,
+} from "server/types/assignmentTypes";
 import { countPlayersInEvent } from "./countPlayersInEvent";
+import { AttendingGroup, CheckResult } from "./typings";
 
-function checkAssignment(assignment, events, groups) {
+function checkAssignment(
+  assignment: readonly PadgRandomAssignResult[],
+  events: readonly Event[],
+  groups: readonly Group[],
+): CheckResult {
   /* checks if the assignment is a valid one
   (ie. no event has less than minimum and no more than maximum number of attendees)
    OUTPUT { result: 1/0, events: [id1,id2...], flag}
@@ -9,15 +20,17 @@ function checkAssignment(assignment, events, groups) {
    events array shows which events do not pass the check
    flag is a string explaining what went wrong */
   let valid = 1;
-  const wrongEventsArray = [];
+  const wrongEventsArray: id[] = [];
   let flag = "";
 
   events.forEach((e) => {
     let numPlayers = 0;
-    let groupsAttending = assignment.filter((a) => a.assignment === e.id);
+    let groupsAttending = assignment.filter(
+      (a) => a.assignment === e.id,
+    ) as AttendingGroup[];
     if (groupsAttending.length > 0) {
       groupsAttending = groupsAttending.map((gr) => {
-        const groupdata = groups.find((g) => g.id === gr.id);
+        const groupdata = groups.find((g) => g.id === gr.id) as Group;
         return { id: gr.id, assignemnt: gr.assignment, size: groupdata.size };
       });
 
@@ -30,7 +43,7 @@ function checkAssignment(assignment, events, groups) {
       }
       if (numPlayers > e.max) {
         valid = 0;
-        if (!wrongEventsArray.includes(e)) {
+        if (!wrongEventsArray.includes(e as unknown as id)) {
           wrongEventsArray.push(e.id);
           flag = flag.concat(" More than maximum number of players");
         }
