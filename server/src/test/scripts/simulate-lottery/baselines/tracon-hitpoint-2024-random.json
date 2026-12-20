@@ -1,0 +1,135 @@
+{
+  "event": "tracon-hitpoint/2024",
+  "algorithm": "random",
+  "totals": {
+    "runs": 11,
+    "entrants": 165,
+    "placed": 137,
+    "placedByPriority": [106, 20, 11],
+    "spotsOffered": 181,
+    "programItemsUnderMinAttendance": 4
+  },
+  "runs": [
+    {
+      "assignmentTime": "2024-11-02T12:00:00Z",
+      "status": "success",
+      "entrants": 7,
+      "placed": 4,
+      "placedByPriority": [4, 0, 0],
+      "programItemsLotteried": 1,
+      "spotsOffered": 4,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "7ee89c848226dfae"
+    },
+    {
+      "assignmentTime": "2024-11-02T13:00:00Z",
+      "status": "success",
+      "entrants": 12,
+      "placed": 12,
+      "placedByPriority": [7, 0, 5],
+      "programItemsLotteried": 3,
+      "spotsOffered": 20,
+      "programItemsUnderMinAttendance": 1,
+      "placementsDigest": "768b3aef8f735f6a"
+    },
+    {
+      "assignmentTime": "2024-11-02T14:00:00Z",
+      "status": "success",
+      "entrants": 18,
+      "placed": 18,
+      "placedByPriority": [13, 4, 1],
+      "programItemsLotteried": 5,
+      "spotsOffered": 26,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "8eaf20a3e8e1802c"
+    },
+    {
+      "assignmentTime": "2024-11-02T15:00:00Z",
+      "status": "success",
+      "entrants": 12,
+      "placed": 10,
+      "placedByPriority": [9, 1, 0],
+      "programItemsLotteried": 3,
+      "spotsOffered": 18,
+      "programItemsUnderMinAttendance": 1,
+      "placementsDigest": "2636600c372f456c"
+    },
+    {
+      "assignmentTime": "2024-11-02T16:00:00Z",
+      "status": "success",
+      "entrants": 6,
+      "placed": 5,
+      "placedByPriority": [5, 0, 0],
+      "programItemsLotteried": 1,
+      "spotsOffered": 5,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "b7f555af8f5fd1d2"
+    },
+    {
+      "assignmentTime": "2024-11-02T17:00:00Z",
+      "status": "success",
+      "entrants": 15,
+      "placed": 14,
+      "placedByPriority": [11, 2, 1],
+      "programItemsLotteried": 3,
+      "spotsOffered": 15,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "9b1378f2f1f2a1db"
+    },
+    {
+      "assignmentTime": "2024-11-02T18:00:00Z",
+      "status": "success",
+      "entrants": 14,
+      "placed": 11,
+      "placedByPriority": [11, 0, 0],
+      "programItemsLotteried": 3,
+      "spotsOffered": 15,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "1e5c3c920a96faeb"
+    },
+    {
+      "assignmentTime": "2024-11-03T09:00:00Z",
+      "status": "success",
+      "entrants": 30,
+      "placed": 26,
+      "placedByPriority": [15, 8, 3],
+      "programItemsLotteried": 8,
+      "spotsOffered": 36,
+      "programItemsUnderMinAttendance": 2,
+      "placementsDigest": "204c3b241bf3919c"
+    },
+    {
+      "assignmentTime": "2024-11-03T10:00:00Z",
+      "status": "success",
+      "entrants": 25,
+      "placed": 21,
+      "placedByPriority": [15, 5, 1],
+      "programItemsLotteried": 5,
+      "spotsOffered": 24,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "7cd3764756d35a8f"
+    },
+    {
+      "assignmentTime": "2024-11-03T12:00:00Z",
+      "status": "success",
+      "entrants": 18,
+      "placed": 12,
+      "placedByPriority": [12, 0, 0],
+      "programItemsLotteried": 3,
+      "spotsOffered": 14,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "504f0f8fe290b2d5"
+    },
+    {
+      "assignmentTime": "2024-11-03T14:00:00Z",
+      "status": "success",
+      "entrants": 8,
+      "placed": 4,
+      "placedByPriority": [4, 0, 0],
+      "programItemsLotteried": 1,
+      "spotsOffered": 4,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "b1ba2a3ded8eb070"
+    }
+  ]
+}

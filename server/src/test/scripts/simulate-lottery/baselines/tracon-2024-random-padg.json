@@ -1,0 +1,36 @@
+{
+  "event": "tracon/2024",
+  "algorithm": "random+padg",
+  "totals": {
+    "runs": 2,
+    "entrants": 1809,
+    "placed": 1831,
+    "placedByPriority": [1186, 317, 328],
+    "spotsOffered": 2730,
+    "programItemsUnderMinAttendance": 0
+  },
+  "runs": [
+    {
+      "assignmentTime": "2024-09-06T12:00:00Z",
+      "status": "success",
+      "entrants": 953,
+      "placed": 972,
+      "placedByPriority": [377, 282, 313],
+      "programItemsLotteried": 13,
+      "spotsOffered": 1690,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "a64c8e7f82ed525e"
+    },
+    {
+      "assignmentTime": "2024-09-07T06:30:00Z",
+      "status": "success",
+      "entrants": 856,
+      "placed": 859,
+      "placedByPriority": [809, 35, 15],
+      "programItemsLotteried": 8,
+      "spotsOffered": 1040,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "7e9644609fbc4e48"
+    }
+  ]
+}

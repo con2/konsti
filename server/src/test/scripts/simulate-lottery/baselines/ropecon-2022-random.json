@@ -1,0 +1,278 @@
+{
+  "event": "ropecon/2022",
+  "algorithm": "random",
+  "totals": {
+    "runs": 24,
+    "entrants": 1338,
+    "placed": 724,
+    "placedByPriority": [459, 183, 82],
+    "spotsOffered": 922,
+    "programItemsUnderMinAttendance": 19
+  },
+  "runs": [
+    {
+      "assignmentTime": "2022-07-29T15:00:00Z",
+      "status": "success",
+      "entrants": 12,
+      "placed": 8,
+      "placedByPriority": [5, 1, 2],
+      "programItemsLotteried": 8,
+      "spotsOffered": 35,
+      "programItemsUnderMinAttendance": 5,
+      "placementsDigest": "560eaf95e71ade6a"
+    },
+    {
+      "assignmentTime": "2022-07-29T16:00:00Z",
+      "status": "success",
+      "entrants": 37,
+      "placed": 35,
+      "placedByPriority": [25, 9, 1],
+      "programItemsLotteried": 8,
+      "spotsOffered": 43,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "f9d64af61beebcbc"
+    },
+    {
+      "assignmentTime": "2022-07-29T17:00:00Z",
+      "status": "success",
+      "entrants": 55,
+      "placed": 40,
+      "placedByPriority": [27, 11, 2],
+      "programItemsLotteried": 11,
+      "spotsOffered": 53,
+      "programItemsUnderMinAttendance": 2,
+      "placementsDigest": "54f7376695a5dd15"
+    },
+    {
+      "assignmentTime": "2022-07-29T18:00:00Z",
+      "status": "success",
+      "entrants": 59,
+      "placed": 31,
+      "placedByPriority": [19, 9, 3],
+      "programItemsLotteried": 7,
+      "spotsOffered": 31,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "a76670b6ccbe9915"
+    },
+    {
+      "assignmentTime": "2022-07-29T19:00:00Z",
+      "status": "success",
+      "entrants": 26,
+      "placed": 24,
+      "placedByPriority": [20, 3, 1],
+      "programItemsLotteried": 6,
+      "spotsOffered": 29,
+      "programItemsUnderMinAttendance": 1,
+      "placementsDigest": "e998f2d74cabddc3"
+    },
+    {
+      "assignmentTime": "2022-07-29T21:00:00Z",
+      "status": "success",
+      "entrants": 14,
+      "placed": 8,
+      "placedByPriority": [7, 0, 1],
+      "programItemsLotteried": 1,
+      "spotsOffered": 8,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "e9e6c66d9a3e131f"
+    },
+    {
+      "assignmentTime": "2022-07-30T07:00:00Z",
+      "status": "success",
+      "entrants": 92,
+      "placed": 70,
+      "placedByPriority": [36, 17, 17],
+      "programItemsLotteried": 19,
+      "spotsOffered": 102,
+      "programItemsUnderMinAttendance": 4,
+      "placementsDigest": "b15ac7eba48b9055"
+    },
+    {
+      "assignmentTime": "2022-07-30T08:00:00Z",
+      "status": "success",
+      "entrants": 35,
+      "placed": 28,
+      "placedByPriority": [18, 8, 2],
+      "programItemsLotteried": 6,
+      "spotsOffered": 32,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "52daaa5086106682"
+    },
+    {
+      "assignmentTime": "2022-07-30T09:00:00Z",
+      "status": "success",
+      "entrants": 36,
+      "placed": 28,
+      "placedByPriority": [17, 8, 3],
+      "programItemsLotteried": 7,
+      "spotsOffered": 58,
+      "programItemsUnderMinAttendance": 1,
+      "placementsDigest": "e7a6a80517da4d20"
+    },
+    {
+      "assignmentTime": "2022-07-30T10:00:00Z",
+      "status": "success",
+      "entrants": 47,
+      "placed": 32,
+      "placedByPriority": [27, 4, 1],
+      "programItemsLotteried": 6,
+      "spotsOffered": 32,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "53d93b95142dea64"
+    },
+    {
+      "assignmentTime": "2022-07-30T11:00:00Z",
+      "status": "success",
+      "entrants": 59,
+      "placed": 34,
+      "placedByPriority": [18, 11, 5],
+      "programItemsLotteried": 9,
+      "spotsOffered": 70,
+      "programItemsUnderMinAttendance": 2,
+      "placementsDigest": "0a1968cc4b3e2f88"
+    },
+    {
+      "assignmentTime": "2022-07-30T12:00:00Z",
+      "status": "success",
+      "entrants": 43,
+      "placed": 27,
+      "placedByPriority": [23, 2, 2],
+      "programItemsLotteried": 5,
+      "spotsOffered": 28,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "2355aee29f2dcdeb"
+    },
+    {
+      "assignmentTime": "2022-07-30T13:00:00Z",
+      "status": "success",
+      "entrants": 98,
+      "placed": 27,
+      "placedByPriority": [18, 7, 2],
+      "programItemsLotteried": 5,
+      "spotsOffered": 27,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "17ab958b628b74c7"
+    },
+    {
+      "assignmentTime": "2022-07-30T14:00:00Z",
+      "status": "success",
+      "entrants": 34,
+      "placed": 15,
+      "placedByPriority": [12, 1, 2],
+      "programItemsLotteried": 3,
+      "spotsOffered": 15,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "bd3714af43c5f9ba"
+    },
+    {
+      "assignmentTime": "2022-07-30T15:00:00Z",
+      "status": "success",
+      "entrants": 131,
+      "placed": 49,
+      "placedByPriority": [29, 15, 5],
+      "programItemsLotteried": 10,
+      "spotsOffered": 49,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "71dc2fca7ec707d3"
+    },
+    {
+      "assignmentTime": "2022-07-30T16:00:00Z",
+      "status": "success",
+      "entrants": 75,
+      "placed": 31,
+      "placedByPriority": [16, 14, 1],
+      "programItemsLotteried": 7,
+      "spotsOffered": 31,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "1c49a32c2dae9260"
+    },
+    {
+      "assignmentTime": "2022-07-30T17:00:00Z",
+      "status": "success",
+      "entrants": 80,
+      "placed": 36,
+      "placedByPriority": [21, 11, 4],
+      "programItemsLotteried": 8,
+      "spotsOffered": 41,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "375f006f9ca268b8"
+    },
+    {
+      "assignmentTime": "2022-07-30T18:00:00Z",
+      "status": "success",
+      "entrants": 76,
+      "placed": 20,
+      "placedByPriority": [13, 6, 1],
+      "programItemsLotteried": 4,
+      "spotsOffered": 20,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "95d3cd25534186cd"
+    },
+    {
+      "assignmentTime": "2022-07-30T19:00:00Z",
+      "status": "success",
+      "entrants": 38,
+      "placed": 13,
+      "placedByPriority": [10, 2, 1],
+      "programItemsLotteried": 3,
+      "spotsOffered": 13,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "bd0cd9c9f7e53120"
+    },
+    {
+      "assignmentTime": "2022-07-30T21:00:00Z",
+      "status": "success",
+      "entrants": 12,
+      "placed": 8,
+      "placedByPriority": [8, 0, 0],
+      "programItemsLotteried": 1,
+      "spotsOffered": 8,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "f8c465161d8b0242"
+    },
+    {
+      "assignmentTime": "2022-07-31T07:00:00Z",
+      "status": "success",
+      "entrants": 114,
+      "placed": 76,
+      "placedByPriority": [37, 25, 14],
+      "programItemsLotteried": 18,
+      "spotsOffered": 97,
+      "programItemsUnderMinAttendance": 2,
+      "placementsDigest": "3c7776e8ce8102b9"
+    },
+    {
+      "assignmentTime": "2022-07-31T08:00:00Z",
+      "status": "success",
+      "entrants": 13,
+      "placed": 12,
+      "placedByPriority": [5, 6, 1],
+      "programItemsLotteried": 4,
+      "spotsOffered": 27,
+      "programItemsUnderMinAttendance": 2,
+      "placementsDigest": "97bb4820f860a226"
+    },
+    {
+      "assignmentTime": "2022-07-31T09:00:00Z",
+      "status": "success",
+      "entrants": 67,
+      "placed": 40,
+      "placedByPriority": [28, 6, 6],
+      "programItemsLotteried": 8,
+      "spotsOffered": 41,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "c05f3db50a7d0336"
+    },
+    {
+      "assignmentTime": "2022-07-31T10:00:00Z",
+      "status": "success",
+      "entrants": 85,
+      "placed": 32,
+      "placedByPriority": [20, 7, 5],
+      "programItemsLotteried": 7,
+      "spotsOffered": 32,
+      "programItemsUnderMinAttendance": 0,
+      "placementsDigest": "b3874bb238b166de"
+    }
+  ]
+}
