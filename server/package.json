@@ -62,9 +62,11 @@
   },
   "devDependencies": {
     "@types/express": "5.0.6",
+    "@types/istanbul-lib-instrument": "1.7.8",
     "@types/jsonwebtoken": "9.0.10",
     "@types/node": "26.6.11",
     "@types/supertest": "7.2.1",
+    "istanbul-lib-instrument": "6.0.3",
     "mongodb-memory-server": "11.4.0",
     "supertest": "7.3.2"
   },

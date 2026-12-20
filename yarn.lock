@@ -3223,6 +3223,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/babel-generator@npm:*":
+  version: 6.25.8
+  resolution: "@types/babel-generator@npm:6.25.8"
+  dependencies:
+    "@types/babel-types": "npm:*"
+  checksum: 10c0/98fc6912831177d064e5229b35d954df726ae9c78fa380aef6ea46c861f3d96384692c0c86f9b370584e3d38352ab8f11db2ce5fe23b2a51f80534755c4f2dc0
+  languageName: node
+  linkType: hard
+
+"@types/babel-types@npm:*":
+  version: 7.0.16
+  resolution: "@types/babel-types@npm:7.0.16"
+  checksum: 10c0/76ed807d015acab692dca5b922418226e965f027cd054c3f8c0cc3a6931651f622cb978711b3fc71b033790b21af0aa925ba1ecb5836b45613864bdfbd90d3ae
+  languageName: node
+  linkType: hard
+
 "@types/babel__core@npm:7.20.5":
   version: 7.20.5
   resolution: "@types/babel__core@npm:7.20.5"
@@ -3405,6 +3421,18 @@ __metadata:
   version: 2.0.6
   resolution: "@types/istanbul-lib-coverage@npm:2.0.6"
   checksum: 10c0/3948088654f3eeb45363f1db158354fb013b362dba2a5c2c18c559484d5eb9f6fd85b23d66c0a7c2fcfab7308d0a585b14dadaca6cc8bf89ebfdc7f8f5102fb7
+  languageName: node
+  linkType: hard
+
+"@types/istanbul-lib-instrument@npm:1.7.8":
+  version: 1.7.8
+  resolution: "@types/istanbul-lib-instrument@npm:1.7.8"
+  dependencies:
+    "@types/babel-generator": "npm:*"
+    "@types/babel-types": "npm:*"
+    "@types/istanbul-lib-coverage": "npm:*"
+    source-map: "npm:^0.6.1"
+  checksum: 10c0/a4af526ce5d7dd6bf093c676e0b98671923964a38c64e4f4a8d14b6bb0354858ef4fc8b0436cfab6f30123b2632068f5d14ab085b950aa3844a6438d3ab77911
   languageName: node
   linkType: hard
 
@@ -8921,7 +8949,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"istanbul-lib-instrument@npm:^6.0.3":
+"istanbul-lib-instrument@npm:6.0.3, istanbul-lib-instrument@npm:^6.0.3":
   version: 6.0.3
   resolution: "istanbul-lib-instrument@npm:6.0.3"
   dependencies:
@@ -12955,6 +12983,7 @@ __metadata:
     "@faker-js/faker": "npm:10.6.0"
     "@sentry/node": "npm:11.23.0"
     "@types/express": "npm:5.0.6"
+    "@types/istanbul-lib-instrument": "npm:1.7.8"
     "@types/jsonwebtoken": "npm:9.0.10"
     "@types/node": "npm:26.6.11"
     "@types/supertest": "npm:7.2.1"
@@ -12968,6 +12997,7 @@ __metadata:
     fastq: "npm:1.20.3"
     generate-serial-number: "npm:0.0.3"
     helmet: "npm:8.3.0"
+    istanbul-lib-instrument: "npm:6.0.3"
     jsonwebtoken: "npm:9.0.3"
     mongodb-memory-server: "npm:11.4.0"
     mongoose: "npm:9.13.2"
