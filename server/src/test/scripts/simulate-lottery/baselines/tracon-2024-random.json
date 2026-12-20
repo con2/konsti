@@ -5,7 +5,7 @@
     "runs": 2,
     "entrants": 1809,
     "placed": 1820,
-    "placedByPriority": [755, 610, 455],
+    "placedByPriority": [777, 577, 466],
     "spotsOffered": 2730,
     "programItemsUnderMinAttendance": 0
   },
@@ -14,23 +14,23 @@
       "assignmentTime": "2024-09-06T12:00:00Z",
       "status": "success",
       "entrants": 953,
-      "placed": 976,
-      "placedByPriority": [378, 354, 244],
+      "placed": 979,
+      "placedByPriority": [364, 316, 299],
       "programItemsLotteried": 13,
       "spotsOffered": 1690,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "4ac39b23ff64af5a"
+      "placementsDigest": "2bd67dd0d6b72893"
     },
     {
       "assignmentTime": "2024-09-07T06:30:00Z",
       "status": "success",
       "entrants": 856,
-      "placed": 844,
-      "placedByPriority": [377, 256, 211],
+      "placed": 841,
+      "placedByPriority": [413, 261, 167],
       "programItemsLotteried": 8,
       "spotsOffered": 1040,
       "programItemsUnderMinAttendance": 0,
-      "placementsDigest": "0b1f71a673ba7dd7"
+      "placementsDigest": "d6ad580f206018e1"
     }
   ]
 }
