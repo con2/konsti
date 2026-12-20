@@ -24,7 +24,7 @@ import {
 import { AssignmentAlgorithmResult, Input } from "server/types/resultTypes";
 import { logger } from "server/utils/logger";
 
-const sortList = (list: ListItem[], i: number): ListItem[] => {
+export const sortList = (list: ListItem[], i: number): ListItem[] => {
   switch (i) {
     case 0:
       // Sort by gain, randomize between same gain values

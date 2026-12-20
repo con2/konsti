@@ -25,6 +25,7 @@
     "test": "yarn run -T vitest run",
     "test-assign": "NODE_ENV=development tsx src/test/scripts/testAssignment.ts",
     "simulate-lottery": "NODE_ENV=development tsx src/test/scripts/simulate-lottery/simulateLottery.ts",
+    "benchmark-assignment": "NODE_ENV=development tsx src/test/scripts/benchmark-assignment/benchmarkAssignment.ts",
     "test:watch": "yarn run -T vitest watch",
     "type-check": "yarn run -T tsc --noEmit",
     "update-popularity": "NODE_ENV=development tsx src/test/scripts/testUpdateProgramItemPopularity.ts",
