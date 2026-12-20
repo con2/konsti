@@ -1,8 +1,6 @@
 import { Group, ListItem } from "server/types/assignmentTypes";
 
 const inputWithOnlyL = { L: 0 };
-const inputWithOnlyEvents = { events: {} };
-const inputwithOnlyGroups = { groups: {} };
 const inputWithoutGroups = {
   events: [
     {
@@ -44,11 +42,6 @@ const inputWithoutGroups = {
       newL = L.filter((l) => l.gain === 0);
     }
     return { newL };
-  },
-};
-const inputwithOnlyUpdateL = {
-  updateL() {
-    return 1;
   },
 };
 const inputWithNoMinInEvents = {
@@ -290,11 +283,8 @@ export {
   inputWithDuplicateIdInEvents,
   inputWithNoMaxInEvents,
   inputWithNoMinInEvents,
-  inputWithOnlyEvents,
   inputWithOnlyL,
   correctInput,
-  inputwithOnlyUpdateL,
-  inputwithOnlyGroups,
   inputWithoutGroups,
   inputWithWrongPref,
   inputWithWrongPrefId,

@@ -12,16 +12,11 @@ export interface Input {
   assignmentRounds: number;
 }
 
-export interface updateLInput {
+interface updateLInput {
   groups: Group[];
   events: Event[];
   assignment: AssignmentElement[];
   unassignedGroups: Group[];
   L: ListElement[];
   groupId: id;
-}
-
-export interface GroupAndEventData {
-  groups: Group[];
-  events: Event[];
 }
