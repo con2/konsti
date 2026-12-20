@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { getGitChanges } from "./gitChanges.ts";
 import { getProjectRoot } from "./nodeTool.ts";
+import { getSessionScope } from "./transcriptFiles.ts";
 
 // Stop hook: when a session makes structural changes (files added/renamed/
 // deleted, or a package.json edited beyond minor and patch version bumps),
@@ -14,6 +15,7 @@ import { getProjectRoot } from "./nodeTool.ts";
 
 interface StopHookInput {
   session_id?: string;
+  transcript_path?: string;
   stop_hook_active?: boolean;
 }
 
@@ -273,9 +275,15 @@ interface Change {
   kind: string;
 }
 
+const scope = getSessionScope(input.transcript_path, root);
+
 const changes: Change[] = [];
 for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
-  if (!isStructural(code, filePath)) continue;
+  // A moved file keeps its modification time, so the path it left is checked too
+  const inSession =
+    scope.touched(filePath) ||
+    (oldPath !== undefined && scope.touched(oldPath));
+  if (!inSession || !isStructural(code, filePath)) continue;
   const owner = ownerOf(filePath);
   if (!owner) continue;
   const kind =
