@@ -1,4 +1,4 @@
-import { Input } from "../typings/input";
+import { Input } from "server/features/assignment/eventassigner-random/typings/input";
 
 export const realData: Input = {
   events: [

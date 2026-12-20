@@ -8,11 +8,9 @@ export function randomAssignment(input: Input): AssignmentElement[] {
     return { id: ele.id, assignment: -1 };
   });
 
-  const eventsCopy: Event[] = shuffleArray(
-    JSON.parse(JSON.stringify(input.events)),
-  );
+  const eventsCopy: Event[] = shuffleArray(input.events);
 
-  let groupsCopy: Group[] = JSON.parse(JSON.stringify(input.groups));
+  let groupsCopy: Group[] = [...input.groups];
 
   for (const event of eventsCopy) {
     let groupsToThisEvent: Group[] = [];
@@ -68,8 +66,7 @@ export function randomAssignment(input: Input): AssignmentElement[] {
 }
 
 const shuffleArray = <T>(array: T[]): T[] => {
-  // create copy of array
-  const resultArray = JSON.parse(JSON.stringify(array));
-
-  return resultArray.sort(() => Math.random() < 0.5);
+  // toSorted compares short arrays fewer times, which would change the random sequence
+  // eslint-disable-next-line unicorn/no-array-sort
+  return [...array].sort(() => (Math.random() < 0.5 ? 1 : 0));
 };

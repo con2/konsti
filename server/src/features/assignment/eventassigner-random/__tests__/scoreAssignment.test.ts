@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { scoreAssignment } from "../scoreAssignment";
-import { AssignmentElement } from "../typings/assignment";
-import { ListElement } from "../typings/list";
+import { scoreAssignment } from "server/features/assignment/eventassigner-random/scoreAssignment";
+import { AssignmentElement } from "server/features/assignment/eventassigner-random/typings/assignment";
+import { ListElement } from "server/features/assignment/eventassigner-random/typings/list";
 
 const mockAssignment: AssignmentElement[] = [
   { id: 32, assignment: 1 },

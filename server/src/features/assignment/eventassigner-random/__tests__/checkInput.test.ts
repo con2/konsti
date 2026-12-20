@@ -1,6 +1,12 @@
+import { omit } from "remeda";
 import { describe, expect, it } from "vitest";
-import { mockData } from "../__data__/mockData";
-import { checkInput } from "../checkInput";
+import { mockData } from "server/features/assignment/eventassigner-random/__data__/mockData";
+import { checkInput } from "server/features/assignment/eventassigner-random/checkInput";
+import { Input } from "server/features/assignment/eventassigner-random/typings/input";
+
+// Without updateL, because a function cannot be cloned
+const getTestData = (): Omit<Input, "updateL"> =>
+  structuredClone(omit(mockData, ["updateL"]));
 
 describe("checkInputs", () => {
   it("should return 1 if the input is correct", () => {
@@ -8,44 +14,36 @@ describe("checkInputs", () => {
     expect(result.value).toEqual(1);
   });
   it("should return 0 if groups is not inserted", () => {
-    const testData = JSON.parse(JSON.stringify(mockData));
-    delete testData.groups;
-    const result = checkInput(testData);
+    const result = checkInput(omit(getTestData(), ["groups"]));
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if events is not inserted", () => {
-    const testData = JSON.parse(JSON.stringify(mockData));
-    delete testData.events;
-    const result = checkInput(testData);
+    const result = checkInput(omit(getTestData(), ["events"]));
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if list is not defined", () => {
-    const testData = JSON.parse(JSON.stringify(mockData));
-    delete testData.L;
-    const result = checkInput(testData);
+    const result = checkInput(omit(getTestData(), ["L"]));
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if event field in list does not map to an actual event", () => {
-    const testData = JSON.parse(JSON.stringify(mockData));
+    const testData = getTestData();
     testData.L[0].event = 9;
     const result = checkInput(testData);
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if event field in a list is not the groups preference", () => {
-    const testData = JSON.parse(JSON.stringify(mockData));
+    const testData = getTestData();
     testData.L[3].event = 1;
     const result = checkInput(testData);
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if updateL is not in input", () => {
-    const testData = JSON.parse(JSON.stringify(mockData));
-    delete testData.updateL;
-    const result = checkInput(testData);
+    const result = checkInput(getTestData());
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });

@@ -14,28 +14,25 @@ export function checkAssignment(
     msg: "",
   };
 
-  events.forEach((e) => {
-    let numPlayers: number = 0;
+  for (const e of events) {
     let groupsAttending: AssignedGroup[] = assignment.filter(
       (a) => a.assignment === e.id,
     );
     if (groupsAttending.length > 0) {
       groupsAttending = groupsAttending.map((gr) => {
         const groupdata = groups.find((g) => g.id === gr.id);
-        if (typeof groupdata === "undefined") {
+        if (groupdata === undefined) {
           result.msg = "group with assignment not found in groups array";
           return { id: 0, assignment: 0, size: 0 };
-        } else {
-          return { id: gr.id, assignment: gr.assignment, size: groupdata.size };
         }
+        return { id: gr.id, assignment: gr.assignment, size: groupdata.size };
       });
 
-      numPlayers = groupsAttending.reduce((total, gr) => {
-        if (typeof gr.size !== "undefined") {
+      const numPlayers = groupsAttending.reduce((total, gr) => {
+        if (gr.size !== undefined) {
           return total + gr.size;
-        } else {
-          return total;
         }
+        return total;
       }, 0);
       // check that each event's player count is between min and max
       if (numPlayers < e.min) {
@@ -51,7 +48,7 @@ export function checkAssignment(
         );
       }
     }
-  });
+  }
   if (result.value === 0) {
     return result;
   }

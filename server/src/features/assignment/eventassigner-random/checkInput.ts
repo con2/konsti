@@ -1,19 +1,20 @@
 import { CheckResult } from "./typings/checkResult";
 import { id } from "./typings/id";
-import { Input } from "./typings/input";
+import { UncheckedInput } from "./typings/input";
 
-export function checkInput(input: Input): CheckResult {
+export function checkInput(input: UncheckedInput): CheckResult {
   const result: CheckResult = { value: 0, msg: "" };
-  if (typeof input.events === "undefined") {
+  if (input.events === undefined) {
     result.msg = "Input has no events array";
     return result;
   }
   // Check that events have min, max
   for (let eventId = 0; eventId < input.events.length; eventId += 1) {
+    const event = input.events[eventId];
     if (
-      typeof input.events[eventId].min === "undefined" ||
-      typeof input.events[eventId].max === "undefined" ||
-      typeof input.events[eventId].id === "undefined"
+      event.min === undefined ||
+      event.max === undefined ||
+      event.id === undefined
     ) {
       result.msg = `event in index ${eventId} is missing min, max and/or id`;
       return result;
@@ -21,51 +22,47 @@ export function checkInput(input: Input): CheckResult {
   }
 
   // Check that events have unique ids
-  const eventIds: id[] = [];
+  const eventIds: (id | undefined)[] = [];
   for (let eventId = 0; eventId < input.events.length; eventId += 1) {
-    if (eventIds.includes(input.events[eventId].id)) {
+    const event = input.events[eventId];
+    if (eventIds.includes(event.id)) {
       result.msg = `Event ids are not unique. First duplicate id found in index ${eventId}`;
       return result;
     }
-    eventIds.push(input.events[eventId].id);
+    eventIds.push(event.id);
   }
 
-  if (typeof input.groups === "undefined") {
+  if (input.groups === undefined) {
     result.msg = "Input has no groups array";
     return result;
   }
 
   // Check that groups have unique ids
-  const groupIds: id[] = [];
+  const groupIds: (id | undefined)[] = [];
   for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
-    if (groupIds.includes(input.groups[groupId].id)) {
+    const group = input.groups[groupId];
+    if (groupIds.includes(group.id)) {
       result.msg = `Group ids are not unique. First duplicate id found in index ${groupId}`;
       return result;
     }
-    groupIds.push(input.groups[groupId].id);
+    groupIds.push(group.id);
   }
 
   // Check that every group has a preferences and size
 
   for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
-    if (
-      typeof input.groups[groupId].size !== "number" ||
-      typeof input.groups[groupId].pref === "undefined"
-    ) {
+    const group = input.groups[groupId];
+    if (typeof group.size !== "number" || group.pref === undefined) {
       result.msg = `Group in index ${groupId} is missing either size or preference array`;
       return result;
     }
-    if (input.groups[groupId].pref.constructor !== Array) {
+    if (group.pref.constructor !== Array) {
       result.msg = `The preference of group in index ${groupId} is not an array`;
       return result;
     }
     // Check that every preference maps to event id
-    for (
-      let prefId = 0;
-      prefId < input.groups[groupId].pref.length;
-      prefId += 1
-    ) {
-      if (!eventIds.includes(input.groups[groupId].pref[prefId])) {
+    for (let prefId = 0; prefId < group.pref.length; prefId += 1) {
+      if (!eventIds.includes(group.pref[prefId])) {
         result.msg = `The preference in index ${prefId} of group in index ${groupId} does not map into a correct event id`;
         return result;
       }
@@ -73,17 +70,18 @@ export function checkInput(input: Input): CheckResult {
   }
 
   // check that L (list) exists
-  if (typeof input.L === "undefined") {
+  if (input.L === undefined) {
     result.msg = `input has no L (list)`;
     return result;
   }
 
   // Check that list elements have id, size, event, gain
   for (let ind = 0; ind < input.L.length; ind += 1) {
+    const listElement = input.L[ind];
     if (
-      typeof input.L[ind].id === "undefined" ||
-      typeof input.L[ind].size === "undefined" ||
-      typeof input.L[ind].gain === "undefined"
+      listElement.id === undefined ||
+      listElement.size === undefined ||
+      listElement.gain === undefined
     ) {
       result.msg = `List element in index ${ind} is missing min, id, size or gain`;
       return result;
@@ -92,17 +90,18 @@ export function checkInput(input: Input): CheckResult {
     // Check that the event field maps to an actual event and that it is included in
     // the groups preferences
     if (
-      input.events.filter((ele) => ele.id === input.L[ind].event).length === 0
+      listElement.event === undefined ||
+      input.events.filter((ele) => ele.id === listElement.event).length === 0
     ) {
       result.msg = `event field in List element in index ${ind} does not map to any event in events array`;
       return result;
     }
 
     const groupInd: number = input.groups.findIndex(
-      (ele) => ele.id === input.L[ind].id,
+      (ele) => ele.id === listElement.id,
     );
 
-    if (!input.groups[groupInd].pref.includes(input.L[ind].event)) {
+    if (!input.groups[groupInd].pref?.includes(listElement.event)) {
       result.msg = `Event field in List element in index ${ind} is not included in the groups preferences`;
     }
   }
