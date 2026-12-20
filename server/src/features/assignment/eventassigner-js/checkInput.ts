@@ -1,61 +1,55 @@
-import { PadgInput, id } from "server/types/assignmentTypes";
+import { id } from "server/types/assignmentTypes";
+import { UncheckedInput } from "./typings";
 
-const checkInput = (input: PadgInput): number => {
-  if (typeof input.events === "undefined") {
+const checkInput = (input: UncheckedInput): number => {
+  if (input.events === undefined) {
     return 0;
   }
   // Check that events have min, max
-  for (let eventId = 0; eventId < input.events.length; eventId += 1) {
+  for (const event of input.events) {
     if (
-      typeof input.events[eventId].min === "undefined" ||
-      typeof input.events[eventId].max === "undefined" ||
-      typeof input.events[eventId].id === "undefined"
+      event.min === undefined ||
+      event.max === undefined ||
+      event.id === undefined
     ) {
       return 0;
     }
   }
 
   // Check that events have unique ids
-  const eventIds: id[] = [];
-  for (let eventId = 0; eventId < input.events.length; eventId += 1) {
-    if (eventIds.includes(input.events[eventId].id)) {
+  const eventIds: (id | undefined)[] = [];
+  for (const event of input.events) {
+    if (eventIds.includes(event.id)) {
       return 0;
     }
-    eventIds.push(input.events[eventId].id);
+    eventIds.push(event.id);
   }
 
-  if (typeof input.groups === "undefined") {
+  if (input.groups === undefined) {
     return 0;
   }
 
   // Check that groups have unique ids
-  const groupIds: id[] = [];
-  for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
-    if (groupIds.includes(input.groups[groupId].id)) {
+  const groupIds: (id | undefined)[] = [];
+  for (const group of input.groups) {
+    if (groupIds.includes(group.id)) {
       return 0;
     }
-    groupIds.push(input.groups[groupId].id);
+    groupIds.push(group.id);
   }
 
   // Check that every group has a preferences and size
 
-  for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
-    if (
-      typeof input.groups[groupId].size !== "number" ||
-      typeof input.groups[groupId].pref === "undefined"
-    ) {
+  for (const group of input.groups) {
+    if (typeof group.size !== "number" || group.pref === undefined) {
       return 0;
     }
-    if (input.groups[groupId].pref.constructor !== Array) {
+    if (group.pref.constructor !== Array) {
       return 0;
     }
     // Check that every preference maps to event id
-    for (
-      let prefId = 0;
-      prefId < input.groups[groupId].pref.length;
-      prefId += 1
-    ) {
-      if (!eventIds.includes(input.groups[groupId].pref[prefId])) {
+    for (const pref of group.pref) {
+      if (!eventIds.includes(pref)) {
         return 0;
       }
     }

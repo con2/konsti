@@ -23,18 +23,20 @@ function checkAssignment(
   const wrongEventsArray: id[] = [];
   let flag = "";
 
-  events.forEach((e) => {
-    let numPlayers = 0;
+  for (const e of events) {
     let groupsAttending = assignment.filter(
       (a) => a.assignment === e.id,
     ) as AttendingGroup[];
     if (groupsAttending.length > 0) {
       groupsAttending = groupsAttending.map((gr) => {
-        const groupdata = groups.find((g) => g.id === gr.id) as Group;
+        const groupdata = groups[groups.findIndex((g) => g.id === gr.id)];
         return { id: gr.id, assignemnt: gr.assignment, size: groupdata.size };
       });
 
-      numPlayers = groupsAttending.reduce((total, gr) => total + gr.size, 0);
+      const numPlayers = groupsAttending.reduce(
+        (total, gr) => total + gr.size,
+        0,
+      );
 
       if (numPlayers < e.min) {
         valid = 0;
@@ -49,12 +51,12 @@ function checkAssignment(
         }
       }
     }
-  });
+  }
 
   // Check that groups that are not assigned to any event do not fit to any of their preferences
 
-  groups.forEach((g) => {
-    g.pref.forEach((gPref) => {
+  for (const g of groups) {
+    for (const gPref of g.pref) {
       const eInd = events.findIndex((e) => e.id === gPref);
       const numPlayers = countPlayersInEvent(groups, events, gPref);
       if (
@@ -63,8 +65,8 @@ function checkAssignment(
       ) {
         flag = flag.concat(`Group ${g.id} could fit to pref ${gPref}`);
       }
-    });
-  });
+    }
+  }
 
   return { result: valid, events: wrongEventsArray, flag };
 }

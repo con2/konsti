@@ -36,7 +36,7 @@ const inputWithoutGroups = {
       gain: 1,
     },
   ],
-  updateL(L: ListItem[], groups: Group[], gInd: number) {
+  updateL(L: ListItem[], groups: Group[], gInd: number): { newL: ListItem[] } {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -136,7 +136,7 @@ const correctInput = {
       gain: 1,
     },
   ],
-  updateL(L: ListItem[], groups: Group[], gInd: number) {
+  updateL(L: ListItem[], groups: Group[], gInd: number): { newL: ListItem[] } {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -192,7 +192,7 @@ const inputWithWrongPref = {
       gain: 1,
     },
   ],
-  updateL(L: ListItem[], groups: Group[], gInd: number) {
+  updateL(L: ListItem[], groups: Group[], gInd: number): { newL: ListItem[] } {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -248,7 +248,7 @@ const inputWithWrongPrefId = {
       gain: 1,
     },
   ],
-  updateL(L: ListItem[], groups: Group[], gInd: number) {
+  updateL(L: ListItem[], groups: Group[], gInd: number): { newL: ListItem[] } {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);

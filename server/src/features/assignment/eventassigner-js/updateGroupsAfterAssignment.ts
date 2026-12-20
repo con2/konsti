@@ -5,7 +5,7 @@ import {
   id,
 } from "server/types/assignmentTypes";
 import { countPlayersInEvent } from "./countPlayersInEvent";
-import { PhantomEvents, UnassignedGroups } from "./typings";
+import { PhantomEvents, UnassignedGroups, UpdatedObjects } from "./typings";
 
 function updateGroupsAfterAssignment(
   events: readonly Event[],
@@ -16,7 +16,7 @@ function updateGroupsAfterAssignment(
   assignedGroup: Group,
   assignedEventId: id,
   runmode: "real" | "phantomToReal",
-) {
+): UpdatedObjects {
   /* if there is a phantom event need to handle every group in the event
      otherwise it is enough to handle just the assigned group.
      Therefore check first is the event a phantom event */
@@ -39,60 +39,47 @@ function updateGroupsAfterAssignment(
     );
 
     // set every group's assignment
-    returnEvents[assignedEventInd].groups.forEach((group) => {
+    for (const group of returnEvents[assignedEventInd].groups) {
       const assignmentIndTemp = returnAssignment.findIndex(
         (a) => a.id === group,
       );
       returnAssignment[assignmentIndTemp].assignment = assignedEventId;
-    });
+    }
     // remove every assigned group from other events they are set to
-    for (
-      let groupInd = 0;
-      groupInd < returnEvents[assignedEventInd].groups.length;
-      groupInd += 1
-    ) {
-      for (let eventInd = 0; eventInd < returnEvents.length; eventInd += 1) {
-        if (returnEvents[eventInd].id !== assignedEventId) {
+    for (const assignedGroupId of returnEvents[assignedEventInd].groups) {
+      for (const event of returnEvents) {
+        if (event.id !== assignedEventId) {
           const numPlayersBefore = countPlayersInEvent(
             returnGroups,
             returnEvents,
-            returnEvents[eventInd].id,
+            event.id,
           );
-          returnEvents[eventInd].groups = returnEvents[eventInd].groups.filter(
-            (g) => g !== returnEvents[assignedEventInd].groups[groupInd],
-          );
+          event.groups = event.groups.filter((g) => g !== assignedGroupId);
 
           const numPlayersAfter = countPlayersInEvent(
             returnGroups,
             returnEvents,
-            returnEvents[eventInd].id,
+            event.id,
           );
           // set event to phantom event if there is not enough players anymore
           if (
             numPlayersAfter < numPlayersBefore &&
-            numPlayersAfter < returnEvents[eventInd].min &&
+            numPlayersAfter < event.min &&
             numPlayersAfter > 0
           ) {
-            if (!returnPhantomEvents.includesEvent(returnEvents[eventInd])) {
+            if (!returnPhantomEvents.includesEvent(event)) {
               returnPhantomEvents.createEntry({
-                id: returnEvents[eventInd].id,
-                min: returnEvents[eventInd].min,
-                max: returnEvents[eventInd].max,
+                id: event.id,
+                min: event.min,
+                max: event.max,
               });
             }
 
             // remove assigments
 
-            for (
-              let assignmentInd = 0;
-              assignmentInd < returnAssignment.length;
-              assignmentInd += 1
-            ) {
-              if (
-                returnAssignment[assignmentInd].assignment ===
-                returnEvents[eventInd].id
-              ) {
-                returnAssignment[assignmentInd].assignment = -1;
+            for (const assignmentEntry of returnAssignment) {
+              if (assignmentEntry.assignment === event.id) {
+                assignmentEntry.assignment = -1;
               }
             }
           }
@@ -101,54 +88,44 @@ function updateGroupsAfterAssignment(
     }
   } else {
     // Remove the assigned group from every other event they are set
-    for (let eventInd = 0; eventInd < events.length; eventInd += 1) {
-      if (returnEvents[eventInd].id !== assignedEventId) {
+    for (const event of returnEvents) {
+      if (event.id !== assignedEventId) {
         const numPlayersBefore = countPlayersInEvent(
           returnGroups,
           returnEvents,
-          returnEvents[eventInd].id,
+          event.id,
         );
-        returnEvents[eventInd].groups = returnEvents[eventInd].groups.filter(
+        event.groups = event.groups.filter(
           (group) => group !== assignedGroup.id,
         );
         const numPlayersAfter = countPlayersInEvent(
           returnGroups,
           returnEvents,
-          returnEvents[eventInd].id,
+          event.id,
         );
 
         // Check did the event fall into a phantom event due to the group being removed
-        if (
-          numPlayersAfter < numPlayersBefore &&
-          numPlayersAfter < returnEvents[eventInd].min
-        ) {
+        if (numPlayersAfter < numPlayersBefore && numPlayersAfter < event.min) {
           if (
             numPlayersAfter > 0 &&
-            !returnPhantomEvents.includesEvent(returnEvents[eventInd])
+            !returnPhantomEvents.includesEvent(event)
           ) {
             returnPhantomEvents.createEntry({
-              id: returnEvents[eventInd].id,
-              min: returnEvents[eventInd].min,
-              max: returnEvents[eventInd].max,
+              id: event.id,
+              min: event.min,
+              max: event.max,
             });
           }
           if (
             numPlayersAfter === 0 &&
-            returnPhantomEvents.includesEvent(returnEvents[eventInd])
+            returnPhantomEvents.includesEvent(event)
           ) {
-            returnPhantomEvents.removeEntry(returnEvents[eventInd].id);
+            returnPhantomEvents.removeEntry(event.id);
           }
           // if any group had this event as an assignment remove it
-          for (
-            let assignmentInd = 0;
-            assignmentInd < returnAssignment.length;
-            assignmentInd += 1
-          ) {
-            if (
-              returnAssignment[assignmentInd].assignment ===
-              returnEvents[eventInd].id
-            ) {
-              returnAssignment[assignmentInd].assignment = -1;
+          for (const assignmentEntry of returnAssignment) {
+            if (assignmentEntry.assignment === event.id) {
+              assignmentEntry.assignment = -1;
             }
           }
         }
@@ -157,18 +134,15 @@ function updateGroupsAfterAssignment(
   }
 
   /* Check that every group not in any event is in unassigned groups */
-  for (let groupInd = 0; groupInd < returnGroups.length; groupInd += 1) {
+  for (const group of returnGroups) {
     let groupIsInEvents = 0;
-    for (let eventInd = 0; eventInd < returnEvents.length; eventInd += 1) {
-      if (returnEvents[eventInd].groups.includes(returnGroups[groupInd].id)) {
+    for (const event of returnEvents) {
+      if (event.groups.includes(group.id)) {
         groupIsInEvents = 1;
       }
     }
-    if (
-      !groupIsInEvents &&
-      !returnUnassignedGroups.includes(returnGroups[groupInd])
-    ) {
-      returnUnassignedGroups.push(returnGroups[groupInd]);
+    if (!groupIsInEvents && !returnUnassignedGroups.includes(group)) {
+      returnUnassignedGroups.push(group);
     }
   }
 

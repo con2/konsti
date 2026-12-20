@@ -12,7 +12,8 @@ function countPlayersInEvent(
   }
   // sum up the individual group sizes
   const playerCount = events[eInd].groups.reduce(
-    (total: number, id) => total + groups.filter((g) => g.id === id)[0].size,
+    (total: number, id) =>
+      total + groups[groups.findIndex((g) => g.id === id)].size,
     0,
   );
 
