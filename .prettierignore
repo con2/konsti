@@ -9,3 +9,4 @@ build
 .yarn
 .history
 .vscode
+server/src/features/assignment/eventassigner-*

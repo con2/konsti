@@ -17,6 +17,8 @@ const config: KnipConfig = {
     ".stylelintrc.ts",
     "playwright/playwright.config.ts",
     "server/src/types/declarations/eventassigner-js.ts",
+    // Moved in unchanged from the npm packages of the same names, not yet cleaned up
+    "server/src/features/assignment/eventassigner-*/**",
     ".claude/hooks/*.ts",
   ],
 
