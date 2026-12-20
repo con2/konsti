@@ -41,3 +41,17 @@ describe("With an event both below its minimum and above its maximum", () => {
     expect(assignmentCheck.events).toEqual([1]);
   });
 });
+
+describe("With an event below its minimum and a group that would fit in another one", () => {
+  it("should still return 0 as a result", () => {
+    const assignmentCheck = checkAssignment(
+      [{ id: 1, assignment: 1 }],
+      [
+        { id: 1, min: 3, max: 5, groups: [1] },
+        { id: 2, min: 1, max: 5, groups: [] },
+      ],
+      [{ id: 1, size: 1, pref: [1, 2] }],
+    );
+    expect(assignmentCheck.result).toBe(0);
+  });
+});
