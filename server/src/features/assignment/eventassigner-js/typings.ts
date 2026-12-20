@@ -1,6 +1,6 @@
 import { Event, Group, id } from "server/types/assignmentTypes";
 
-export type PhantomEvent = Pick<Event, "id" | "min" | "max">;
+type PhantomEvent = Pick<Event, "id" | "min" | "max">;
 
 export interface PhantomEvents extends Array<PhantomEvent> {
   createEntry: (newEntry: PhantomEvent) => void;
