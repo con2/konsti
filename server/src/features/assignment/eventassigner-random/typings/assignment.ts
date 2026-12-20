@@ -1,6 +1,6 @@
-import { id } from './id';
+import { id } from "./id";
 
 export interface AssignmentElement {
-	id: id;
-	assignment: id;
+  id: id;
+  assignment: id;
 }

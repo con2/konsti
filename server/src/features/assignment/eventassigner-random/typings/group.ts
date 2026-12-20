@@ -1,13 +1,13 @@
-import { id } from './id';
+import { id } from "./id";
 
 export interface Group {
-	id: id;
-	size: number;
-	pref: id[];
+  id: id;
+  size: number;
+  pref: id[];
 }
 
 export interface AssignedGroup {
-	id: id;
-	size?: number;
-	assignment: id;
+  id: id;
+  size?: number;
+  assignment: id;
 }

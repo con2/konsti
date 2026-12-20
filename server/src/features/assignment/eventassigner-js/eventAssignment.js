@@ -1,27 +1,31 @@
-import { checkInput } from './checkInput'
 // eslint-disable-next-line import/named
-import { checkAssignment } from './checkAssignment'
+import { checkAssignment } from "./checkAssignment";
+import { checkInput } from "./checkInput";
 // eslint-disable-next-line import/named
-import { padgOpt } from './padg'
+import { padgOpt } from "./padg";
 
 function eventAssignment(input) {
   // check input
 
-  const inputCheck = checkInput(input)
+  const inputCheck = checkInput(input);
 
   if (inputCheck === 0) {
-    return 0
+    return 0;
   }
 
-  const assignment = padgOpt(input)
+  const assignment = padgOpt(input);
   // console.log(assignment)
-  const assignmentCheck = checkAssignment(assignment, input.events, input.groups)
+  const assignmentCheck = checkAssignment(
+    assignment,
+    input.events,
+    input.groups,
+  );
 
   if (assignmentCheck.result === 1) {
-    return assignment
+    return assignment;
   } else {
-    return assignmentCheck
+    return assignmentCheck;
   }
 }
 
-export { eventAssignment }
+export { eventAssignment };

@@ -1,4 +1,4 @@
 export interface CheckResult {
-	value: number;
-	msg: string;
+  value: number;
+  msg: string;
 }
