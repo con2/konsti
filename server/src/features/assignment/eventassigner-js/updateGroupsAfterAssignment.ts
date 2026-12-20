@@ -164,7 +164,10 @@ function updateGroupsAfterAssignment(
         groupIsInEvents = 1;
       }
     }
-    if (!groupIsInEvents) {
+    if (
+      !groupIsInEvents &&
+      !returnUnassignedGroups.includes(returnGroups[groupInd])
+    ) {
       returnUnassignedGroups.push(returnGroups[groupInd]);
     }
   }

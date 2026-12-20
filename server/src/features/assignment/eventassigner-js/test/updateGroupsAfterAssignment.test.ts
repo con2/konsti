@@ -145,3 +145,24 @@ it.each(["real", "phantomToReal"] as const)(
     ]);
   },
 );
+
+it("should not add a group to the unassigned groups twice", () => {
+  const assigned: Group = { id: "assigned", size: 1, pref: ["event"] };
+  const waiting: Group = { id: "waiting", size: 1, pref: ["event"] };
+
+  const { returnUnassignedGroups } = updateGroupsAfterAssignment(
+    [{ id: "event", min: 1, max: 1, groups: ["assigned"] }],
+    getPhantomEvents(),
+    [assigned, waiting],
+    [waiting] as unknown as UnassignedGroups,
+    [
+      { id: "assigned", assignment: "event" },
+      { id: "waiting", assignment: -1 },
+    ],
+    assigned,
+    "event",
+    "real",
+  );
+
+  expect(returnUnassignedGroups).toEqual([waiting]);
+});
