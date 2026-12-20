@@ -11,7 +11,7 @@ Konsti is used by conventions like [Ropecon](https://ropecon.fi), [Tracon](https
 ## Features
 
 - Direct sign-up (first-come-first-served)
-- Lottery sign-up using [eventassigner-js](https://github.com/Altesmi/eventassigner-js) and [eventassigner-random](https://github.com/Altesmi/eventassigner-random)
+- Lottery sign-up using the PADG and random assignment algorithms, originally published as [eventassigner-js](https://github.com/Altesmi/eventassigner-js) and [eventassigner-random](https://github.com/Altesmi/eventassigner-random)
   - Users can choose weighted preferences
   - Users can form groups to be assigned to the same program item
 
