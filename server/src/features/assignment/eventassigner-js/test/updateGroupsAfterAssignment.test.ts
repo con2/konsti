@@ -86,16 +86,11 @@ describe("#updateGroupsAfterAssignemnt", () => {
       runMode,
     );
 
-    it("should remove assigned groups from all other evets", () => {
-      const eventWhereShouldNotBe13InGroups = res.returnEvents.filter(
-        (e) => e.id === 53,
-      );
-      expect(eventWhereShouldNotBe13InGroups).not.toContain(13);
-      const anotherEvenetWhereShouldNotBe13InGroups = res.returnEvents.filter(
-        (e) => e.id === 1,
-      );
-      expect(anotherEvenetWhereShouldNotBe13InGroups).not.toContain(13);
-      expect(anotherEvenetWhereShouldNotBe13InGroups).not.toContain(14);
+    it("should remove assigned groups from all other events", () => {
+      const getGroupIds = (eventId: number) =>
+        res.returnEvents.find((e) => e.id === eventId)?.groups;
+      expect(getGroupIds(53)).toEqual([44]);
+      expect(getGroupIds(1)).toEqual([]);
     });
     it("should set id 100 to be an unassigned group", () => {
       const unAssignedGroup = res.returnUnassignedGroups.filter(
