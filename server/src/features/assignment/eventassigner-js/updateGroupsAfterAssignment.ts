@@ -1,14 +1,21 @@
+import {
+  Event,
+  Group,
+  PadgRandomAssignResult,
+  id,
+} from "server/types/assignmentTypes";
 import { countPlayersInEvent } from "./countPlayersInEvent";
+import { PhantomEvents, UnassignedGroups } from "./typings";
 
 function updateGroupsAfterAssignment(
-  events,
-  phantomEvents,
-  groups,
-  unassignedGroups,
-  assignment,
-  assignedGroup,
-  assignedEventId,
-  runmode,
+  events: readonly Event[],
+  phantomEvents: PhantomEvents,
+  groups: readonly Group[],
+  unassignedGroups: UnassignedGroups,
+  assignment: PadgRandomAssignResult[],
+  assignedGroup: Group,
+  assignedEventId: id,
+  runmode: "real" | "phantomToReal",
 ) {
   /* if there is a phantom event need to handle every group in the event
      otherwise it is enough to handle just the assigned group.
@@ -85,7 +92,8 @@ function updateGroupsAfterAssignment(
                 returnAssignment[assignmentInd].assignment ===
                 returnEvents[eventInd].id
               ) {
-                returnAssignment[assignmentInd] = -1;
+                returnAssignment[assignmentInd] =
+                  -1 as unknown as PadgRandomAssignResult;
               }
             }
           }
@@ -141,7 +149,8 @@ function updateGroupsAfterAssignment(
               returnAssignment[assignmentInd].assignment ===
               returnEvents[eventInd].id
             ) {
-              returnAssignment[assignmentInd] = -1;
+              returnAssignment[assignmentInd] =
+                -1 as unknown as PadgRandomAssignResult;
             }
           }
         }

@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { checkAssignment } from "../src/checkAssignment";
+import { checkAssignment } from "../checkAssignment";
 import {
   correctAssignment,
   correctInput,

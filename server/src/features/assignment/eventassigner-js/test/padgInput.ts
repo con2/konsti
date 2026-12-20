@@ -1,4 +1,12 @@
-const groups = [
+import {
+  Event,
+  Group,
+  ListItem,
+  PadgInput,
+  PadgUpdateLInput,
+} from "server/types/assignmentTypes";
+
+const groups: Group[] = [
   {
     id: 1,
     size: 2,
@@ -16,7 +24,7 @@ const groups = [
   },
 ];
 
-const events = [
+const events: Event[] = [
   {
     id: 1,
     min: 1,
@@ -37,7 +45,7 @@ const events = [
   },
 ];
 
-let L = [
+let L: ListItem[] = [
   {
     id: 1,
     size: 2,
@@ -84,12 +92,12 @@ L = L.sort((a, b) => {
   }
 });
 
-const updateL = (input) => input.list;
+const updateL = (input: PadgUpdateLInput) => input.list;
 
-const input = {
+const input: PadgInput = {
   groups,
   events,
   list: L,
   updateL,
 };
-module.exports = { input };
+export { input };

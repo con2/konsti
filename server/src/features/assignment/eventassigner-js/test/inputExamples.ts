@@ -1,3 +1,5 @@
+import { Group, ListItem } from "server/types/assignmentTypes";
+
 const inputWithOnlyL = { L: 0 };
 const inputWithOnlyEvents = { events: {} };
 const inputwithOnlyGroups = { groups: {} };
@@ -36,7 +38,7 @@ const inputWithoutGroups = {
       gain: 1,
     },
   ],
-  updateL(L, groups, gInd) {
+  updateL(L: ListItem[], groups: Group[], gInd: number) {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -141,7 +143,7 @@ const correctInput = {
       gain: 1,
     },
   ],
-  updateL(L, groups, gInd) {
+  updateL(L: ListItem[], groups: Group[], gInd: number) {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -197,7 +199,7 @@ const inputWithWrongPref = {
       gain: 1,
     },
   ],
-  updateL(L, groups, gInd) {
+  updateL(L: ListItem[], groups: Group[], gInd: number) {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -253,7 +255,7 @@ const inputWithWrongPrefId = {
       gain: 1,
     },
   ],
-  updateL(L, groups, gInd) {
+  updateL(L: ListItem[], groups: Group[], gInd: number) {
     let newL = L;
     if (groups[gInd].id === 1) {
       newL = L.filter((l) => l.gain === 0);
@@ -284,7 +286,7 @@ const wrongAssignment = [
   },
 ];
 
-module.exports = {
+export {
   inputWithDuplicateIdInEvents,
   inputWithNoMaxInEvents,
   inputWithNoMinInEvents,

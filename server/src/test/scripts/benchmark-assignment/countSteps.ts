@@ -65,7 +65,7 @@ const registerCounting = (): void => {
 export const loadCountedAlgorithms = async (): Promise<Algorithms> => {
   registerCounting();
   const padg = (await import(
-    markCounted(`${assignmentDir}eventassigner-js/eventAssignment.js`)
+    markCounted(`${assignmentDir}eventassigner-js/eventAssignment.ts`)
   )) as { eventAssignment: Algorithms["padg"] };
   const random = (await import(
     markCounted(`${assignmentDir}eventassigner-random/eventAssignment.ts`)

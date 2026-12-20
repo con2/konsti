@@ -1,6 +1,6 @@
 import { expect } from "chai";
 // eslint-disable-next-line import/named
-import { padgOpt } from "../src/padg";
+import { padgOpt } from "../padg";
 import { input } from "./padgInput";
 
 describe("#padg", () => {
