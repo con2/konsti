@@ -115,7 +115,7 @@ There is **no application-level rate limiting**. This is intentional:
 
 ## Assignment System
 
-Two lottery algorithms, PADG (preference-based) and random, under `server/src/features/assignment/`. `padg/` and `random/` build the input and read the result; the algorithms themselves are in `eventassigner-js/` and `eventassigner-random/`, moved in from the npm packages of the same names. Apart from formatting, and types added to the PADG one, they are still as published, so ESLint and knip skip both directories. The random one matches npm 0.3.2, which has a fix its GitHub repo never got. Assignment runs automatically on a cron schedule; admins can trigger manual runs as a backup. Users submit weighted preferences during sign-up windows defined per-event in `shared/config/`. The orchestrator (`run-assignment/`) cleans up invalid sign-ups before running (see below).
+Two lottery algorithms, PADG (preference-based) and random, under `server/src/features/assignment/`. `padg/` and `random/` build the input and read the result; the algorithms themselves are in `eventassigner-js/` and `eventassigner-random/`, moved in from the npm packages of the same names. They are still close to the published code, with types and a few bug fixes added to the PADG one, so ESLint and knip skip both directories. The random one matches npm 0.3.2, which has a fix its GitHub repo never got. Assignment runs automatically on a cron schedule; admins can trigger manual runs as a backup. Users submit weighted preferences during sign-up windows defined per-event in `shared/config/`. The orchestrator (`run-assignment/`) cleans up invalid sign-ups before running (see below).
 
 **The lottery for a start time runs once**, enforced at three scopes:
 

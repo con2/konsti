@@ -64,6 +64,7 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
     ) as UnassignedGroups;
     returnArray.countPlayers = () =>
       returnArray.reduce((total, group) => total + group.size, 0);
+    returnArray.removeGroup = unassignedGroups.removeGroup;
     return returnArray;
   };
   // MAIN LOOP STARTS HERE
@@ -140,7 +141,7 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
       }
       events[eventInd].groups.push(listElement.id);
 
-      unassignedGroups.removeGroup(listElement.id);
+      unassignedGroups = unassignedGroups.removeGroup(listElement.id);
       if (
         countPlayersInEvent(groups, events, listElement.event) >=
           events[eventInd].min &&
