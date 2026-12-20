@@ -75,9 +75,10 @@ const modifiedSince = (target: string, since: number): boolean => {
     return stat.mtimeMs >= since;
   }
   // The path is gone, so its own mtime can't answer. Removing an entry updates
-  // the parent directory, which carries the same evidence for a deletion
-  const parent = statSync(path.dirname(target), { throwIfNoEntry: false });
-  return parent !== undefined && parent.mtimeMs >= since;
+  // its directory, and when that is gone too, the nearest one left has the
+  // evidence
+  const parent = path.dirname(target);
+  return parent !== target && modifiedSince(parent, since);
 };
 
 export interface SessionScope {
@@ -96,8 +97,8 @@ export interface SessionScope {
 // through Bash (sed -i, a codegen script, rm, git checkout) are invisible to it.
 // Modification time closes that gap: anything changed at or after the session's
 // first transcript entry was touched during the session, whatever tool did it.
-// For a path that no longer exists, its parent directory's mtime carries the
-// same evidence, since removing an entry updates the directory.
+// For a path that no longer exists, the mtime of the nearest directory still
+// there carries the same evidence, since removing an entry updates it.
 export const getSessionScope = (
   transcriptPath: string | undefined,
   root: string,
