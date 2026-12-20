@@ -1,8 +1,8 @@
 import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
-  // netstat/taskkill are the E2E runners' Windows orphan-process cleanup
-  ignoreBinaries: ["netstat", "taskkill"],
+  // Part of the E2E runners' Windows orphan-process cleanup
+  ignoreBinaries: ["netstat"],
   ignoreDependencies: [
     // Invoked as `npx c8 report` inside scripts/runE2eCoverage.ts
     "c8",
@@ -16,7 +16,6 @@ const config: KnipConfig = {
   ignore: [
     ".stylelintrc.ts",
     "playwright/playwright.config.ts",
-    "server/src/test/scripts/removeInvalidProgramItems.ts",
     "server/src/types/declarations/eventassigner-js.ts",
     ".claude/hooks/*.ts",
   ],
@@ -30,12 +29,6 @@ const config: KnipConfig = {
   workspaces: {
     ".": {
       entry: ["shared/config/past-events/*.ts"],
-    },
-    "client/": {
-      entry: ["src/index.tsx"],
-    },
-    "server/": {
-      entry: ["src/index.ts"],
     },
   },
 };
