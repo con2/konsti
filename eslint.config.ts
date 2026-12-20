@@ -213,8 +213,6 @@ export default defineConfig([
     "**/coverage/**",
     "**/front/**",
     "**/build/**",
-    // Moved in unchanged from the npm packages of the same names, not yet cleaned up
-    "server/src/features/assignment/eventassigner-*/**",
   ]),
 
   // ** Default **
