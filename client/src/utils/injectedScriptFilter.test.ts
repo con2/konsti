@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { config } from "shared/config";
-import { sentryApplicationKeyPrefix } from "shared/config/sentryConfig";
+import {
+  sentryApplicationKeyPrefix,
+  sentryConfig,
+} from "shared/config/sentryConfig";
 import { isBundleStamped } from "client/utils/injectedScriptFilter";
 
 const metadataGlobal = globalThis as typeof globalThis & {
   _sentryModuleMetadata?: Record<string, Record<string, unknown>>;
 };
 
-const appKeyProperty = `${sentryApplicationKeyPrefix}${config.sentry().applicationKey}`;
+const appKeyProperty = `${sentryApplicationKeyPrefix}${sentryConfig.get().applicationKey}`;
 
 // The build keys the store by the stack it captured at chunk load, which nothing
 // reads here - only the value it points at decides the answer

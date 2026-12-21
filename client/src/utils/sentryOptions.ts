@@ -2,8 +2,7 @@ import {
   type BrowserOptions,
   thirdPartyErrorFilterIntegration,
 } from "@sentry/react";
-import { config } from "shared/config";
-import { sentryDataCollection } from "shared/config/sentryConfig";
+import { sentryConfig, sentryDataCollection } from "shared/config/sentryConfig";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import {
   injectedScriptFilterOptions,
@@ -17,7 +16,7 @@ const getDsn = (): string | undefined => {
     case "staging":
       return "https://446b1c1e5b3048c4bb00b19b74aa55e6@o1321706.ingest.sentry.io/6578391";
     case "development":
-      return config.sentry().enableSentryInDev
+      return sentryConfig.get().enableSentryInDev
         ? "https://1fb97a74de6a44e3b16e8d29aeec3363@o1321706.ingest.sentry.io/6579491"
         : undefined;
     default:
@@ -44,7 +43,7 @@ export const getSentryOptions = (): BrowserOptions => {
     normalizeDepth: 10,
     environment: process.env.SETTINGS,
     tunnel: ApiEndpoint.SENTRY_TUNNEL,
-    maxValueLength: config.sentry().maxValueLength,
+    maxValueLength: sentryConfig.get().maxValueLength,
     dataCollection: sentryDataCollection,
     // A captured non-Error has no stack of its own, and a synthetic one would group it by call site
     attachStacktrace: false,

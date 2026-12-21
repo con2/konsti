@@ -109,7 +109,7 @@ export default defineConfig(({ mode, command }) => {
   const enableSentryUpload =
     Boolean(sentryAuthToken) &&
     Boolean(sentryProject) &&
-    (mode !== "development" || sentryConfig.enableSentryInDev);
+    (mode !== "development" || sentryConfig.get().enableSentryInDev);
 
   return {
     root: import.meta.dirname,
@@ -218,7 +218,7 @@ export default defineConfig(({ mode, command }) => {
           org: "konsti",
           project: sentryProject,
           authToken: sentryAuthToken,
-          applicationKey: sentryConfig.applicationKey,
+          applicationKey: sentryConfig.get().applicationKey,
           release: {
             // The raw build-arg rather than the appVersion placeholder, so
             // dev-mode uploads don't create a release named after the fallback.
