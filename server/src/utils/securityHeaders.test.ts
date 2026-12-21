@@ -3,6 +3,7 @@ import { Server } from "node:http";
 import request from "supertest";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
+import { stubDeployedSettings } from "server/test/utils/stubDeployedSettings";
 import { closeServer, startServer } from "server/utils/server";
 
 // upgrade-insecure-requests rewrites every subresource URL to https. That is
@@ -14,8 +15,14 @@ let server: Server | undefined;
 
 // Returns the header rather than defaulting a missing one to "", which would
 // let a CSP that disappeared entirely satisfy every negative assertion below
-const getCspFor = async (settings: string): Promise<string> => {
-  vi.stubEnv("SETTINGS", settings);
+const getCspFor = async (
+  settings: "production" | "staging" | "development" | "ci",
+): Promise<string> => {
+  if (settings === "production" || settings === "staging") {
+    stubDeployedSettings(settings);
+  } else {
+    vi.stubEnv("SETTINGS", settings);
+  }
   server = await startServer({
     dbConnString: globalThis.__MONGO_URI__,
     dbName: randomUUID(),
@@ -37,14 +44,14 @@ afterEach(async () => {
 });
 
 describe("Content-Security-Policy", () => {
-  test.each(["production", "staging"])(
+  test.each(["production", "staging"] as const)(
     "upgrades insecure requests in the TLS-served %s profile",
     async (settings) => {
       expect(await getCspFor(settings)).toContain("upgrade-insecure-requests");
     },
   );
 
-  test.each(["development", "ci"])(
+  test.each(["development", "ci"] as const)(
     "does not upgrade insecure requests in the http-served %s profile",
     async (settings) => {
       expect(await getCspFor(settings)).not.toContain(

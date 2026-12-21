@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { ApiDevEndpoint } from "shared/constants/apiEndpoints";
+import { stubDeployedSettings } from "server/test/utils/stubDeployedSettings";
 import { startTestServer, stopTestServer } from "server/test/utils/testServer";
 
 afterEach(() => {
@@ -11,7 +12,7 @@ afterEach(() => {
 
 describe(`POST ${ApiDevEndpoint.POPULATE_DB}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
@@ -25,7 +26,7 @@ describe(`POST ${ApiDevEndpoint.POPULATE_DB}`, () => {
 
 describe(`POST ${ApiDevEndpoint.CLEAR_DB}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
@@ -39,7 +40,7 @@ describe(`POST ${ApiDevEndpoint.CLEAR_DB}`, () => {
 
 describe(`POST ${ApiDevEndpoint.ADD_PROGRAM_ITEMS}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
@@ -55,7 +56,7 @@ describe(`POST ${ApiDevEndpoint.ADD_PROGRAM_ITEMS}`, () => {
 
 describe(`POST ${ApiDevEndpoint.ADD_SERIALS}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
@@ -70,7 +71,7 @@ describe(`POST ${ApiDevEndpoint.ADD_SERIALS}`, () => {
     // Match the real staging pod: k8s deployments always run with
     // NODE_ENV=production and only SETTINGS distinguishes staging
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("SETTINGS", "staging");
+    stubDeployedSettings("staging");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {

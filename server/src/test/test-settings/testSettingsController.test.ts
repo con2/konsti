@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { ApiDevEndpoint } from "shared/constants/apiEndpoints";
 import { TestSettings } from "shared/test-types/models/testSettings";
+import { stubDeployedSettings } from "server/test/utils/stubDeployedSettings";
 import { startTestServer, stopTestServer } from "server/test/utils/testServer";
 
 afterEach(() => {
@@ -11,7 +12,7 @@ afterEach(() => {
 
 describe(`GET ${ApiDevEndpoint.TEST_SETTINGS}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
@@ -42,7 +43,7 @@ describe(`GET ${ApiDevEndpoint.TEST_SETTINGS}`, () => {
 
 describe(`POST ${ApiDevEndpoint.TEST_SETTINGS}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
