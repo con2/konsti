@@ -8,6 +8,7 @@ import { getServerEnv } from "server/config/serverEnv";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { saveSerials } from "server/features/serial/serialRepository";
 import { runGenerators } from "server/test/test-data-generation/runGenerators";
+import { setTestEventConfig } from "server/test/test-event-config/testEventConfig";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { cleanupDatabase } from "server/utils/cleanupDatabase";
 
@@ -19,6 +20,8 @@ export const postPopulateDb = async (
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Data creation not allowed in production");
   }
+
+  setTestEventConfig({});
 
   const {
     clean,
@@ -55,6 +58,7 @@ export const postClearDb = async (
     throw new Error("Data creation not allowed in production");
   }
 
+  setTestEventConfig({});
   await cleanupDatabase();
   return res.sendStatus(200);
 };

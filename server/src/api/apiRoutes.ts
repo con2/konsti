@@ -10,6 +10,7 @@ import {
   PostAddSerialsRequestSchema,
   PostEmailTestRequestSchema,
 } from "shared/test-types/api/testData";
+import { TestEventConfigSchema } from "shared/test-types/api/testEventConfig";
 import { PostTestSettingsRequestSchema } from "shared/test-types/api/testSettings";
 import { PostAssignmentRequestSchema } from "shared/types/api/assignment";
 import { PostEventLogIsSeenRequestSchema } from "shared/types/api/eventLog";
@@ -107,6 +108,7 @@ import {
   postClearDb,
   postPopulateDb,
 } from "server/test/test-data-generation/testDataController";
+import { postTestEventConfig } from "server/test/test-event-config/testEventConfigController";
 import {
   getTestSettings,
   postTestSettings,
@@ -301,6 +303,11 @@ if (SETTINGS === "development" || SETTINGS === "ci") {
     postPopulateDb,
   );
   apiRoutes.post(ApiDevEndpoint.CLEAR_DB, postClearDb);
+  apiRoutes.post(
+    ApiDevEndpoint.TEST_EVENT_CONFIG,
+    validateBody(TestEventConfigSchema),
+    postTestEventConfig,
+  );
   apiRoutes.post(
     ApiDevEndpoint.ADD_PROGRAM_ITEMS,
     validateBody(PostAddProgramItemsRequestSchema),

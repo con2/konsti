@@ -28,6 +28,7 @@ export enum ApiEndpoint {
 
 export enum ApiDevEndpoint {
   TEST_SETTINGS = "/api/test-settings",
+  TEST_EVENT_CONFIG = "/api/test-event-config",
   POPULATE_DB = "/api/populate-db",
   CLEAR_DB = "/api/clear-db",
   ADD_PROGRAM_ITEMS = "/api/add-program-item",

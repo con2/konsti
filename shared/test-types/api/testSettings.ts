@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TestEventConfigJson } from "shared/test-types/api/testEventConfig";
 import {
   TestSettings,
   TestSettingsSchema,
@@ -28,6 +29,7 @@ export type PostTestSettingsResponse =
 
 interface GetTestSettingsResult extends ApiResult {
   testSettings: TestSettings;
+  eventConfig: TestEventConfigJson;
 }
 
 interface GetTestSettingsError extends ApiError {
