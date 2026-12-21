@@ -75,7 +75,7 @@ Intentional divergences from the standard chain:
 Dev-only test endpoints are gated in two tiers:
 
 - **`postTestSettings` / `getTestSettings`, `postAddSerials`** — registered in `development`, `ci`, **and `staging`**: the staging client calls `GET /api/test-settings` on app load (before login) to read the time-mocking override (removing it from staging breaks the SPA bootstrap), and `postAddSerials` backs the client's test-widget "Generate code" button, which is used in staging too.
-- **`postPopulateDb`, `postClearDb`, `postAddProgramItems`, `postWriteCoverage`** — registered only in `development` and `ci`. The first three are destructive (DB wipe/repopulate, fixture generation) and have no use in staging; `postWriteCoverage` (`server/src/test/coverage/coverageController.ts`) flushes V8 coverage to `NODE_V8_COVERAGE` for the combined-coverage flow (`yarn coverage`, see the root CLAUDE.md).
+- **`postPopulateDb`, `postClearDb`, `postAddProgramItems`, `postTestEventConfig`, `postWriteCoverage`** — registered only in `development` and `ci`. `postTestEventConfig` (`server/src/test/test-event-config/`) replaces the server's event config override for the E2E specs; `GET /api/test-settings` returns it so the client applies the same one, and seeding or clearing the database resets it. The first three are destructive (DB wipe/repopulate, fixture generation) and have no use in staging; `postWriteCoverage` (`server/src/test/coverage/coverageController.ts`) flushes V8 coverage to `NODE_V8_COVERAGE` for the combined-coverage flow (`yarn coverage`, see the root CLAUDE.md).
 
 Both tiers stay out of `production` and have a belt-and-braces guard inside the handler. The guard variable matters: k8s pods always run with `NODE_ENV=production` and only `SETTINGS` distinguishes staging from production, so the staging-exposed `postAddSerials` guards on `SETTINGS === "production"`, while the development/ci-only handlers guard on `NODE_ENV === "production"` (which correctly also blocks staging).
 
@@ -315,7 +315,7 @@ Non-obvious invariants when analysing the dumps:
 
 ## Testing
 
-Vitest with `mongodb-memory-server`. `src/test/globalSetup.ts` spins up the in-memory Mongo (port `47233`; under mutation testing, where each worker runs its own vitest, `47234` plus the worker's id, so a run doesn't collide with ordinary tests; Stryker gives a restarted worker a new id, so the ports climb over a run with many timeouts); `src/test/setupTests.ts` mocks the logger, stubs the event config to a fixed test time, and exposes the connection string as `globalThis.__MONGO_URI__`. Mock fixtures live in `src/test/mock-data/`; shared fixtures like `testProgramItem` come from `shared/tests/`.
+Vitest with `mongodb-memory-server`. `src/test/globalSetup.ts` spins up the in-memory Mongo (port `47233`; under mutation testing, where each worker runs its own vitest, `47234` plus the worker's id, so a run doesn't collide with ordinary tests; Stryker gives a restarted worker a new id, so the ports climb over a run with many timeouts); `src/test/setupTests.ts` mocks the logger, resets every config override before each test and sets the event config to a fixed test time, and exposes the connection string as `globalThis.__MONGO_URI__`. Mock fixtures live in `src/test/mock-data/`; shared fixtures like `testProgramItem` come from `shared/tests/`.
 
 **Prefer controller (integration) tests for cross-cutting behavior.** Whenever a behavior is observable through an endpoint — auth/role gating, request validation, concurrency guards, or the full request→service→DB effect — test it in the feature's `*Controller.test.ts` via `supertest` so it exercises the whole HTTP→service→DB path, rather than calling the service function directly. Reserve narrower unit tests for logic that isn't reachable (or is awkward to drive) through the endpoint.
 
@@ -353,7 +353,7 @@ const response = await request(server)
 - **`useCronTestServer()`** (`cronTestServer.ts`) - the cron tests' setup: a server on a fresh database per test, the clock frozen at `cronTestTime`, and this instance recorded as the latest started one so the cronjobs' instance check passes. Each file still declares its own `vi.mock`s, which are hoisted per file.
 - **`runWithFakeTimers(run)`** — runs an operation under fake timers and fires every timer it schedules, so a retry delay costs no wall-clock time. The operation has to schedule its first timer before awaiting anything real: the timers are fired once, and one scheduled after that never fires.
 - **`findSignupsByProgramItem()`** — every stored direct sign-up keyed by program item, read once per test for checking a run's outcome rather than one query per program item.
-- **`shared/tests/mockParentStartTime`** — puts a program item into a batch lotteried at a parent's start time, alongside any other event config override the test needs. It spreads the current `eventConfig.get()`, so it composes with the `setupTests.ts` baseline and with earlier batches.
+- **`shared/tests/mockParentStartTime`** — puts a program item into a batch lotteried at a parent's start time, alongside any other event config override the test needs. It adds to the current override, so it composes with the `setupTests.ts` baseline and with earlier batches.
 
 ### Mutation testing
 
