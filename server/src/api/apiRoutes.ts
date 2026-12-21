@@ -43,6 +43,7 @@ import {
   PostUserRequestSchema,
 } from "shared/types/api/users";
 import { UserGroup } from "shared/types/models/user";
+import { getServerEnv } from "server/config/serverEnv";
 import { postEmailTest } from "server/features/admin/emailTestController";
 import { postAssignment } from "server/features/assignment/assignmentController";
 import {
@@ -275,11 +276,9 @@ apiRoutes.delete(
 
 // test-settings is also exposed in staging because the staging client uses it
 // to override "now" for time-dependent flows (loadData calls it before login)
-if (
-  process.env.SETTINGS === "development" ||
-  process.env.SETTINGS === "ci" ||
-  process.env.SETTINGS === "staging"
-) {
+const { NODE_ENV, SETTINGS } = getServerEnv();
+
+if (SETTINGS === "development" || SETTINGS === "ci" || SETTINGS === "staging") {
   apiRoutes.post(
     ApiDevEndpoint.TEST_SETTINGS,
     validateBody(PostTestSettingsRequestSchema),
@@ -295,7 +294,7 @@ if (
 
 // Destructive dev tools (DB wipe/repopulate, fixture generation) stay out of
 // staging where they could be reached by anyone
-if (process.env.SETTINGS === "development" || process.env.SETTINGS === "ci") {
+if (SETTINGS === "development" || SETTINGS === "ci") {
   apiRoutes.post(
     ApiDevEndpoint.POPULATE_DB,
     validateBody(PopulateDbOptionsSchema),
@@ -324,7 +323,7 @@ apiRoutes.post(
 );
 apiRoutes.post(AuthEndpoint.KOMPASSI_LOGOUT, postKompassiLogoutRedirect);
 
-if (process.env.NODE_ENV === "development") {
+if (NODE_ENV === "development") {
   /* Kompassi login test routes */
   apiRoutes.get("/oidc/authorize/", getKompassiLoginMockRedirect);
   apiRoutes.post("/oidc/token/", getKompassiLoginMockToken);

@@ -12,6 +12,7 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { getServerEnv } from "server/config/serverEnv";
 import {
   KompassiTokenErrorSchema,
   KompassiTokens,
@@ -37,23 +38,21 @@ import { getJWT } from "server/utils/jwt";
 import { logger } from "server/utils/logger";
 
 export const getBaseUrl = (): string => {
+  const { SETTINGS, KOMPASSI_BASE_URL, PORT_OFFSET } = getServerEnv();
   const baseUrl =
-    process.env.SETTINGS === "ci"
-      ? "http://localhost:5000"
-      : (process.env.KOMPASSI_BASE_URL ?? "https://kompassi.eu");
+    SETTINGS === "ci" ? "http://localhost:5000" : KOMPASSI_BASE_URL;
   // The e2e Kompassi mock is served by this same backend on the default port
   // 5000. When PORT_OFFSET runs an instance on a shifted port, follow it so the
   // instance hits its own mock instead of another instance's port 5000. Real
   // Kompassi URLs (dev.kompassi.eu etc.) are left untouched.
-  const portOffset = Number(process.env.PORT_OFFSET) || 0;
-  if (portOffset > 0 && baseUrl === "http://localhost:5000") {
-    return `http://localhost:${5000 + portOffset}`;
+  if (PORT_OFFSET > 0 && baseUrl === "http://localhost:5000") {
+    return `http://localhost:${5000 + PORT_OFFSET}`;
   }
   return baseUrl;
 };
 
-export const clientId = process.env.KOMPASSI_CLIENT_ID ?? "";
-const clientSecret = process.env.KOMPASSI_CLIENT_SECRET ?? "";
+export const clientId = getServerEnv().KOMPASSI_CLIENT_ID;
+const clientSecret = getServerEnv().KOMPASSI_CLIENT_SECRET;
 const accessGroups = new Set(["users"]);
 
 const getKompassiTokens = async (

@@ -9,6 +9,7 @@ import { apiRoutes } from "server/api/apiRoutes";
 import { healthRoutes } from "server/api/healthRoutes";
 import { sentryRoutes } from "server/api/sentryRoutes";
 import { serverConfig } from "server/config/serverConfig";
+import { getServerEnv } from "server/config/serverEnv";
 import { db } from "server/db/mongodb";
 import { allowCORS } from "server/middleware/cors";
 import { wwwRedirect } from "server/middleware/wwwRedirect";
@@ -49,8 +50,8 @@ export const startServer = async ({
   // breaks the page outright: WebKit applies the upgrade to loopback origins
   // too (Chromium exempts them), so every chunk fails the TLS handshake and
   // nothing renders.
-  const servedOverTls =
-    process.env.SETTINGS === "production" || process.env.SETTINGS === "staging";
+  const { NODE_ENV, SETTINGS, PORT } = getServerEnv();
+  const servedOverTls = SETTINGS === "production" || SETTINGS === "staging";
 
   app.use(
     helmet({
@@ -65,7 +66,7 @@ export const startServer = async ({
     }),
   );
 
-  if (process.env.NODE_ENV === "development") {
+  if (NODE_ENV === "development") {
     // Kompassi mock service requires content type application/x-www-form-urlencoded
     app.use(express.urlencoded({ extended: true }));
   }
@@ -202,7 +203,7 @@ export const startServer = async ({
 
   const server = http.createServer(app);
 
-  const runningServer = server.listen(port ?? process.env.PORT);
+  const runningServer = server.listen(port ?? PORT);
 
   try {
     await once(runningServer, "listening");

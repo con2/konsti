@@ -1,6 +1,7 @@
 import { Server } from "node:http";
 import { flush } from "@sentry/node";
 import { serverConfig } from "server/config/serverConfig";
+import { getServerEnv } from "server/config/serverEnv";
 import { EmailSender } from "server/features/notifications/email";
 import { startCronJobs } from "server/utils/cron";
 import { logger } from "server/utils/logger";
@@ -66,8 +67,9 @@ const handleShutdown = async (
 };
 
 const init = async (): Promise<void> => {
-  if (typeof process.env.NODE_ENV === "string") {
-    logger.info(`Node environment: ${process.env.NODE_ENV}`);
+  const { NODE_ENV } = getServerEnv();
+  if (NODE_ENV) {
+    logger.info(`Node environment: ${NODE_ENV}`);
   } else {
     // eslint-disable-next-line no-restricted-syntax -- Server startup
     throw new TypeError("Node environment NODE_ENV missing");
