@@ -40,8 +40,7 @@ let server: Server;
 
 beforeEach(async () => {
   // Sign-up start defaults to 'eventStartTime' if before
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     eventStartTime: subMinutes(
       new Date(testProgramItem.startTime),
       eventConfig.get().preSignupStart,

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { afterAll, beforeEach, vi } from "vitest";
 import { eventConfig } from "shared/config/eventConfig";
 import { RemoveLotterySignupsStrategy } from "shared/config/eventConfigTypes";
+import { sentryConfig } from "shared/config/sentryConfig";
 import { ProgramType } from "shared/types/models/programItem";
 import { serverConfig } from "server/config/serverConfig";
 import { mongoDbPort } from "server/test/globalSetup";
@@ -56,9 +57,11 @@ afterAll(async () => {
   }
 });
 
-const stubEventConfig = (): void => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+const resetConfigs = (): void => {
+  serverConfig.reset();
+  sentryConfig.reset();
+  eventConfig.reset();
+  eventConfig.override({
     eventStartTime: "2023-07-28T12:00:00Z", // Fri 15:00 GMT+3
     directSignupAlwaysOpenIds: ["1234"],
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG, ProgramType.LARP],
@@ -66,8 +69,7 @@ const stubEventConfig = (): void => {
   });
 };
 
-// Stub once here so test files reading the event config while they are imported get the
-// test values, and again before each test because files resetting or restoring their own
-// mocks would otherwise drop the stub and fall back to the live event config
-stubEventConfig();
-beforeEach(stubEventConfig);
+// Once here so test files reading the event config while they are imported get the test
+// values, and again before each test so no test's overrides reach the next one
+resetConfigs();
+beforeEach(resetConfigs);

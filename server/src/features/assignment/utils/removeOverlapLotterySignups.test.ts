@@ -40,8 +40,7 @@ afterEach(async () => {
 });
 
 test("should remove overlapping lottery sign-ups from user", async () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.OVERLAP,
   });
 
@@ -179,8 +178,7 @@ test("should remove overlapping lottery sign-ups from user", async () => {
 test("should remove all upcoming lottery sign-ups from user", async () => {
   const timeNow = new Date(testProgramItem.startTime).toISOString();
 
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.ALL_UPCOMING,
   });
 
@@ -317,8 +315,7 @@ test("should remove all upcoming lottery sign-ups from user", async () => {
 test("should not remove upcoming lottery sign-ups when strategy is NONE", async () => {
   const timeNow = new Date(testProgramItem.startTime).toISOString();
 
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.NONE,
   });
 
@@ -396,8 +393,7 @@ test("should not remove upcoming lottery sign-ups when strategy is NONE", async 
 test("should not remove an upcoming lottery sign-up whose lottery has already run", async () => {
   const timeNow = new Date(testProgramItem.startTime).toISOString();
 
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.ALL_UPCOMING,
   });
 
@@ -549,8 +545,7 @@ test("should not remove upcoming lottery sign-up with past parent startTime", as
 });
 
 test("should not remove an overlapping lottery sign-up whose lottery has already run", async () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.OVERLAP,
   });
 
@@ -660,8 +655,7 @@ test("should keep a winner's lottery sign-up for another program item in the sam
 });
 
 test("should not remove an overlapping lottery sign-up for a program item passed over for the lottery", async () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     removeLotterySignupsStrategy: RemoveLotterySignupsStrategy.OVERLAP,
   });
 

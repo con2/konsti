@@ -71,8 +71,7 @@ const postDirectSignupAs = async (user: MockUser): Promise<Test> => {
 
 beforeEach(async () => {
   // Sign-up start defaults to 'eventStartTime' if before
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     eventStartTime: subMinutes(
       new Date(testProgramItem.startTime),
       eventConfig.get().preSignupStart,
@@ -460,8 +459,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
   test("should redact the attendees of a hidden participant list in the direct sign-up response", async () => {
     vi.setSystemTime(testProgramItem.startTime);
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       hideParticipantListProgramTypes: [testProgramItem.programType],
     });
 
@@ -491,8 +489,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
       1,
     ).toISOString();
 
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       eventStartTime: subMinutes(
         new Date(testProgramItem.startTime),
         eventConfig.get().preSignupStart,
@@ -699,8 +696,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     // one the lottery allocates - taking a spot in it settles the user for that start time
     // without ending the group's other slots
     // directSignupAlwaysOpenIds makes the program item 'sign-up always open'
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       directSignupAlwaysOpenIds: [testProgramItem.programItemId],
     });
     vi.setSystemTime(testProgramItem.startTime);
@@ -887,8 +883,7 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
   test("should redact the remaining attendees of a hidden participant list after a cancellation", async () => {
     vi.setSystemTime(testProgramItem.startTime);
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       hideParticipantListProgramTypes: [testProgramItem.programType],
     });
 

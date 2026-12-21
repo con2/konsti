@@ -75,8 +75,7 @@ test("leaves a batched lottery sign-up out of the run for the own start time", (
 });
 
 test("falls back to the own start time when the parent has no override", () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     startTimesByParentIds: new Map(),
   });
   const signup = lotterySignupFor(testProgramItem.programItemId);

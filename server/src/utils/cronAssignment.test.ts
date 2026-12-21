@@ -188,13 +188,11 @@ describe("Assignment cronjob", () => {
     };
 
     beforeEach(() => {
-      vi.spyOn(eventConfig, "get").mockReturnValue({
-        ...eventConfig.get(),
+      eventConfig.override({
         phaseGap,
       });
       // The real clock, which is the one that moves on between attempts
-      vi.spyOn(serverConfig, "get").mockReturnValue({
-        ...serverConfig.get(),
+      serverConfig.override({
         useTestTime: false,
         autoAssignDelay: 0,
         useLocalProgramFile: true,
@@ -483,12 +481,10 @@ describe("Assignment cronjob with the cronjobs registered", () => {
   const nextNewYear = "0 0 1 1 *";
 
   test("should give up an assignment retry when the next program update is due", async () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       phaseGap: 15,
     });
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       useTestTime: false,
       autoAssignDelay: 0,
       autoUpdateProgramEnabled: true,
@@ -513,8 +509,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
   });
 
   test("should give up its start time when cronjobs stop during an attempt, and release its lock", async () => {
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       autoUpdateProgramEnabled: false,
       autoAssignAttendeesEnabled: true,
       autoAssignInterval: nextNewYear,
@@ -537,8 +532,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
   });
 
   test("should let a shutdown wait for a lottery tick in flight", async () => {
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       autoUpdateProgramEnabled: false,
       autoAssignAttendeesEnabled: true,
       autoAssignInterval: nextNewYear,
@@ -580,8 +574,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
   });
 
   test("should stop waiting for a stuck lottery tick once the time limit passes", async () => {
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       autoUpdateProgramEnabled: false,
       autoAssignAttendeesEnabled: true,
       autoAssignInterval: nextNewYear,
@@ -635,8 +628,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
   });
 
   test("should abandon an assignment retry when cronjobs are stopped during its delay", async () => {
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       autoUpdateProgramEnabled: false,
       autoAssignAttendeesEnabled: true,
       autoAssignInterval: nextNewYear,

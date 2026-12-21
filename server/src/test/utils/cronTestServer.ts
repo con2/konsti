@@ -25,13 +25,11 @@ export const useCronTestServer = (): void => {
   });
 
   beforeEach(async () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       eventName: EventName.TRACON,
       eventYear: "2024",
     });
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       useLocalProgramFile: true,
       localKompassiFile: "program-ropecon-2025.json",
     });

@@ -148,8 +148,7 @@ describe("getVisibleProgramItems", () => {
   beforeEach(() => {
     // Make the main event program visible so the time-based phase filter is a
     // no-op, isolating the tag/fullness filters under test
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       mainEventProgramVisibleTime: null,
     });
   });

@@ -145,8 +145,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   });
 
   test("should not return direct sign-up users for hideParticipantListProgramTypes", async () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       hideParticipantListProgramTypes: [ProgramType.FLEAMARKET],
     });
 
@@ -284,8 +283,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
 describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   beforeEach(() => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       eventName: EventName.ROPECON,
     });
   });

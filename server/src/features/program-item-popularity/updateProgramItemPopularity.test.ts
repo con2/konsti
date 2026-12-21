@@ -99,8 +99,7 @@ test("Should update program item popularity", async () => {
 });
 
 test("Should only update program item popularity of upcoming program items", async () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 

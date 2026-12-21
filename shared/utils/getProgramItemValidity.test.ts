@@ -67,8 +67,7 @@ test("maxAttendance 0 is valid when sign-up is not handled by Konsti", () => {
 });
 
 test("maxAttendance 0 is valid when program item is excluded from Konsti sign-up", () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     noKonstiSignupIds: [testProgramItem.programItemId],
   });
 
@@ -180,8 +179,7 @@ describe("Program item starting at half hour", () => {
       invalid: true,
     },
   ])("$case", ({ programItem, eventConfig: overrides, invalid }) => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       ...overrides,
     });
 

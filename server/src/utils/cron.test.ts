@@ -19,8 +19,7 @@ describe("Cronjob registration", () => {
   const nextNewYear = "0 0 1 1 *";
 
   test("should start enabled cronjobs and stop them", async () => {
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       autoUpdateProgramEnabled: true,
       autoAssignAttendeesEnabled: true,
       programUpdateInterval: nextNewYear,
@@ -48,8 +47,7 @@ describe("Cronjob registration", () => {
   });
 
   test("should not start cronjobs disabled in config", async () => {
-    vi.spyOn(serverConfig, "get").mockReturnValue({
-      ...serverConfig.get(),
+    serverConfig.override({
       autoUpdateProgramEnabled: false,
       autoAssignAttendeesEnabled: false,
     });
