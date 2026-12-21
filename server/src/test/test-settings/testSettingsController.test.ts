@@ -34,6 +34,7 @@ describe(`GET ${ApiDevEndpoint.TEST_SETTINGS}`, () => {
         status: "success",
         message: "Getting test settings success",
         testSettings: { testTime: null },
+        eventConfig: {},
       });
     } finally {
       await stopTestServer(server);

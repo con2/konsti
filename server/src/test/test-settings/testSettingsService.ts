@@ -3,6 +3,7 @@ import {
   PostTestSettingsRequest,
   PostTestSettingsResponse,
 } from "shared/test-types/api/testSettings";
+import { getTestEventConfigJson } from "server/test/test-event-config/testEventConfig";
 import {
   findTestSettings,
   saveTestSettings,
@@ -22,6 +23,7 @@ export const fetchTestSettings = async (): Promise<GetTestSettingsResponse> => {
     message: "Getting test settings success",
     status: "success",
     testSettings: { testTime: responseResult.value.testTime },
+    eventConfig: getTestEventConfigJson(),
   };
 };
 
