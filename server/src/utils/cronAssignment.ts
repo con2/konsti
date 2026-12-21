@@ -8,6 +8,7 @@ import {
 } from "date-fns";
 import { config } from "shared/config";
 import { MongoDbError } from "shared/types/api/errors";
+import { serverConfig } from "server/config/serverConfig";
 import { runAssignment } from "server/features/assignment/run-assignment/runAssignment";
 import { getDynamicStartTime } from "server/features/assignment/utils/getDynamicStartTime";
 import {
@@ -208,7 +209,7 @@ const runAssignmentOnce = async (assignmentTime: string): Promise<boolean> => {
   const runAssignmentResult = await runAssignment({
     assignmentAlgorithm: config.event().assignmentAlgorithm,
     assignmentTime,
-    assignmentDelay: config.server().autoAssignDelay,
+    assignmentDelay: serverConfig.get().autoAssignDelay,
   });
   if (!runAssignmentResult.ok) {
     logger.warn(

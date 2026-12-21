@@ -2,9 +2,8 @@ import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
-import { ServerConfig } from "shared/config/serverConfig";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
+import { ServerConfig, serverConfig } from "server/config/serverConfig";
 import { logger } from "server/utils/logger";
 import { closeServer, startServer } from "server/utils/server";
 
@@ -13,8 +12,8 @@ let server: Server;
 const startServerWithConfig = async (
   overrides: Partial<ServerConfig>,
 ): Promise<Server> => {
-  vi.spyOn(config, "server").mockReturnValue({
-    ...config.server(),
+  vi.spyOn(serverConfig, "get").mockReturnValue({
+    ...serverConfig.get(),
     ...overrides,
   });
   return await startServer({

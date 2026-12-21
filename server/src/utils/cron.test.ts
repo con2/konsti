@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { findOrCreateSettings } from "server/features/settings/settingsRepository";
 import {
   cronTestTime,
@@ -19,8 +19,8 @@ describe("Cronjob registration", () => {
   const nextNewYear = "0 0 1 1 *";
 
   test("should start enabled cronjobs and stop them", async () => {
-    vi.spyOn(config, "server").mockReturnValue({
-      ...config.server(),
+    vi.spyOn(serverConfig, "get").mockReturnValue({
+      ...serverConfig.get(),
       autoUpdateProgramEnabled: true,
       autoAssignAttendeesEnabled: true,
       programUpdateInterval: nextNewYear,
@@ -48,8 +48,8 @@ describe("Cronjob registration", () => {
   });
 
   test("should not start cronjobs disabled in config", async () => {
-    vi.spyOn(config, "server").mockReturnValue({
-      ...config.server(),
+    vi.spyOn(serverConfig, "get").mockReturnValue({
+      ...serverConfig.get(),
       autoUpdateProgramEnabled: false,
       autoAssignAttendeesEnabled: false,
     });

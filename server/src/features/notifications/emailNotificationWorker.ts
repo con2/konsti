@@ -1,5 +1,5 @@
-import { config } from "shared/config";
 import { EMAIL_REGEX } from "shared/constants/validation";
+import { serverConfig } from "server/config/serverConfig";
 import { EmailSender } from "server/features/notifications/email";
 import { findProgramItemById } from "server/features/program-item/programItemRepository";
 import { findUserByUserId } from "server/features/user/userRepository";
@@ -81,7 +81,7 @@ async function generateEmail(
   email: string,
   notification: EmailNotification,
 ): Promise<EmailMessage | null> {
-  const fromAddress = config.server().emailSendFromAddress;
+  const fromAddress = serverConfig.get().emailSendFromAddress;
   switch (notification.type) {
     case NotificationTaskType.SEND_EMAIL_ACCEPTED:
       return generateAcceptedEmail(email, fromAddress, notification);

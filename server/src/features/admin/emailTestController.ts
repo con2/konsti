@@ -7,6 +7,7 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { serverConfig } from "server/config/serverConfig";
 import { getLotteriedSpan } from "server/features/assignment/utils/addAssignmentNotifications";
 import { EmailSender } from "server/features/notifications/email";
 import {
@@ -86,7 +87,7 @@ export const postEmailTest = async (
   const { email, notificationType, programId } = req.body;
 
   try {
-    const fromAddress = config.server().emailSendFromAddress;
+    const fromAddress = serverConfig.get().emailSendFromAddress;
 
     // A batched lottery decides several starting times at once and its rejection names the span
     // rather than one hour, so it has no single program item to be tested through. The parent

@@ -9,6 +9,7 @@ import {
 } from "shared/tests/testProgramItem";
 import { Tag } from "shared/types/models/programItem";
 import { User } from "shared/types/models/user";
+import { serverConfig } from "server/config/serverConfig";
 import {
   assignmentTime,
   getPreviousDirectSignup,
@@ -26,7 +27,7 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-const { firstSignupBonus, additionalFirstSignupBonus } = config.server();
+const { firstSignupBonus, additionalFirstSignupBonus } = serverConfig.get();
 
 const listFor = (
   attendeeGroups: User[][],

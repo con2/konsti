@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { logger } from "server/utils/logger";
 
 const connectToDb = async (
-  dbConnString: string = config.server().dbConnString,
-  dbName: string = config.server().dbName,
+  dbConnString: string = serverConfig.get().dbConnString,
+  dbName: string = serverConfig.get().dbName,
   { buildIndexes = true }: { buildIndexes?: boolean } = {},
 ): Promise<void> => {
   logger.info(`MongoDB: Connecting to DB ${dbName}`);

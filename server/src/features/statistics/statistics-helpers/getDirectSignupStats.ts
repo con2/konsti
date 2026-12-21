@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { config } from "shared/config";
 import { ProgramItem } from "shared/types/models/programItem";
+import { serverConfig } from "server/config/serverConfig";
 import { DirectSignupsForProgramItem } from "server/features/direct-signup/directSignupTypes";
 import {
   printDirectSignupFillTimes,
@@ -22,14 +22,14 @@ export const getDirectSignupStats = (event: string, year: number): void => {
 
   const directSignups = JSON.parse(
     fs.readFileSync(
-      `${config.server().statsDataDir}/${event}/${year}/direct-signups.json`,
+      `${serverConfig.get().statsDataDir}/${event}/${year}/direct-signups.json`,
       "utf8",
     ),
   ) as DirectSignupsForProgramItem[];
 
   const programItems = JSON.parse(
     fs.readFileSync(
-      `${config.server().statsDataDir}/${event}/${year}/program-items.json`,
+      `${serverConfig.get().statsDataDir}/${event}/${year}/program-items.json`,
       "utf8",
     ),
   ) as ProgramItem[];

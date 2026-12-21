@@ -1,5 +1,5 @@
 import { Cron } from "croner";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { autoAssignAttendees } from "server/utils/cronAssignment";
 import {
   addCronJob,
@@ -18,7 +18,7 @@ export const startCronJobs = async (): Promise<void> => {
     programUpdateInterval,
     autoAssignAttendeesEnabled,
     autoAssignInterval,
-  } = config.server();
+  } = serverConfig.get();
 
   resetCronJobsStopSignal();
 

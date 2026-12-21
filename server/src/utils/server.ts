@@ -5,10 +5,10 @@ import { flush } from "@sentry/node";
 import express, { NextFunction, Request, Response } from "express";
 import expressStaticGzip from "express-static-gzip";
 import helmet from "helmet";
-import { config } from "shared/config";
 import { apiRoutes } from "server/api/apiRoutes";
 import { healthRoutes } from "server/api/healthRoutes";
 import { sentryRoutes } from "server/api/sentryRoutes";
+import { serverConfig } from "server/config/serverConfig";
 import { db } from "server/db/mongodb";
 import { allowCORS } from "server/middleware/cors";
 import { wwwRedirect } from "server/middleware/wwwRedirect";
@@ -41,7 +41,7 @@ export const startServer = async ({
   const cspConnectSrc = [
     "'self'",
     "*.sentry.io",
-    ...config.server().allowedCorsOrigins,
+    ...serverConfig.get().allowedCorsOrigins,
   ];
 
   // Only the deployed profiles sit behind a TLS ingress. Everywhere else the
@@ -72,8 +72,8 @@ export const startServer = async ({
 
   // A cronjob-only instance serves no client traffic, but is still probed
   const serveIndexAndApi =
-    !config.server().onlyCronjobs ||
-    config.server().cronjobsAndBackendSameInstance;
+    !serverConfig.get().onlyCronjobs ||
+    serverConfig.get().cronjobsAndBackendSameInstance;
 
   app.use(healthRoutes);
 
@@ -142,7 +142,7 @@ export const startServer = async ({
   };
 
   if (serveIndexAndApi) {
-    if (config.server().bundleCompression) {
+    if (serverConfig.get().bundleCompression) {
       app.use(
         expressStaticGzip(staticPath, {
           enableBrotli: true,
@@ -231,8 +231,8 @@ export const closeServer = async (
   logger.info(`Received signal to terminate${signal ? `: ${signal}` : ""}`);
 
   const enableCronjobs =
-    config.server().onlyCronjobs ||
-    config.server().cronjobsAndBackendSameInstance;
+    serverConfig.get().onlyCronjobs ||
+    serverConfig.get().cronjobsAndBackendSameInstance;
 
   if (enableCronjobs) {
     stopCronJobs();

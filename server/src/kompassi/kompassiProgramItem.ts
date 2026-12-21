@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { safeEnumArray } from "server/utils/zodUtils";
 
 export enum KompassiKonstiProgramType {
@@ -153,7 +153,7 @@ export const KompassiProgramItemSchema = z.object({
   }),
   scheduleItems: z
     .array(ScheduleItemSchema)
-    .min(config.server().logMissingScheduleItems ? 1 : 0),
+    .min(serverConfig.get().logMissingScheduleItems ? 1 : 0),
 });
 
 export type KompassiProgramItem = z.infer<typeof KompassiProgramItemSchema>;

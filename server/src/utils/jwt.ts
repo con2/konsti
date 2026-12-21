@@ -1,7 +1,7 @@
 import jsonwebtoken from "jsonwebtoken";
-import { config } from "shared/config";
 import { UserGroup } from "shared/types/models/user";
 import { exhaustiveSwitchGuard } from "shared/utils/exhaustiveSwitchGuard";
+import { serverConfig } from "server/config/serverConfig";
 import { JWTBody, JWTBodySchema, JWTResponse } from "server/types/jwtTypes";
 import { logger } from "server/utils/logger";
 
@@ -96,13 +96,13 @@ export const decodeJWT = (jwt: string): JWTBody | null => {
 const getSecret = (userGroup: UserGroup): string => {
   switch (userGroup) {
     case UserGroup.ADMIN: {
-      return config.server().jwtSecretKeyAdmin;
+      return serverConfig.get().jwtSecretKeyAdmin;
     }
     case UserGroup.USER: {
-      return config.server().jwtSecretKey;
+      return serverConfig.get().jwtSecretKey;
     }
     case UserGroup.HELPER: {
-      return config.server().jwtSecretKeyHelp;
+      return serverConfig.get().jwtSecretKeyHelp;
     }
     default:
       return exhaustiveSwitchGuard(userGroup);

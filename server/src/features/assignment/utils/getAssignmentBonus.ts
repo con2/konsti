@@ -1,11 +1,11 @@
 import { partition, unique } from "remeda";
-import { config } from "shared/config";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
 import { EventLogAction } from "shared/types/models/eventLog";
 import { ProgramItem, State } from "shared/types/models/programItem";
 import { User } from "shared/types/models/user";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
 import { isSameTime } from "shared/utils/timeComparison";
+import { serverConfig } from "server/config/serverConfig";
 import { getStartingProgramItems } from "server/features/assignment/utils/getStartingProgramItems";
 import { DirectSignupsForProgramItem } from "server/features/direct-signup/directSignupTypes";
 
@@ -119,7 +119,9 @@ export const getAssignmentBonus = (
   const averagePreviousDirectSignups =
     groupMembersWithDirectSignups.length / attendeeGroup.length;
   const firstTimeBonus =
-    averagePreviousDirectSignups <= 0.5 ? config.server().firstSignupBonus : 0;
+    averagePreviousDirectSignups <= 0.5
+      ? serverConfig.get().firstSignupBonus
+      : 0;
 
   /** Additional first time bonus */
 
@@ -141,7 +143,7 @@ export const getAssignmentBonus = (
     groupMembersWithPreviousFailedLotterySignup.length / attendeeGroup.length;
   const additionalFirstTimeBonus =
     averageFailedLotterySignups >= 0.5
-      ? config.server().additionalFirstSignupBonus
+      ? serverConfig.get().additionalFirstSignupBonus
       : 0;
 
   return firstTimeBonus + additionalFirstTimeBonus;

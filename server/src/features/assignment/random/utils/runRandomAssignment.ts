@@ -1,4 +1,3 @@
-import { config } from "shared/config";
 import { AssignmentError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
 import { User } from "shared/types/models/user";
@@ -7,6 +6,7 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { serverConfig } from "server/config/serverConfig";
 import { eventAssignment } from "server/features/assignment/eventassigner-random/eventAssignment";
 import { AssignmentElement } from "server/features/assignment/eventassigner-random/typings/assignment";
 import { CheckResult } from "server/features/assignment/eventassigner-random/typings/checkResult";
@@ -49,7 +49,7 @@ export const runRandomAssignment = (
     allProgramItems,
   });
 
-  const { randomAssignmentRounds } = config.server();
+  const { randomAssignmentRounds } = serverConfig.get();
   const input = {
     groups,
     events,

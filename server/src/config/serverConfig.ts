@@ -1,3 +1,4 @@
+import { configGetter } from "shared/config/configGetter";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 
 export interface ServerConfig {
@@ -214,4 +215,4 @@ export const combineConfig = (): ServerConfig => {
   }
 };
 
-export const serverConfig: ServerConfig = combineConfig();
+export const serverConfig = configGetter(combineConfig());

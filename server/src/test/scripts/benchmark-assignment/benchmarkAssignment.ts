@@ -10,6 +10,7 @@ import {
   pastEvents,
 } from "shared/config/past-events";
 import { User } from "shared/types/models/user";
+import { serverConfig } from "server/config/serverConfig";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { sortList } from "server/features/assignment/padg/utils/runPadgAssignment";
 import { getEvents } from "server/features/assignment/utils/getEvents";
@@ -129,7 +130,7 @@ const buildInput = (
     allProgramItems: dump.programItems,
   });
   const sortedLists = Array.from(
-    { length: config.server().padgAssignmentRounds },
+    { length: serverConfig.get().padgAssignmentRounds },
     (_, round) => sortList(list, round),
   );
   return { groups, events, list, sortedLists };
@@ -177,7 +178,7 @@ const prepareRun = (
     implementations.random({
       ...copy,
       updateL: (updateInput) => updateInput.L,
-      assignmentRounds: config.server().randomAssignmentRounds,
+      assignmentRounds: serverConfig.get().randomAssignmentRounds,
     }),
   ];
 };

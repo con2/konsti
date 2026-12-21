@@ -12,6 +12,7 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { serverConfig } from "server/config/serverConfig";
 import { getProgramItemsFromFullProgram } from "server/kompassi/getProgramItemsFromFullProgram";
 import {
   KompassiKonstiProgramType,
@@ -115,7 +116,7 @@ export const parseProgramItem = (
 const getEventProgramItems = async (): Promise<
   Result<unknown, KompassiError>
 > => {
-  const { useLocalProgramFile } = config.server();
+  const { useLocalProgramFile } = serverConfig.get();
 
   return useLocalProgramFile
     ? getProgramFromLocalFile()
@@ -131,7 +132,7 @@ export const testHelperWrapper = {
 const getProgramFromLocalFile = (): Result<unknown, KompassiError> => {
   logger.info("GET event program from local filesystem");
 
-  const { localKompassiFile } = config.server();
+  const { localKompassiFile } = serverConfig.get();
 
   const rawData = fs.readFileSync(
     path.join(

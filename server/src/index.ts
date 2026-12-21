@@ -1,6 +1,6 @@
 import { Server } from "node:http";
 import { flush } from "@sentry/node";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { EmailSender } from "server/features/notifications/email";
 import { startCronJobs } from "server/utils/cron";
 import { logger } from "server/utils/logger";
@@ -12,13 +12,13 @@ import {
 
 const startApp = async (): Promise<void> => {
   const server = await startServer({
-    dbConnString: config.server().dbConnString,
-    port: config.server().port,
+    dbConnString: serverConfig.get().dbConnString,
+    port: serverConfig.get().port,
   });
 
   const enableCronjobs =
-    config.server().onlyCronjobs ||
-    config.server().cronjobsAndBackendSameInstance;
+    serverConfig.get().onlyCronjobs ||
+    serverConfig.get().cronjobsAndBackendSameInstance;
 
   if (enableCronjobs) {
     logger.info("Start enabled cronjobs");
@@ -36,7 +36,7 @@ const startApp = async (): Promise<void> => {
   try {
     const notificationQueueService = createNotificationQueueService(
       new EmailSender(),
-      config.server().emailNotificationQueueWorkerCount,
+      serverConfig.get().emailNotificationQueueWorkerCount,
     );
     setGlobalNotificationQueueService(notificationQueueService);
     logger.info("Email notification queue initialized");

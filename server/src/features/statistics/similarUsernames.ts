@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { closest, distance } from "fastest-levenshtein";
 import { sortBy } from "remeda";
-import { config } from "shared/config";
 import { User } from "shared/types/models/user";
+import { serverConfig } from "server/config/serverConfig";
 import { formatJson } from "server/utils/formatJson";
 import { logger } from "server/utils/logger";
 
@@ -10,7 +10,7 @@ export const getSimilarUsernames = (event: string, year: number): void => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const users: User[] = JSON.parse(
     fs.readFileSync(
-      `${config.server().statsDataDir}/${event}/${year}/users.json`,
+      `${serverConfig.get().statsDataDir}/${event}/${year}/users.json`,
       "utf8",
     ),
   );

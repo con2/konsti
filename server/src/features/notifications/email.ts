@@ -4,7 +4,7 @@ import {
   createTransport,
   getTestMessageUrl,
 } from "nodemailer";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { EmailMessage } from "server/features/notifications/senderCommon";
 
 export class EmailSender {
@@ -22,14 +22,14 @@ export class EmailSender {
       this.transport = createTransport({ jsonTransport: true });
     } else if (process.env.SETTINGS === "production") {
       this.transport = createTransport({
-        host: config.server().emailSMTPHost,
-        port: config.server().emailSMTPPort,
+        host: serverConfig.get().emailSMTPHost,
+        port: serverConfig.get().emailSMTPPort,
       });
     } else {
       const account = await createTestAccount();
       this.transport = createTransport({
-        host: config.server().emailSMTPHost,
-        port: config.server().emailSMTPPort,
+        host: serverConfig.get().emailSMTPHost,
+        port: serverConfig.get().emailSMTPPort,
         auth: {
           user: account.user,
           pass: account.pass,

@@ -1,3 +1,4 @@
+import { serverConfig } from "server/config/serverConfig";
 // Registers the global mongoose plugins, which are applied when a model is
 // compiled below, so it has to stay above the other imports
 import "server/db/mongoosePlugins";
@@ -101,7 +102,7 @@ const settingsSchema = new mongoose.Schema(
     },
     emailNotificationTrigger: {
       type: [String],
-      default: config.server().emailNotificationTrigger,
+      default: serverConfig.get().emailNotificationTrigger,
     },
   },
   { timestamps: true },

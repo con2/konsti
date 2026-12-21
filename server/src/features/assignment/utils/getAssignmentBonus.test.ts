@@ -1,6 +1,5 @@
 import { subHours } from "date-fns";
 import { expect, test } from "vitest";
-import { config } from "shared/config";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
 import {
   testProgramItem,
@@ -8,6 +7,7 @@ import {
 } from "shared/tests/testProgramItem";
 import { EventLogAction } from "shared/types/models/eventLog";
 import { State } from "shared/types/models/programItem";
+import { serverConfig } from "server/config/serverConfig";
 import {
   assignmentTime,
   getEventLogItem,
@@ -29,7 +29,7 @@ test("should give the first-time bonus to a member with no previous direct sign-
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
 
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should still give the first-time bonus when a member's only direct sign-up is this lottery's own win", () => {
@@ -52,7 +52,7 @@ test("should still give the first-time bonus when a member's only direct sign-up
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
 
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should strip the first-time bonus for a first-come-first-served direct sign-up at the current start time", () => {
@@ -91,7 +91,7 @@ test("should still give the first-time bonus when a member's only NEW_ASSIGNMENT
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
 
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should strip the first-time bonus for a genuine previous direct sign-up at an earlier start time", () => {
@@ -137,8 +137,8 @@ test("should add the additional first-time bonus for a member with a previous fa
 
   // No previous direct sign-up -> first-time bonus, plus a previous failed lottery -> additional bonus
   expect(bonus).toEqual(
-    config.server().firstSignupBonus +
-      config.server().additionalFirstSignupBonus,
+    serverConfig.get().firstSignupBonus +
+      serverConfig.get().additionalFirstSignupBonus,
   );
 });
 
@@ -159,7 +159,7 @@ test("should still give the first-time bonus when exactly half of the group has 
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
 
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should give no bonus when more than half of the group has a previous direct sign-up", () => {
@@ -207,7 +207,7 @@ test("should not add the additional first-time bonus for a NO_ASSIGNMENT from th
   );
 
   // The NO_ASSIGNMENT is this run's own result (as on a re-run) -> first-time bonus only
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should strip the first-time bonus for a member previously assigned to a moved item now back in the lottery", () => {
@@ -283,7 +283,7 @@ test("should keep the first-time bonus when the previously assigned program item
   );
 
   // They never got to attend it, so the placement was not theirs to spend
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should keep the first-time bonus when the previously assigned program item was deleted", () => {
@@ -308,7 +308,7 @@ test("should keep the first-time bonus when the previously assigned program item
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
 
-  expect(bonus).toEqual(config.server().firstSignupBonus);
+  expect(bonus).toEqual(serverConfig.get().firstSignupBonus);
 });
 
 test("should strip the first-time bonus for another lottery's win at one of this run's hours", () => {
