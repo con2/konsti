@@ -1,6 +1,6 @@
-import { config } from "shared/config";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import { EventLogAction } from "shared/types/models/eventLog";
+import { serverConfig } from "server/config/serverConfig";
 import { findOrCreateSettings } from "server/features/settings/settingsRepository";
 import { logger } from "server/utils/logger";
 import {
@@ -21,7 +21,7 @@ export const queueCancelledDeletedEmails = async (
   programItemTitlesById: Map<string, string>,
 ): Promise<void> => {
   const settingsResult = await findOrCreateSettings();
-  let emailNotificationTrigger = config.server().emailNotificationTrigger;
+  let emailNotificationTrigger = serverConfig.get().emailNotificationTrigger;
   if (settingsResult.ok) {
     emailNotificationTrigger = settingsResult.value.emailNotificationTrigger;
   }

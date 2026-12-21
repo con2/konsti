@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { combineConfig } from "shared/config/serverConfig";
+import { combineConfig } from "server/config/serverConfig";
 
 const originalNodeEnv = process.env.NODE_ENV;
 const originalSettings = process.env.SETTINGS;

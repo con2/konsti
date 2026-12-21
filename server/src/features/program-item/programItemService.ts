@@ -1,4 +1,3 @@
-import { config } from "shared/config";
 import { KompassiError } from "shared/types/api/errors";
 import {
   GetProgramItemsResponse,
@@ -7,6 +6,7 @@ import {
 import { ProgramItem } from "shared/types/models/programItem";
 import { UserGroup } from "shared/types/models/user";
 import { Result, makeSuccessResult } from "shared/utils/result";
+import { serverConfig } from "server/config/serverConfig";
 import { updateProgramItemPopularity } from "server/features/program-item-popularity/updateProgramItemPopularity";
 import {
   findProgramItems,
@@ -71,7 +71,7 @@ export const updateProgramItems =
       };
     }
 
-    if (config.server().updateProgramItemPopularityEnabled) {
+    if (serverConfig.get().updateProgramItemPopularityEnabled) {
       const updateProgramItemPopularityResult =
         await updateProgramItemPopularity();
       if (!updateProgramItemPopularityResult.ok) {

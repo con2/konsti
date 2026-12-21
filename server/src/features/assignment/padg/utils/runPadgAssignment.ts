@@ -1,5 +1,4 @@
 import { clone, groupBy, shuffle } from "remeda";
-import { config } from "shared/config";
 import { AssignmentError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
 import { User } from "shared/types/models/user";
@@ -8,6 +7,7 @@ import {
   makeErrorResult,
   makeSuccessResult,
 } from "shared/utils/result";
+import { serverConfig } from "server/config/serverConfig";
 import { eventAssignment } from "server/features/assignment/eventassigner-js/eventAssignment";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { formatResults } from "server/features/assignment/utils/formatResults";
@@ -71,7 +71,7 @@ export const runPadgAssignment = (
   });
 
   logger.debug("PADG assignment: start");
-  const { padgAssignmentRounds } = config.server();
+  const { padgAssignmentRounds } = serverConfig.get();
 
   let finalHappiness = 0;
   let finalAssignResults: PadgRandomAssignResult[] = [];

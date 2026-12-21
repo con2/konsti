@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { TZDate } from "@date-fns/tz";
-import { config } from "shared/config";
 import {
   ProgramItem,
   ProgramType,
@@ -14,6 +13,7 @@ import {
   getShortWeekdayInEnglish,
 } from "shared/utils/timeFormatter";
 import { TIMEZONE } from "shared/utils/timezone";
+import { serverConfig } from "server/config/serverConfig";
 import { DirectSignupsForProgramItem } from "server/features/direct-signup/directSignupTypes";
 import { ResultsCollectionEntry } from "server/types/resultTypes";
 
@@ -92,7 +92,7 @@ export const scaledBar = (
 };
 
 const dataPath = (event: string, year: string, file: string): string =>
-  path.join(config.server().statsDataDir, event, year, file);
+  path.join(serverConfig.get().statsDataDir, event, year, file);
 
 export const dataFileExists = (
   event: string,
@@ -107,7 +107,7 @@ export const readDataFile = (
 ): unknown => JSON.parse(fs.readFileSync(dataPath(event, year, file), "utf8"));
 
 export const eventYears = (event: string): string[] => {
-  const dir = path.join(config.server().statsDataDir, event);
+  const dir = path.join(serverConfig.get().statsDataDir, event);
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).toSorted((a, b) => a.localeCompare(b));
 };
@@ -116,7 +116,7 @@ export const eventYears = (event: string): string[] => {
 // every generated doc, so callers should fail the run on a non-empty result
 export const unknownEventDirs = (): string[] => {
   const dirs = fs
-    .readdirSync(config.server().statsDataDir, { withFileTypes: true })
+    .readdirSync(serverConfig.get().statsDataDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
   return dirs.filter((dir) => !EVENT_ORDER.includes(dir));

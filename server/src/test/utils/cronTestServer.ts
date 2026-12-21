@@ -5,6 +5,7 @@ import { config } from "shared/config";
 import { EventName } from "shared/config/eventConfigTypes";
 import { MongoDbError } from "shared/types/api/errors";
 import { makeErrorResult } from "shared/utils/result";
+import { serverConfig } from "server/config/serverConfig";
 import { createSettings } from "server/features/settings/settingsRepository";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 import { setLatestServerStartTime } from "server/utils/cronInstance";
@@ -29,8 +30,8 @@ export const useCronTestServer = (): void => {
       eventName: EventName.TRACON,
       eventYear: "2024",
     });
-    vi.spyOn(config, "server").mockReturnValue({
-      ...config.server(),
+    vi.spyOn(serverConfig, "get").mockReturnValue({
+      ...serverConfig.get(),
       useLocalProgramFile: true,
       localKompassiFile: "program-ropecon-2025.json",
     });

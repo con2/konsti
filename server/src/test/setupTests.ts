@@ -4,12 +4,13 @@ import { afterAll, beforeEach, vi } from "vitest";
 import { config } from "shared/config";
 import { RemoveLotterySignupsStrategy } from "shared/config/eventConfigTypes";
 import { ProgramType } from "shared/types/models/programItem";
+import { serverConfig } from "server/config/serverConfig";
 import { mongoDbPort } from "server/test/globalSetup";
 
 // Increase the max listeners limit to prevent MongoDB connection warnings during tests
 EventEmitter.defaultMaxListeners = 30;
 
-if (!config.server().enableLoggingInTests) {
+if (!serverConfig.get().enableLoggingInTests) {
   // Don't show logging in tests
   vi.doMock("server/utils/logger", () => {
     return {

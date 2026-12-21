@@ -17,6 +17,7 @@ import { eventConfig as tracon2026EventConfig } from "shared/config/past-events/
 import { ProgramItem } from "shared/types/models/programItem";
 import { LotterySignup } from "shared/types/models/user";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
+import { serverConfig } from "server/config/serverConfig";
 import { db } from "server/db/mongodb";
 import {
   assertAssignmentInvariants,
@@ -76,8 +77,8 @@ beforeEach(async () => {
   // test is that event's own, and only there do its parent hours line up with the dump's
   // sub-sessions
   vi.spyOn(config, "event").mockReturnValue(eventConfig);
-  vi.spyOn(config, "server").mockReturnValue({
-    ...config.server(),
+  vi.spyOn(serverConfig, "get").mockReturnValue({
+    ...serverConfig.get(),
     useLocalProgramFile: true,
     localKompassiFile: kompassiFile,
     autoUpdateProgramEnabled: false,
@@ -105,8 +106,8 @@ afterEach(async () => {
 // Registration reads the config once, so each test switches on only the job it drives - the
 // other one ticking every second alongside would re-import the program mid-lottery
 const startJob = async (job: "programUpdate" | "assignment"): Promise<void> => {
-  vi.spyOn(config, "server").mockReturnValue({
-    ...config.server(),
+  vi.spyOn(serverConfig, "get").mockReturnValue({
+    ...serverConfig.get(),
     autoUpdateProgramEnabled: job === "programUpdate",
     autoAssignAttendeesEnabled: job === "assignment",
   });

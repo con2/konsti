@@ -1,7 +1,7 @@
 import { inspect } from "node:util";
 import type { TransformableInfo } from "logform";
 import { createLogger, format, transports } from "winston";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { getCauseChain } from "server/utils/causeChain";
 import { SentryTransport } from "server/utils/sentryTransport";
 
@@ -58,7 +58,7 @@ const renderMessage = (info: TransformableInfo): string => {
   return message == null ? "" : JSON.stringify(message);
 };
 
-const consoleOutputFormat = config.server().consoleLogFormatJson
+const consoleOutputFormat = serverConfig.get().consoleLogFormatJson
   ? format.combine(
       format.timestamp(),
       format.splat(),
@@ -99,7 +99,7 @@ export const logger: KonstiLogger = createLogger({
 
   transports: [
     new transports.Console({
-      level: config.server().logLevel,
+      level: serverConfig.get().logLevel,
       format: consoleOutputFormat,
     }),
 

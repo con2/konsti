@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { config } from "shared/config";
 import { ProgramItem } from "shared/types/models/programItem";
 import { User } from "shared/types/models/user";
+import { serverConfig } from "server/config/serverConfig";
 import { logger } from "server/utils/logger";
 import {
   getDemandByProgramItem,
@@ -12,7 +12,7 @@ import {
 export const getProgramItemStats = (event: string, year: number): void => {
   const programItems = JSON.parse(
     fs.readFileSync(
-      `${config.server().statsDataDir}/${event}/${year}/program-items.json`,
+      `${serverConfig.get().statsDataDir}/${event}/${year}/program-items.json`,
       "utf8",
     ),
   ) as ProgramItem[];
@@ -22,7 +22,7 @@ export const getProgramItemStats = (event: string, year: number): void => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const users: User[] = JSON.parse(
     fs.readFileSync(
-      `${config.server().statsDataDir}/${event}/${year}/users.json`,
+      `${serverConfig.get().statsDataDir}/${event}/${year}/users.json`,
       "utf8",
     ),
   );

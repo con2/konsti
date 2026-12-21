@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { config } from "shared/config";
+import { serverConfig } from "server/config/serverConfig";
 import { logger } from "server/utils/logger";
 
 export const allowCORS = (
@@ -7,7 +7,7 @@ export const allowCORS = (
   res: Response,
   next: NextFunction,
 ): void => {
-  const allowedOrigins = config.server().allowedCorsOrigins;
+  const allowedOrigins = serverConfig.get().allowedCorsOrigins;
   const origin = req.headers.origin;
 
   // Same origin, no preflight CORS request
