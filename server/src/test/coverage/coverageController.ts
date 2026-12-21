@@ -1,3 +1,4 @@
+import { getServerEnv } from "server/config/serverEnv";
 import * as v8 from "node:v8";
 import { Request, Response } from "express";
 
@@ -7,7 +8,7 @@ import { Request, Response } from "express";
 // the process is killed (a hard kill would otherwise discard it). Without
 // NODE_V8_COVERAGE set, v8.takeCoverage() is a no-op.
 export const postWriteCoverage = (_req: Request, res: Response): Response => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Test-only endpoint
     throw new Error("Writing coverage not allowed in production");
   }

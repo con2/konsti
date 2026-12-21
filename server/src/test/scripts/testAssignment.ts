@@ -2,6 +2,7 @@ import { addHours } from "date-fns";
 import { eventConfig } from "shared/config/eventConfig";
 import { AssignmentAlgorithm } from "shared/config/eventConfigTypes";
 import { isEnumValue } from "shared/utils/isEnumValue";
+import { getServerEnv } from "server/config/serverEnv";
 import { db } from "server/db/mongodb";
 import { runAssignment } from "server/features/assignment/run-assignment/runAssignment";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
@@ -32,7 +33,7 @@ const getAssignmentAlgorithm = (userParameter: string): AssignmentAlgorithm => {
 };
 
 const init = async (): Promise<void> => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Test script
     throw new Error("Attendee allocation not allowed in production");
   }

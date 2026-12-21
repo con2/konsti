@@ -1,5 +1,6 @@
 import { eventConfig } from "shared/config/eventConfig";
 import { PopulateDbOptions } from "shared/test-types/api/testData";
+import { getServerEnv } from "server/config/serverEnv";
 import { db } from "server/db/mongodb";
 import { resetDirectSignups } from "server/features/direct-signup/directSignupRepository";
 import {
@@ -31,7 +32,7 @@ export const runGenerators = async (
   options: PopulateDbOptions,
   settings: Settings,
 ): Promise<void> => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Generator: Data creation not allowed in production");
   }
