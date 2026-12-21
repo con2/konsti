@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { subDays } from "date-fns";
 import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import {
@@ -7,7 +8,7 @@ import {
   signupsOpenTime,
 } from "shared/tests/programItemFixtures";
 import { testProgramItem } from "shared/tests/testProgramItem";
-import { Tag } from "shared/types/models/programItem";
+import { ProgramType, Tag } from "shared/types/models/programItem";
 import { ProgramListPage } from "playwright/pages/ProgramListPage";
 import {
   addProgramItems,
@@ -15,12 +16,8 @@ import {
   populateDb,
   postSettings,
   postTestSettings,
+  setEventConfig,
 } from "playwright/playwrightUtils";
-
-test.skip(
-  !eventConfig.get().preConventionWeekSignupStartTime,
-  "Event has no pre-convention week program",
-);
 
 test("Pre-convention week program item uses direct sign-up even with lottery program type", async ({
   page,
@@ -30,11 +27,18 @@ test("Pre-convention week program item uses direct sign-up even with lottery pro
   const endTime = endTimeFor(startTime);
 
   await populateDb(request, { clean: true, users: true, admin: true });
+  await setEventConfig(request, {
+    preConventionWeekSignupStartTime: subDays(
+      new Date(eventConfig.get().eventStartTime),
+      11,
+    ).toISOString(),
+    twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
+  });
   await addProgramItems(request, [
     {
       ...testProgramItem,
       // Lottery program type with the pre-convention week tag
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: ProgramType.TABLETOP_RPG,
       tags: [Tag.PRE_CONVENTION_WEEK],
       startTime,
       endTime,
