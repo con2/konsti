@@ -26,6 +26,7 @@ import {
   postAssignment,
   postSettings,
   postTestSettings,
+  setEventConfig,
   testPostDirectSignup,
   testPostLotterySignup,
 } from "playwright/playwrightUtils";
@@ -605,15 +606,11 @@ test("Did not receive spot in a lottery covering several starting times", async 
   page,
   request,
 }) => {
-  test.skip(
-    eventConfig.get().startTimesByParentIds.size === 0,
-    "Event has no batched lottery",
-  );
   // A batched lottery decides several starting times in one run, so its rejection names the
   // whole span instead of the parent hour the run was scheduled at
-  const [parentId, parentStartTime] = [
-    ...eventConfig.get().startTimesByParentIds,
-  ][0];
+  const parentId = "batched-lottery-parent";
+  // Late enough that the batch's lottery sign-up window has opened at the clock set below
+  const parentStartTime = hoursIntoEvent(5);
   // Both slots start after the parent hour, so the span the message names cannot be mistaken
   // for the hour the run was scheduled at
   const firstStartTime = addMinutes(
@@ -627,10 +624,14 @@ test("Did not receive spot in a lottery covering several starting times", async 
   const lastEndTime = addMinutes(new Date(parentStartTime), 90).toISOString();
 
   await populateDb(request, { clean: true, admin: true, users: true });
+  await setEventConfig(request, {
+    startTimesByParentIds: new Map([[parentId, parentStartTime]]),
+    twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
+  });
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: ProgramType.TABLETOP_RPG,
       parentId,
       startTime: firstStartTime,
       endTime: secondStartTime,
@@ -640,7 +641,7 @@ test("Did not receive spot in a lottery covering several starting times", async 
     },
     {
       ...testProgramItem2,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: ProgramType.TABLETOP_RPG,
       parentId,
       startTime: secondStartTime,
       endTime: lastEndTime,
@@ -697,10 +698,7 @@ test("Did not receive spot in a lottery covering several starting times", async 
 
   // The span the batch covered, first start to last end, not the parent hour
   const programTypeName = capitalize(
-    getProgramTypePluralName(
-      eventConfig.get().twoPhaseSignupProgramTypes[0],
-      Locale.EN,
-    ),
+    getProgramTypePluralName(ProgramType.TABLETOP_RPG, Locale.EN),
   );
   const expectedRejection = `${programTypeName} between ${helsinkiClockTime(firstStartTime)}–${helsinkiClockTime(lastEndTime)} were lotteried and you didn't get a spot.`;
   await expect(programList.notificationBar.bar).toContainText(
@@ -717,15 +715,11 @@ test("Receive spot in a lottery covering several starting times", async ({
   page,
   request,
 }) => {
-  test.skip(
-    eventConfig.get().startTimesByParentIds.size === 0,
-    "Event has no batched lottery",
-  );
   // A batched run decides several starting times at once, but a spot belongs to the hour its own
   // program item starts - the hour the attendee turns up - and not to the hour the batch ran at
-  const [parentId, parentStartTime] = [
-    ...eventConfig.get().startTimesByParentIds,
-  ][0];
+  const parentId = "batched-lottery-parent";
+  // Late enough that the batch's lottery sign-up window has opened at the clock set below
+  const parentStartTime = hoursIntoEvent(5);
   const firstStartTime = addMinutes(
     new Date(parentStartTime),
     30,
@@ -738,10 +732,14 @@ test("Receive spot in a lottery covering several starting times", async ({
   const alwaysOpenProgramItemId = "always-open-at-batch-hour";
 
   await populateDb(request, { clean: true, admin: true, users: true });
+  await setEventConfig(request, {
+    startTimesByParentIds: new Map([[parentId, parentStartTime]]),
+    twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
+  });
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: ProgramType.TABLETOP_RPG,
       parentId,
       startTime: firstStartTime,
       endTime: secondStartTime,
@@ -751,7 +749,7 @@ test("Receive spot in a lottery covering several starting times", async ({
     },
     {
       ...testProgramItem2,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: ProgramType.TABLETOP_RPG,
       parentId,
       startTime: secondStartTime,
       endTime: lastEndTime,
@@ -766,7 +764,7 @@ test("Receive spot in a lottery covering several starting times", async ({
       programItemId: alwaysOpenProgramItemId,
       parentId: alwaysOpenProgramItemId,
       title: alwaysOpenTitle,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: ProgramType.TABLETOP_RPG,
       tags: [Tag.PRE_CONVENTION_WEEK],
       startTime: parentStartTime,
       endTime: firstStartTime,
