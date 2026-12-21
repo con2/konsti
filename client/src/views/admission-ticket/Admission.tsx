@@ -3,7 +3,7 @@ import { ReactElement, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { capitalize } from "remeda";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem } from "shared/types/models/programItem";
 import { RaisedCard } from "client/components/RaisedCard";
 import { useTimeFormatters } from "client/utils/useTimeFormatters";
@@ -22,7 +22,7 @@ export const Admission = ({
   const { t } = useTranslation();
   const { formattedCurrentTime, getTime, getWeekdayAndTime } =
     useTimeFormatters();
-  const { eventName, eventYear } = config.event();
+  const { eventName, eventYear } = eventConfig.get();
 
   const formatTime = (): string => {
     return `${capitalize(getWeekdayAndTime(programItem.startTime))}–${getTime(programItem.endTime)}`;

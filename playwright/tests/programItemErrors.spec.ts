@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { addMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   hoursIntoEvent,
   signupsOpenTime,
@@ -61,7 +61,7 @@ test("Program items missing required info show error messages", async ({
       programItemId: "not-starting-on-even-hour",
       title: "Not Starting On Even Hour",
       // Only lottery sign-up program items have to start on the hour
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime: addMinutes(new Date(hoursIntoEvent(6)), 30).toISOString(),
     },
   ]);

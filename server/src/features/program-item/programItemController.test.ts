@@ -4,7 +4,7 @@ import { addHours, subMinutes } from "date-fns";
 import { sortBy } from "remeda";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventName } from "shared/config/eventConfigTypes";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
@@ -145,8 +145,8 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   });
 
   test("should not return direct sign-up users for hideParticipantListProgramTypes", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       hideParticipantListProgramTypes: [ProgramType.FLEAMARKET],
     });
 
@@ -185,7 +185,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   });
 
   test("should resolve sign-up strategy from program item own start time when no parent start time override", async () => {
-    const { eventStartTime, directSignupPhaseStart } = config.event();
+    const { eventStartTime, directSignupPhaseStart } = eventConfig.get();
 
     // Own start time is after the lottery cutoff (event start + 3h) so lottery applies
     const ownStartTime = addHours(new Date(eventStartTime), 8).toISOString();
@@ -211,7 +211,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   // The strategy flips at the lottery closing rather than at direct sign-up opening, so the
   // phase gap offers the direct sign-up form with its button still shut
   test("should report lottery sign-up strategy a minute before lottery sign-up closes", async () => {
-    const { eventStartTime, directSignupPhaseStart } = config.event();
+    const { eventStartTime, directSignupPhaseStart } = eventConfig.get();
     const startTime = addHours(new Date(eventStartTime), 8).toISOString();
     const timeNow = subMinutes(
       new Date(startTime),
@@ -232,7 +232,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   });
 
   test("should report direct sign-up strategy inside the phase gap, before direct sign-up opens", async () => {
-    const { eventStartTime, directSignupPhaseStart } = config.event();
+    const { eventStartTime, directSignupPhaseStart } = eventConfig.get();
     const startTime = addHours(new Date(eventStartTime), 8).toISOString();
     const timeNow = subMinutes(
       new Date(startTime),
@@ -253,7 +253,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   });
 
   test("should resolve sign-up strategy from parent start time override", async () => {
-    const { eventStartTime, directSignupPhaseStart } = config.event();
+    const { eventStartTime, directSignupPhaseStart } = eventConfig.get();
 
     const ownStartTime = addHours(new Date(eventStartTime), 8).toISOString();
     // Parent start time is earlier than own start time so its direct sign-up phase has started
@@ -284,8 +284,8 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
 describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
   beforeEach(() => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       eventName: EventName.ROPECON,
     });
   });

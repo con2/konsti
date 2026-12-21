@@ -1,6 +1,6 @@
 import { differenceInMinutes, differenceInSeconds } from "date-fns";
 import { groupBy, sortBy } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   ProgramItem,
   ProgramType,
@@ -59,7 +59,7 @@ export const printDirectSignupFillTimes = (
   directSignups: DirectSignupsForProgramItem[],
   programItems: ProgramItem[],
 ): void => {
-  const { twoPhaseSignupProgramTypes } = config.event();
+  const { twoPhaseSignupProgramTypes } = eventConfig.get();
   const byProgramType = groupByProgramType(
     programItems,
     (programType) => !twoPhaseSignupProgramTypes.includes(programType),
@@ -142,7 +142,7 @@ export const printProgramItemSignups = (
   directSignups: DirectSignupsForProgramItem[],
   programItems: ProgramItem[],
 ): void => {
-  const { twoPhaseSignupProgramTypes } = config.event();
+  const { twoPhaseSignupProgramTypes } = eventConfig.get();
   const byProgramType = groupByProgramType(programItems, (programType) =>
     twoPhaseSignupProgramTypes.includes(programType),
   );

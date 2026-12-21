@@ -11,8 +11,7 @@ import {
   test,
   vi,
 } from "vitest";
-import { config } from "shared/config";
-import { eventConfig as liveEventConfig } from "shared/config/eventConfig";
+import { eventConfig } from "shared/config/eventConfig";
 import { eventConfig as tracon2026EventConfig } from "shared/config/past-events/tracon2026";
 import { ProgramItem } from "shared/types/models/programItem";
 import { LotterySignup } from "shared/types/models/user";
@@ -47,11 +46,14 @@ import { logger } from "server/utils/logger";
 // fixtures, because that is where the two can disagree: a parent hour that stopped lining up
 // with its sub-sessions, or a renamed slug, leaves each of them individually correct
 const kompassiFile = "program-tracon-2026.json";
-const eventConfig = { ...liveEventConfig, ...tracon2026EventConfig };
+const traconEventConfig = {
+  ...eventConfig.get(),
+  ...tracon2026EventConfig,
+};
 
 // The batch under test is the event's own first one
 const [batchParentId, batchStartTime] = [
-  ...eventConfig.startTimesByParentIds,
+  ...traconEventConfig.startTimesByParentIds,
 ][0];
 
 const attendeeCount = 18;
@@ -76,7 +78,7 @@ beforeEach(async () => {
   // The dump's own event config, not the stub the shared test setup applies: the batch under
   // test is that event's own, and only there do its parent hours line up with the dump's
   // sub-sessions
-  vi.spyOn(config, "event").mockReturnValue(eventConfig);
+  vi.spyOn(eventConfig, "get").mockReturnValue(traconEventConfig);
   vi.spyOn(serverConfig, "get").mockReturnValue({
     ...serverConfig.get(),
     useLocalProgramFile: true,
@@ -156,7 +158,7 @@ const setClockBeforeBatchLottery = async (minutesLate = 0): Promise<void> => {
   await saveTestSettings({
     testTime: subMinutes(
       new Date(batchStartTime),
-      config.event().directSignupPhaseStart - minutesLate,
+      eventConfig.get().directSignupPhaseStart - minutesLate,
     ).toISOString(),
   });
 };
@@ -231,7 +233,7 @@ describe("Program update cronjob", () => {
     await runProgramUpdateJob();
 
     const programItems = unsafelyUnwrap(await findProgramItems());
-    for (const parentId of config.event().startTimesByParentIds.keys()) {
+    for (const parentId of eventConfig.get().startTimesByParentIds.keys()) {
       const slots = programItems.filter(
         (programItem) => programItem.parentId === parentId,
       );
@@ -307,7 +309,7 @@ describe("Assignment cronjob", () => {
     await seedBatchAndRunLotteryJob();
 
     const otherBatchIds = new Set(
-      [...config.event().startTimesByParentIds.keys()].filter(
+      [...eventConfig.get().startTimesByParentIds.keys()].filter(
         (parentId) => parentId !== batchParentId,
       ),
     );

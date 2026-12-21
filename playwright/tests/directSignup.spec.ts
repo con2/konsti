@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { addHours, addMinutes, subMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import {
   hoursIntoEvent,
@@ -345,7 +345,7 @@ test("Show no sign-up button before direct sign-up opens", async ({
       ...testProgramItem,
       programItemId: "other-program-item",
       title: "Other test item",
-      programType: config.event().rollingDirectSignupProgramTypes[0],
+      programType: eventConfig.get().rollingDirectSignupProgramTypes[0],
       startTime: hoursIntoEvent(6),
     },
   ]);
@@ -375,7 +375,7 @@ test("Open direct sign-up only once the gap after the lottery has passed", async
   const startTime = hoursIntoEvent(4);
   // Derived from the two config values rather than from the app's own helper, so a change to
   // how the gap is applied shows up here instead of moving with it
-  const { directSignupPhaseStart, phaseGap } = config.event();
+  const { directSignupPhaseStart, phaseGap } = eventConfig.get();
   const lotterySignupEndTime = subMinutes(
     new Date(startTime),
     directSignupPhaseStart,
@@ -386,7 +386,7 @@ test("Open direct sign-up only once the gap after the lottery has passed", async
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime,
     },
   ]);

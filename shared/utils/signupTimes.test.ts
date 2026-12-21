@@ -1,6 +1,6 @@
 import { addMinutes, differenceInMinutes, subMinutes } from "date-fns";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventConfig } from "shared/config/eventConfigTypes";
 import {
   testProgramItem,
@@ -32,11 +32,11 @@ const saturday = "2023-07-29";
 const sunday = "2023-07-30";
 
 // The base every test runs against. Built once from the real config rather than
-// spread from config.event() inside the mock: config.event is already a spy by
+// spread from eventConfig.get() inside the mock: eventConfig.get is already a spy by
 // then, so that would spread whatever the previous test mocked and let overrides
 // accrete across describes in file order. Describes needing more spread this.
 const baseEventConfig: EventConfig = {
-  ...config.event(),
+  ...eventConfig.get(),
   eventStartTime: `${friday}T12:00:00Z`,
   fixedLotterySignupTime: null,
   enableRollingDirectSignupPreviousDay: true,
@@ -70,7 +70,7 @@ const baseEventConfig: EventConfig = {
 };
 
 beforeEach(() => {
-  vi.spyOn(config, "event").mockReturnValue(baseEventConfig);
+  vi.spyOn(eventConfig, "get").mockReturnValue(baseEventConfig);
 });
 
 describe("Lottery sign-up", () => {
@@ -235,7 +235,7 @@ describe("Too early for lottery sign-up", () => {
   });
 
   test("A batched RPG is judged by the time its lottery runs, not its own", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map([
         [testProgramItem.parentId, `${friday}T16:00:00.000Z`],
@@ -254,7 +254,7 @@ describe("Pre-convention week direct sign-up", () => {
   const preConventionWeekSignupStartTime = `${friday}T17:00:00.000Z`;
 
   beforeEach(() => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       preConventionWeekSignupStartTime,
     });
@@ -288,7 +288,7 @@ describe("Pre-convention week direct sign-up", () => {
   });
 
   test("an always open program item outside the pre-convention week opens with the event", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       preConventionWeekSignupStartTime,
       directSignupAlwaysOpenIds: [testProgramItem.programItemId],
@@ -299,7 +299,7 @@ describe("Pre-convention week direct sign-up", () => {
   });
 
   test("direct sign-up opens with the event when no pre-convention week start time is configured", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       preConventionWeekSignupStartTime: null,
     });
@@ -316,7 +316,7 @@ describe("Parent start time override via 'startTimesByParentIds'", () => {
   const parentStartTime = `${saturday}T12:00:00.000Z`; // Sat 15:00 GMT+3
 
   beforeEach(() => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map([
         [testProgramItem.parentId, parentStartTime],
@@ -410,7 +410,7 @@ describe("Parent start time override via 'startTimesByParentIds'", () => {
   // parent override deciding only when the batch's lottery sign-up closes
   test("a fixed lottery sign-up time is used over the parent start time", () => {
     const fixedLotterySignupTime = `${saturday}T05:00:00.000Z`;
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       fixedLotterySignupTime,
       startTimesByParentIds: new Map([
@@ -428,7 +428,7 @@ describe("Parent start time override via 'startTimesByParentIds'", () => {
   });
 
   test("falls back to own start time when parentId has no override", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map(),
     });
@@ -607,7 +607,7 @@ describe("Direct sign-up with rolling sign-up", () => {
   });
 
   test("Workshop starting at Sat 11:00 should have direct sign-up starting at Sat 07:00 without the previous evening opening", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       enableRollingDirectSignupPreviousDay: false,
     });
@@ -624,7 +624,7 @@ describe("Rolling direct sign-up with a configured earliest start time", () => {
   };
 
   const mockEarliestStartTime = (earliestStartTime: string): void => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       rollingDirectSignupEarliestStartTime: earliestStartTime,
     });
@@ -685,7 +685,7 @@ describe("Sign-up times across DST transitions", () => {
   };
 
   beforeEach(() => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       eventStartTime: "2026-03-01T12:00:00Z",
       fixedLotterySignupTime: null,
@@ -758,7 +758,7 @@ describe("Relative lottery sign-up state", () => {
   const programItem = { ...testProgramItem, startTime };
 
   test("Lottery sign-up not yet started", () => {
-    const { preSignupStart } = config.event();
+    const { preSignupStart } = eventConfig.get();
     const timeNow = subMinutes(new Date(startTime), preSignupStart + 1);
     const lotterySignupNotStarted = getLotterySignupNotStarted(
       programItem,
@@ -768,7 +768,7 @@ describe("Relative lottery sign-up state", () => {
   });
 
   test("Lottery sign-up started", () => {
-    const { preSignupStart } = config.event();
+    const { preSignupStart } = eventConfig.get();
     const timeNow = subMinutes(new Date(startTime), preSignupStart);
     const lotterySignupNotStarted = getLotterySignupNotStarted(
       programItem,
@@ -778,7 +778,7 @@ describe("Relative lottery sign-up state", () => {
   });
 
   test("Lottery sign-up not in progress yet", () => {
-    const { preSignupStart } = config.event();
+    const { preSignupStart } = eventConfig.get();
     const timeNow = subMinutes(new Date(startTime), preSignupStart + 1);
     const lotterySignupInProgress = getLotterySignupInProgress(
       programItem,
@@ -788,7 +788,7 @@ describe("Relative lottery sign-up state", () => {
   });
 
   test("Lottery sign-up in progress, lower limit", () => {
-    const { preSignupStart } = config.event();
+    const { preSignupStart } = eventConfig.get();
     const timeNow = subMinutes(new Date(startTime), preSignupStart);
     const lotterySignupInProgress = getLotterySignupInProgress(
       programItem,
@@ -798,7 +798,7 @@ describe("Relative lottery sign-up state", () => {
   });
 
   test("Lottery sign-up in progress, upper limit", () => {
-    const { directSignupPhaseStart } = config.event();
+    const { directSignupPhaseStart } = eventConfig.get();
     const timeNow = subMinutes(new Date(startTime), directSignupPhaseStart);
     const lotterySignupInProgress = getLotterySignupInProgress(
       programItem,
@@ -808,7 +808,7 @@ describe("Relative lottery sign-up state", () => {
   });
 
   test("Lottery sign-up ended", () => {
-    const { directSignupPhaseStart } = config.event();
+    const { directSignupPhaseStart } = eventConfig.get();
     const timeNow = subMinutes(new Date(startTime), directSignupPhaseStart - 1);
     const lotterySignupInProgress = getLotterySignupInProgress(
       programItem,
@@ -825,7 +825,7 @@ describe("Relative direct sign-up state", () => {
   };
 
   test("Direct sign-up not in progress yet", () => {
-    const { directSignupPhaseStart, phaseGap } = config.event();
+    const { directSignupPhaseStart, phaseGap } = eventConfig.get();
     const timeNow = subMinutes(
       new Date(programItem.startTime),
       directSignupPhaseStart - phaseGap + 1,
@@ -838,7 +838,7 @@ describe("Relative direct sign-up state", () => {
   });
 
   test("Direct sign-up in progress, lower limit", () => {
-    const { directSignupPhaseStart, phaseGap } = config.event();
+    const { directSignupPhaseStart, phaseGap } = eventConfig.get();
     const timeNow = subMinutes(
       new Date(programItem.startTime),
       directSignupPhaseStart - phaseGap,
@@ -904,7 +904,7 @@ describe("Phase gap", () => {
   });
 
   test("A batched program item's gap is measured from its parent start time", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map([[testProgramItem.parentId, startTime]]),
     });
@@ -955,7 +955,7 @@ describe("Phase gap", () => {
   });
 
   test("An always open program item never has one", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       directSignupAlwaysOpenIds: [testProgramItem.programItemId],
     });
@@ -1169,7 +1169,7 @@ describe("Program items no lottery will take", () => {
   test("A batched program item that moved after its lottery is never in another one", () => {
     // Items under a parent are lotteried as one batch at the parent's time, so that time is
     // the same before and after a move and cannot say whether one happened
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map([
         [testProgramItem.parentId, `${saturday}T11:00:00.000Z`],
@@ -1187,7 +1187,7 @@ describe("Program items no lottery will take", () => {
   });
 
   test("A batched program item still in its slot has a lottery ahead of it", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map([
         [testProgramItem.parentId, `${saturday}T11:00:00.000Z`],
@@ -1217,7 +1217,7 @@ describe("isSameStartTime", () => {
   });
 
   test("compares the parent start time when the parent has an override", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map([[parentId, parentStartTime]]),
     });
@@ -1231,7 +1231,7 @@ describe("isSameStartTime", () => {
   });
 
   test("falls back to the own start time when the parent has no override", () => {
-    vi.spyOn(config, "event").mockReturnValue({
+    vi.spyOn(eventConfig, "get").mockReturnValue({
       ...baseEventConfig,
       startTimesByParentIds: new Map(),
     });

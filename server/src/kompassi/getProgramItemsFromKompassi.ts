@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { unique } from "remeda";
 import { ZodError, z } from "zod";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventName } from "shared/config/eventConfigTypes";
 import { KompassiError } from "shared/types/api/errors";
 import { ProgramType } from "shared/types/models/programItem";
@@ -74,8 +74,8 @@ export const parseProgramItem = (
   schema: typeof KompassiProgramItemSchema,
 ): KompassiProgramItem | undefined => {
   if (
-    config
-      .event()
+    eventConfig
+      .get()
       .ignoreProgramItemsIds.includes(getProgramItemId(programItem) as string)
   ) {
     return;
@@ -173,7 +173,7 @@ export const getProgramFromServer = async (): Promise<
 > => {
   logger.info("GET event program from remote server");
 
-  const { eventName, eventYear, activeProgramTypes } = config.event();
+  const { eventName, eventYear, activeProgramTypes } = eventConfig.get();
 
   const url = "https://kompassi.eu/graphql";
   const body = {

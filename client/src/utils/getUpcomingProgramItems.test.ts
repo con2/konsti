@@ -1,6 +1,6 @@
 import { addHours, addMinutes, subMinutes } from "date-fns";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import {
@@ -65,8 +65,8 @@ afterEach(() => {
 
 describe("isMainEventProgramVisible", () => {
   test("returns false before the main event program visible time", () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       mainEventProgramVisibleTime,
     });
     const timeNow = subMinutes(new Date(mainEventProgramVisibleTime), 1);
@@ -74,8 +74,8 @@ describe("isMainEventProgramVisible", () => {
   });
 
   test("returns true at the main event program visible time", () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       mainEventProgramVisibleTime,
     });
     const timeNow = new Date(mainEventProgramVisibleTime);
@@ -83,8 +83,8 @@ describe("isMainEventProgramVisible", () => {
   });
 
   test("returns true when no main event program visible time is configured", () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       mainEventProgramVisibleTime: null,
     });
     expect(isMainEventProgramVisible(new Date("2020-01-01T00:00:00Z"))).toEqual(
@@ -173,7 +173,7 @@ describe("getLotterySignups", () => {
   const creatorSignups = [lotterySignupFor(programItemAt("creator"))];
   const groupMembers: GroupMemberWithLotteryProgramItem[] = [
     {
-      ...config.event(),
+      ...eventConfig.get(),
       isGroupCreator: true,
       lotterySignups: creatorSignups,
     } as unknown as GroupMemberWithLotteryProgramItem,

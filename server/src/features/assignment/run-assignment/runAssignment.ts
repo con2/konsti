@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   AssignmentAlgorithm,
   RemoveLotterySignupsStrategy,
@@ -204,7 +204,7 @@ export const runAssignment = async ({
 
   if (
     savedResults.length > 0 &&
-    config.event().removeLotterySignupsStrategy !==
+    eventConfig.get().removeLotterySignupsStrategy !==
       RemoveLotterySignupsStrategy.NONE
   ) {
     const removeOverlapSignupsResult = await removeOverlapLotterySignups(

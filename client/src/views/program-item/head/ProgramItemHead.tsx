@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem, UserSignup } from "shared/types/models/programItem";
 import { SignupQuestion } from "shared/types/models/settings";
 import { UserGroup } from "shared/types/models/user";
@@ -91,7 +91,7 @@ export const ProgramItemHead = ({
   if (programItem.gameSystem) {
     tags.push(programItem.gameSystem);
   }
-  if (config.event().activeLanguages.length > 1) {
+  if (eventConfig.get().activeLanguages.length > 1) {
     programItem.languages.map((language) => {
       tags.push(t(`programItemLanguage.${language}`));
     });

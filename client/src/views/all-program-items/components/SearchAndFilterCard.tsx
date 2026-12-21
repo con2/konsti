@@ -1,7 +1,7 @@
 import { Dispatch, ReactElement, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   AgeGroup,
   Language,
@@ -115,7 +115,7 @@ export const SearchAndFilterCard = ({
         <ProgramTypeSelection id="programTypeSelection" />
       </InputContainer>
 
-      {config.event().enableTagDropdown && (
+      {eventConfig.get().enableTagDropdown && (
         <InputContainer>
           <StyledLabel htmlFor="tagSelection">{t("chooseTag")}</StyledLabel>
           <MultiSelectDropdown
@@ -136,7 +136,7 @@ export const SearchAndFilterCard = ({
           {Object.entries(StartingTimeOption)
             .filter(
               ([_, val]) =>
-                config.event().enableRevolvingDoor ||
+                eventConfig.get().enableRevolvingDoor ||
                 val !== StartingTimeOption.REVOLVING_DOOR,
             )
             .map(([key, val]) => {

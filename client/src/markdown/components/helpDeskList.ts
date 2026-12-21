@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventName } from "shared/config/eventConfigTypes";
 
 interface HelpDesk {
@@ -20,4 +20,4 @@ const helpDesksByEvent: Record<EventName, HelpDesk[]> = {
 };
 
 export const getHelpDesks = (): HelpDesk[] =>
-  helpDesksByEvent[config.event().eventName];
+  helpDesksByEvent[eventConfig.get().eventName];

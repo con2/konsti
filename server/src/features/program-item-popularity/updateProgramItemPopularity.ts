@@ -1,6 +1,6 @@
 import { isBefore } from "date-fns";
 import { countBy, first, groupBy } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { MongoDbError } from "shared/types/api/errors";
 import {
   Result,
@@ -93,7 +93,7 @@ export const updateProgramItemPopularity = async (): Promise<
 
   const assignmentResults = openLotteryStartTimes.map((startTime) => {
     const result = runAssignmentAlgorithm(
-      config.event().assignmentAlgorithm,
+      eventConfig.get().assignmentAlgorithm,
       validLotterySignupsUsers,
       lotteryProgramItems,
       startTime,

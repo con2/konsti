@@ -1,11 +1,11 @@
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 
 export const ProgramGuide = (): ReactNode => {
   const { i18n } = useTranslation();
-  const { programGuideUrlFi, programGuideUrlEn } = config.event();
+  const { programGuideUrlFi, programGuideUrlEn } = eventConfig.get();
   const programGuideUrl =
     i18n.language === "fi" ? programGuideUrlFi : programGuideUrlEn;
 

@@ -3,7 +3,7 @@ import { Server } from "node:http";
 import { addMinutes, addSeconds, subHours, subMinutes } from "date-fns";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import {
   testProgramItem,
@@ -40,11 +40,11 @@ let server: Server;
 
 beforeEach(async () => {
   // Sign-up start defaults to 'eventStartTime' if before
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     eventStartTime: subMinutes(
       new Date(testProgramItem.startTime),
-      config.event().preSignupStart,
+      eventConfig.get().preSignupStart,
     ).toISOString(),
     fixedLotterySignupTime: null,
   });
@@ -79,7 +79,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart + 1,
+        eventConfig.get().preSignupStart + 1,
       ).toISOString(),
     );
 
@@ -106,7 +106,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -147,7 +147,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -187,7 +187,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -230,7 +230,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -378,7 +378,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -403,7 +403,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -456,7 +456,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -492,7 +492,7 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
     );
 
@@ -584,7 +584,7 @@ describe(`DELETE ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
     vi.setSystemTime(
       subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart + 1,
+        eventConfig.get().preSignupStart + 1,
       ).toISOString(),
     );
     await saveProgramItems([testProgramItem]);

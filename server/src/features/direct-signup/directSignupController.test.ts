@@ -3,7 +3,7 @@ import { Server } from "node:http";
 import { addHours, addSeconds, subHours, subMinutes } from "date-fns";
 import request, { Test } from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
 import {
@@ -71,11 +71,11 @@ const postDirectSignupAs = async (user: MockUser): Promise<Test> => {
 
 beforeEach(async () => {
   // Sign-up start defaults to 'eventStartTime' if before
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     eventStartTime: subMinutes(
       new Date(testProgramItem.startTime),
-      config.event().preSignupStart,
+      eventConfig.get().preSignupStart,
     ).toISOString(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
@@ -300,7 +300,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
   // program item's own start time is early enough that its sign-up time is clamped to the event
   // start; this pair uses a slot with a real gap, so it is the gap that decides.
   test("should return error when direct sign-up opens a minute later", async () => {
-    const { eventStartTime, directSignupPhaseStart, phaseGap } = config.event();
+    const { eventStartTime, directSignupPhaseStart, phaseGap } =
+      eventConfig.get();
     const startTime = addHours(new Date(eventStartTime), 8).toISOString();
     vi.setSystemTime(
       subMinutes(
@@ -329,7 +330,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
   });
 
   test("should allow direct sign-up the moment the phase gap has passed", async () => {
-    const { eventStartTime, directSignupPhaseStart, phaseGap } = config.event();
+    const { eventStartTime, directSignupPhaseStart, phaseGap } =
+      eventConfig.get();
     const startTime = addHours(new Date(eventStartTime), 8).toISOString();
     vi.setSystemTime(
       subMinutes(
@@ -458,8 +460,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
   test("should redact the attendees of a hidden participant list in the direct sign-up response", async () => {
     vi.setSystemTime(testProgramItem.startTime);
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       hideParticipantListProgramTypes: [testProgramItem.programType],
     });
 
@@ -489,11 +491,11 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
       1,
     ).toISOString();
 
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       eventStartTime: subMinutes(
         new Date(testProgramItem.startTime),
-        config.event().preSignupStart,
+        eventConfig.get().preSignupStart,
       ).toISOString(),
       twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
       startTimesByParentIds: new Map([
@@ -697,8 +699,8 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     // one the lottery allocates - taking a spot in it settles the user for that start time
     // without ending the group's other slots
     // directSignupAlwaysOpenIds makes the program item 'sign-up always open'
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       directSignupAlwaysOpenIds: [testProgramItem.programItemId],
     });
     vi.setSystemTime(testProgramItem.startTime);
@@ -885,8 +887,8 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
   test("should redact the remaining attendees of a hidden participant list after a cancellation", async () => {
     vi.setSystemTime(testProgramItem.startTime);
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       hideParticipantListProgramTypes: [testProgramItem.programType],
     });
 

@@ -1,5 +1,5 @@
 import { subDays } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
 import { MongoDbError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
@@ -135,7 +135,7 @@ export const loadPastEventToDb = async ({
 }: LoadPastEventToDbParams): Promise<Result<LoadedDump, MongoDbError>> => {
   // Before the event, so saving the programme cannot decide anything the replay is about to
   // decide: nothing holds sign-ups yet, and no sign-up window has opened
-  const loadTime = subDays(new Date(config.event().eventStartTime), 1);
+  const loadTime = subDays(new Date(eventConfig.get().eventStartTime), 1);
   const testSettingsResult = await saveTestSettings({
     testTime: loadTime.toISOString(),
   });

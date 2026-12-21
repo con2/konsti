@@ -1,6 +1,6 @@
 import { addMinutes } from "date-fns";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
@@ -218,8 +218,8 @@ describe("should give first time bonus", () => {
   ]);
 
   test("for single user with previous direct sign-up to a 'directSignupAlwaysOpenIds' program item", () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       directSignupAlwaysOpenIds: [testProgramItem2.programItemId],
     });
 

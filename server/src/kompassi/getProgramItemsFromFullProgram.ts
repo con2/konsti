@@ -1,5 +1,5 @@
 import { first } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   checkUnknownKeys,
   parseProgramItem,
@@ -25,7 +25,7 @@ export const getProgramItemsFromFullProgram = (
 
   const matchingProgramItems = kompassiProgramItems.flatMap((programItem) => {
     // Hand picked program items with invalid program type - use 'other' program type
-    if (config.event().addToKonstiOther.includes(programItem.slug)) {
+    if (eventConfig.get().addToKonstiOther.includes(programItem.slug)) {
       return {
         ...programItem,
         cachedDimensions: {

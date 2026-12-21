@@ -7,7 +7,7 @@ import {
   subSeconds,
 } from "date-fns";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { PostUpdateProgramItemsResponse } from "shared/types/api/programItems";
 import { serverConfig } from "server/config/serverConfig";
 import { runAssignment } from "server/features/assignment/run-assignment/runAssignment";
@@ -183,13 +183,13 @@ describe("Assignment cronjob", () => {
     const dueStartTime = (): string => {
       return addMinutes(
         new Date(cronTestTime),
-        config.event().directSignupPhaseStart,
+        eventConfig.get().directSignupPhaseStart,
       ).toISOString();
     };
 
     beforeEach(() => {
-      vi.spyOn(config, "event").mockReturnValue({
-        ...config.event(),
+      vi.spyOn(eventConfig, "get").mockReturnValue({
+        ...eventConfig.get(),
         phaseGap,
       });
       // The real clock, which is the one that moves on between attempts
@@ -481,8 +481,8 @@ describe("Assignment cronjob with the cronjobs registered", () => {
   const nextNewYear = "0 0 1 1 *";
 
   test("should give up an assignment retry when the next program update is due", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       phaseGap: 15,
     });
     vi.spyOn(serverConfig, "get").mockReturnValue({
@@ -505,7 +505,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
     expect(sleep).toHaveBeenCalledTimes(6);
     expect(errorLoggerSpy).toHaveBeenCalledWith(
       new Error(
-        `***** Auto assignment gave up on start time ${addMinutes(new Date(cronTestTime), config.event().directSignupPhaseStart).toISOString()}. If a lottery was due, run it manually before direct sign-up opens`,
+        `***** Auto assignment gave up on start time ${addMinutes(new Date(cronTestTime), eventConfig.get().directSignupPhaseStart).toISOString()}. If a lottery was due, run it manually before direct sign-up opens`,
       ),
     );
   });
@@ -528,7 +528,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
     expect(sleep).not.toHaveBeenCalled();
     expect(errorLoggerSpy).toHaveBeenCalledWith(
       new Error(
-        `***** Auto assignment abandoned start time ${addMinutes(new Date(cronTestTime), config.event().directSignupPhaseStart).toISOString()} as cronjobs stopped. If a lottery was due, run it manually before direct sign-up opens`,
+        `***** Auto assignment abandoned start time ${addMinutes(new Date(cronTestTime), eventConfig.get().directSignupPhaseStart).toISOString()} as cronjobs stopped. If a lottery was due, run it manually before direct sign-up opens`,
       ),
     );
     expect(unsafelyUnwrap(await isAssignmentInProgress())).toEqual(false);
@@ -571,7 +571,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
 
     expect(errorLoggerSpy).toHaveBeenCalledWith(
       new Error(
-        `***** Auto assignment abandoned start time ${addMinutes(new Date(cronTestTime), config.event().directSignupPhaseStart).toISOString()} as cronjobs stopped. If a lottery was due, run it manually before direct sign-up opens`,
+        `***** Auto assignment abandoned start time ${addMinutes(new Date(cronTestTime), eventConfig.get().directSignupPhaseStart).toISOString()} as cronjobs stopped. If a lottery was due, run it manually before direct sign-up opens`,
       ),
     );
     expect(unsafelyUnwrap(await isAssignmentInProgress())).toEqual(false);
@@ -611,7 +611,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
     expect(sleep).not.toHaveBeenCalled();
     expect(errorLoggerSpy).toHaveBeenCalledWith(
       new Error(
-        `***** Auto assignment for start time ${addMinutes(new Date(cronTestTime), config.event().directSignupPhaseStart).toISOString()} threw. If a lottery was due, run it manually before direct sign-up opens`,
+        `***** Auto assignment for start time ${addMinutes(new Date(cronTestTime), eventConfig.get().directSignupPhaseStart).toISOString()} threw. If a lottery was due, run it manually before direct sign-up opens`,
         { cause: runError },
       ),
     );
@@ -653,7 +653,7 @@ describe("Assignment cronjob with the cronjobs registered", () => {
     expect(sleep).toHaveBeenCalledTimes(1);
     expect(errorLoggerSpy).toHaveBeenCalledWith(
       new Error(
-        `***** Auto assignment abandoned start time ${addMinutes(new Date(cronTestTime), config.event().directSignupPhaseStart).toISOString()} as cronjobs stopped. If a lottery was due, run it manually before direct sign-up opens`,
+        `***** Auto assignment abandoned start time ${addMinutes(new Date(cronTestTime), eventConfig.get().directSignupPhaseStart).toISOString()} as cronjobs stopped. If a lottery was due, run it manually before direct sign-up opens`,
       ),
     );
     expect(infoLoggerSpy).not.toHaveBeenCalledWith(

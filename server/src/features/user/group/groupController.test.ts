@@ -3,7 +3,7 @@ import { Server } from "node:http";
 import { addMinutes, subHours, subMinutes } from "date-fns";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
@@ -191,7 +191,7 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
     const pastStartTime = new Date(testProgramItem.startTime).toISOString();
     const upcomingStartTime = addMinutes(
       new Date(testProgramItem.startTime),
-      config.event().directSignupPhaseStart + 1,
+      eventConfig.get().directSignupPhaseStart + 1,
     ).toISOString();
 
     await saveTestSettings({
@@ -286,7 +286,7 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
   });
 
   test("should join group and remove lottery sign-up when parent startTime indicates lottery has not yet run", async () => {
-    const { directSignupPhaseStart } = config.event();
+    const { directSignupPhaseStart } = eventConfig.get();
 
     // 'parentStartTime' is before lottery, 'ownStartTime' in after lottery
     const timeNow = new Date(testProgramItem.startTime).toISOString();
@@ -382,8 +382,8 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
   });
 
   test("should return error if existing upcoming direct sign-ups", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
     });
 

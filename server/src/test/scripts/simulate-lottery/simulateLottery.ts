@@ -5,7 +5,7 @@ import path from "node:path";
 import { Command, OptionValues } from "commander";
 import { subMinutes } from "date-fns";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { AssignmentAlgorithm } from "shared/config/eventConfigTypes";
 import {
   PastEvent,
@@ -208,7 +208,7 @@ const replayEvent = async ({
       const testSettingsResult = await saveTestSettings({
         testTime: subMinutes(
           new Date(assignmentTime),
-          config.event().directSignupPhaseStart,
+          eventConfig.get().directSignupPhaseStart,
         ).toISOString(),
       });
       if (!testSettingsResult.ok) {

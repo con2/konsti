@@ -6,7 +6,7 @@ import {
   isBefore,
   subMinutes,
 } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { MongoDbError } from "shared/types/api/errors";
 import { serverConfig } from "server/config/serverConfig";
 import { runAssignment } from "server/features/assignment/run-assignment/runAssignment";
@@ -103,7 +103,7 @@ const tryStartAssignment = async (
 const getLastRetryTime = (): Date => {
   const beforeDirectSignup = addMinutes(
     new Date(),
-    config.event().phaseGap - ASSIGNMENT_RUN_MARGIN_MINUTES,
+    eventConfig.get().phaseGap - ASSIGNMENT_RUN_MARGIN_MINUTES,
   );
   const nextProgramUpdate = getNextRun(PROGRAM_UPDATE_JOB_NAME);
   const beforeProgramUpdate =
@@ -207,7 +207,7 @@ const retakeLockForRetry = async (
 
 const runAssignmentOnce = async (assignmentTime: string): Promise<boolean> => {
   const runAssignmentResult = await runAssignment({
-    assignmentAlgorithm: config.event().assignmentAlgorithm,
+    assignmentAlgorithm: eventConfig.get().assignmentAlgorithm,
     assignmentTime,
     assignmentDelay: serverConfig.get().autoAssignDelay,
   });

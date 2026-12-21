@@ -3,7 +3,7 @@ import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import { AppRoute } from "client/app/routes";
 import { isAdmin, isAdminOrHelper, isUser } from "client/utils/checkUserGroup";
@@ -42,7 +42,7 @@ export const LoggedInUserNavigation = (props: {
         </RouterLink>
       )}
 
-      {isUser(userGroup) && config.event().enableGroups && (
+      {isUser(userGroup) && eventConfig.get().enableGroups && (
         <RouterLink
           onClick={props.onSelect}
           to={AppRoute.PROFILE}
@@ -52,7 +52,7 @@ export const LoggedInUserNavigation = (props: {
         </RouterLink>
       )}
 
-      {isUser(userGroup) && !config.event().enableGroups && (
+      {isUser(userGroup) && !eventConfig.get().enableGroups && (
         <RouterLink
           onClick={props.onSelect}
           to={AppRoute.PROFILE}

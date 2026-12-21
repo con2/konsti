@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import {
   ProgramType,
@@ -50,8 +50,8 @@ const infoLines = (): string[] =>
 
 beforeEach(() => {
   vi.mocked(logger.info).mockClear();
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     eventStartTime: EVENT_START,
     enableRollingDirectSignupPreviousDay: true,
     rollingDirectSignupEarliestStartTime: null,

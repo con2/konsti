@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { AssignmentAlgorithm } from "shared/config/eventConfigTypes";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import { AssignmentError } from "shared/types/api/errors";
@@ -38,8 +38,8 @@ test("If random assignment fails, should return PADG result", async () => {
   vi.spyOn(randomAssign, "randomAssignment").mockReturnValueOnce(
     makeErrorResult(AssignmentError.UNKNOWN_ERROR),
   );
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 
@@ -69,8 +69,8 @@ test("If PADG assignment fails, should return random result", async () => {
   vi.spyOn(padgAssign, "padgAssignment").mockReturnValueOnce(
     makeErrorResult(AssignmentError.UNKNOWN_ERROR),
   );
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 
@@ -103,8 +103,8 @@ test("If both assignments fail, should return error result", async () => {
   vi.spyOn(padgAssign, "padgAssignment").mockReturnValueOnce(
     makeErrorResult(AssignmentError.UNKNOWN_ERROR),
   );
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 

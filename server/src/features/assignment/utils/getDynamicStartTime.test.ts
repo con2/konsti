@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { addHours, addMinutes, addSeconds, subMinutes } from "date-fns";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import {
   getDirectSignupStartTime,
@@ -15,14 +15,14 @@ import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 
 // Far enough into the event that its direct sign-up time is not clamped to the event start
 const programItemStartTime = addHours(
-  new Date(config.event().eventStartTime),
+  new Date(eventConfig.get().eventStartTime),
   8,
 ).toISOString();
 
 const lotterySignupClosesAt = (): Date =>
   subMinutes(
     new Date(programItemStartTime),
-    config.event().directSignupPhaseStart,
+    eventConfig.get().directSignupPhaseStart,
   );
 
 beforeEach(async () => {
@@ -53,7 +53,7 @@ test("leaves the phase gap between the run and direct sign-up opening", async ()
 
   expect(getLotterySignupEndTime(programItem)).toEqual(timeNow);
   expect(getDirectSignupStartTime(programItem)).toEqual(
-    addMinutes(timeNow, config.event().phaseGap),
+    addMinutes(timeNow, eventConfig.get().phaseGap),
   );
 });
 

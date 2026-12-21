@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import prettier from "prettier";
 import { sortBy } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { getProgramFromServer } from "server/kompassi/getProgramItemsFromKompassi";
 import { KompassiProgramItem } from "server/kompassi/kompassiProgramItem";
 import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
@@ -45,7 +45,7 @@ const deepSort = (value: unknown): unknown => {
 };
 
 const updateKompassiDataDump = async (): Promise<void> => {
-  const { eventName, eventYear } = config.event();
+  const { eventName, eventYear } = eventConfig.get();
 
   const kompassiProgramItems = unsafelyUnwrap(await getProgramFromServer());
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import {
   AgeGroup,
@@ -148,8 +148,8 @@ describe("getVisibleProgramItems", () => {
   beforeEach(() => {
     // Make the main event program visible so the time-based phase filter is a
     // no-op, isolating the tag/fullness filters under test
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       mainEventProgramVisibleTime: null,
     });
   });

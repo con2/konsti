@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { addDays, addHours, addMinutes } from "date-fns";
 import { sample } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { MongoDbError } from "shared/types/api/errors";
 import { Result } from "shared/utils/result";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
@@ -24,13 +24,13 @@ import { logger } from "server/utils/logger";
 const PROGRAM_ITEM_ID_MAX = 10000000;
 
 const startTimes = [
-  new Date(config.event().eventStartTime).toISOString(),
-  addHours(new Date(config.event().eventStartTime), 1).toISOString(),
-  addHours(new Date(config.event().eventStartTime), 2).toISOString(),
-  addHours(new Date(config.event().eventStartTime), 3).toISOString(),
-  addHours(new Date(config.event().eventStartTime), 4).toISOString(),
-  addDays(new Date(config.event().eventStartTime), 1).toISOString(),
-  addDays(new Date(config.event().eventStartTime), 2).toISOString(),
+  new Date(eventConfig.get().eventStartTime).toISOString(),
+  addHours(new Date(eventConfig.get().eventStartTime), 1).toISOString(),
+  addHours(new Date(eventConfig.get().eventStartTime), 2).toISOString(),
+  addHours(new Date(eventConfig.get().eventStartTime), 3).toISOString(),
+  addHours(new Date(eventConfig.get().eventStartTime), 4).toISOString(),
+  addDays(new Date(eventConfig.get().eventStartTime), 1).toISOString(),
+  addDays(new Date(eventConfig.get().eventStartTime), 2).toISOString(),
 ];
 
 const getMinAttendees = (programType: KompassiKonstiProgramType): number => {
@@ -70,7 +70,7 @@ export const createProgramItems = async (
   const kompassiProgramItems: KompassiProgramItem[] = [];
 
   const kompassiProgramTypes = mapKonstiProgramTypesToKompassiProgramTypes(
-    config.event().activeProgramTypes,
+    eventConfig.get().activeProgramTypes,
   );
 
   for (const kompassiProgramType of kompassiProgramTypes) {

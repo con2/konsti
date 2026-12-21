@@ -2,7 +2,7 @@ import { ChangeEvent, ReactElement, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { capitalize, first } from "remeda";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { Dropdown } from "client/components/Dropdown";
 import { testTimes } from "client/test/test-components/testComponentUtils";
 import { submitSetTestSettings } from "client/test/test-settings/testSettingsThunks";
@@ -39,7 +39,7 @@ export const TestTime = (): ReactElement => {
     setDropdownVisible(false);
   };
 
-  const { mainEventProgramVisibleTime } = config.event();
+  const { mainEventProgramVisibleTime } = eventConfig.get();
 
   const dropdownItems = testTimes.map((time) => {
     const formattedDate =

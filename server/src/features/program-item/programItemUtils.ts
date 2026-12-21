@@ -1,6 +1,6 @@
 import { isAfter } from "date-fns";
 import { unique } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import { MongoDbError } from "shared/types/api/errors";
 import { EventLogAction } from "shared/types/models/eventLog";
@@ -323,7 +323,7 @@ export const isParticipantListHidden = (
   userGroup: UserGroup | null,
 ): boolean => {
   return (
-    config.event().hideParticipantListProgramTypes.includes(programType) &&
+    eventConfig.get().hideParticipantListProgramTypes.includes(programType) &&
     !(userGroup === UserGroup.ADMIN || userGroup === UserGroup.HELPER)
   );
 };

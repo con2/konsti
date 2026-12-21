@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   hoursIntoEvent,
   signupsOpenTime,
@@ -92,7 +92,7 @@ test("Program list filters narrow the list and persist over reload", async ({
     "Revolving door program item",
   );
 
-  const { enableRevolvingDoor } = config.event();
+  const { enableRevolvingDoor } = eventConfig.get();
 
   if (enableRevolvingDoor) {
     // The revolving door view shows only revolving door items

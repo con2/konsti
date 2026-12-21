@@ -1,5 +1,5 @@
 import { isBefore } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { PostAssignmentResponse } from "shared/types/api/assignment";
 import { MongoDbError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
@@ -136,7 +136,7 @@ export const storeAssignment = async (
 
   try {
     const assignResultsResult = await runAssignment({
-      assignmentAlgorithm: config.event().assignmentAlgorithm,
+      assignmentAlgorithm: eventConfig.get().assignmentAlgorithm,
       assignmentTime,
     });
 

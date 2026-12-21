@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   testProgramItem,
   testProgramItem2,
@@ -44,8 +44,8 @@ const tournamentSignupQuestion: Omit<SignupQuestion, "programItemId"> = {
 };
 
 test("should save configured sign-up questions", async () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     signupQuestions: [signupQuestion],
     tournamentSignupQuestion: null,
     tournamentSignupQuestionExcludeIds: [],
@@ -71,8 +71,8 @@ test("should add tournament sign-up question to tournaments except excluded ones
     programType: ProgramType.TOURNAMENT,
   };
 
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     signupQuestions: [],
     tournamentSignupQuestion,
     tournamentSignupQuestionExcludeIds: [excludedTournament.programItemId],
@@ -94,8 +94,8 @@ test("should add tournament sign-up question to tournaments except excluded ones
 });
 
 test("should not add tournament sign-up question to non-tournament program items", async () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     signupQuestions: [],
     tournamentSignupQuestion,
     tournamentSignupQuestionExcludeIds: [],

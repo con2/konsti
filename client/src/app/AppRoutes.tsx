@@ -2,7 +2,7 @@ import { IconName } from "@fortawesome/free-solid-svg-icons";
 import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { LoginProvider } from "shared/config/eventConfigTypes";
 import { AuthEndpoint } from "shared/constants/apiEndpoints";
 import {
@@ -192,7 +192,7 @@ export const AppRoutes = (): ReactElement => {
           element={<ProgramItemView />}
         />
         <Route path={AppRoute.NOTIFICATIONS} element={<EventLog />} />
-        {!isAdminOrHelper(userGroup) && config.event().enableGroups ? (
+        {!isAdminOrHelper(userGroup) && eventConfig.get().enableGroups ? (
           <Route
             path={`${AppRoute.PROFILE}/*`}
             element={<Tabs tabContents={profileTabs} />}

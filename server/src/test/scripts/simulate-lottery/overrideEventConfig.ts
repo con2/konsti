@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventConfig } from "shared/config/eventConfigTypes";
 
 // Every key that changes what the lottery does. A past event omitting one of these falls
@@ -29,7 +29,7 @@ const absentByDefault: Partial<EventConfig> = {
   directSignupAlwaysOpenIds: [],
 };
 
-// The non-vitest counterpart of the test setup's `vi.spyOn(config, "event")`. `config` is a
+// The non-vitest counterpart of the test setup's `vi.spyOn(eventConfig, "get")`. `config` is a
 // plain object of getters, so replacing one is enough and no production file gains a hook.
 export const overrideEventConfig = (
   pastEventConfig: Partial<EventConfig>,
@@ -40,11 +40,11 @@ export const overrideEventConfig = (
     ),
   );
   const merged: EventConfig = {
-    ...config.event(),
+    ...eventConfig.get(),
     ...neutralized,
     ...pastEventConfig,
   };
-  config.event = (): EventConfig => merged;
+  eventConfig.get = (): EventConfig => merged;
 
   return lotteryRelevantKeys.filter(
     (key) => !(key in pastEventConfig) && !(key in absentByDefault),

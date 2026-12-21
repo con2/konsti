@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import { afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventName } from "shared/config/eventConfigTypes";
 import { MongoDbError } from "shared/types/api/errors";
 import { makeErrorResult } from "shared/utils/result";
@@ -25,8 +25,8 @@ export const useCronTestServer = (): void => {
   });
 
   beforeEach(async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       eventName: EventName.TRACON,
       eventYear: "2024",
     });

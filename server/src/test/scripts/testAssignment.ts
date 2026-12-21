@@ -1,5 +1,5 @@
 import { addHours } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { AssignmentAlgorithm } from "shared/config/eventConfigTypes";
 import { isEnumValue } from "shared/utils/isEnumValue";
 import { db } from "server/db/mongodb";
@@ -11,7 +11,7 @@ const testAssignment = async (
   assignmentAlgorithm: AssignmentAlgorithm,
 ): Promise<void> => {
   const assignmentTime = addHours(
-    new Date(config.event().eventStartTime),
+    new Date(eventConfig.get().eventStartTime),
     3,
   ).toISOString();
   unsafelyUnwrap(

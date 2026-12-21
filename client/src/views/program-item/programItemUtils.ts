@@ -1,7 +1,7 @@
 import { TZDate, tz } from "@date-fns/tz";
 import { isSameWeek } from "date-fns";
 import { TFunction } from "i18next";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { Locale } from "shared/types/locale";
 import { ProgramItem, Tag } from "shared/types/models/programItem";
 import { DirectSignup, LotterySignup } from "shared/types/models/user";
@@ -56,7 +56,7 @@ let eventWeekCache:
   | undefined;
 
 const isEventWeek = (timeNow: Date, locale: Locale): boolean => {
-  const { eventStartTime } = config.event();
+  const { eventStartTime } = eventConfig.get();
   const timeNowMs = timeNow.getTime();
 
   if (
@@ -130,7 +130,7 @@ export const getEntryCondition = (
   programItem: ProgramItem,
   t: TFunction,
 ): EntryCondition | null => {
-  const { entryConditions } = config.event();
+  const { entryConditions } = eventConfig.get();
 
   const foundCondition = entryConditions.find((entryCondition) => {
     if (entryCondition.programItemIds.includes(programItem.programItemId)) {

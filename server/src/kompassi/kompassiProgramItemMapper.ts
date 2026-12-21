@@ -1,6 +1,6 @@
 import { differenceInMinutes } from "date-fns";
 import { capitalize, first } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   AgeGroup,
   Gamestyle,
@@ -29,7 +29,7 @@ import {
 } from "server/kompassi/kompassiProgramItem";
 import { getShortDescriptionFromDescription } from "server/utils/getShortDescriptionFromDescription";
 
-const { customDetailsProgramItems } = config.event();
+const { customDetailsProgramItems } = eventConfig.get();
 
 export const kompassiProgramItemMapper = (
   programItems: readonly KompassiProgramItem[],
@@ -336,7 +336,9 @@ const mapRevolvingDoor = (
     return true;
   }
 
-  if (config.event().addRevolvingDoorIds.includes(kompassiProgramItem.slug)) {
+  if (
+    eventConfig.get().addRevolvingDoorIds.includes(kompassiProgramItem.slug)
+  ) {
     return true;
   }
 
@@ -363,7 +365,7 @@ const mapSignupType = (
   }
 
   if (!registration) {
-    return config.event().defaultSignupType;
+    return eventConfig.get().defaultSignupType;
   }
 
   switch (registration) {

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { addHours, addMinutes, subHours } from "date-fns";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   AssignmentAlgorithm,
   RemoveLotterySignupsStrategy,
@@ -102,9 +102,9 @@ vi.mock(
 
 beforeEach(async () => {
   // afterEach resets all mocks including the setupTests config baseline, so re-establish
-  // it here for tests that don't mock config.event themselves
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  // it here for tests that don't mock eventConfig.get themselves
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     eventStartTime: "2023-07-28T12:00:00Z", // Fri 15:00 GMT+3
     directSignupAlwaysOpenIds: ["1234"],
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG, ProgramType.LARP],
@@ -120,7 +120,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  // Reset per-test config.event mocks so they don't leak into the next test
+  // Reset per-test eventConfig.get mocks so they don't leak into the next test
   vi.resetAllMocks();
   await mongoose.disconnect();
 });
@@ -145,7 +145,7 @@ describe("Assignment with valid data", () => {
   });
 
   test("should return valid results after multiple executions on different times", async () => {
-    const { eventStartTime } = config.event();
+    const { eventStartTime } = eventConfig.get();
     const assignmentAlgorithm = AssignmentAlgorithm.PADG;
     const assignmentTime = addHours(
       new Date(eventStartTime),
@@ -218,7 +218,7 @@ describe.each([
         testUsersCount,
       );
 
-      const { eventStartTime } = config.event();
+      const { eventStartTime } = eventConfig.get();
       const assignmentTime = addHours(
         new Date(eventStartTime),
         firstLotterySignupSlot,
@@ -262,7 +262,7 @@ describe.each([
         testUsersCount,
       );
 
-      const { eventStartTime } = config.event();
+      const { eventStartTime } = eventConfig.get();
       const assignmentTime = addHours(
         new Date(eventStartTime),
         2,
@@ -390,8 +390,8 @@ describe.each([
 
 describe("Assignment with multiple program types and directSignupAlwaysOpen", () => {
   test("should replace a previous non-lottery sign-up with the spot the lottery gives", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
     });
 
@@ -459,8 +459,8 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
   });
 
   test("should not remove previous non-lottery sign-up if user doesn't have updated result", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
     });
 
@@ -535,8 +535,8 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
 
   test("should replace a 'directSignupAlwaysOpen' direct sign-up with the spot the lottery gives", async () => {
     const directSignupAlwaysOpenId = "1234";
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       directSignupAlwaysOpenIds: [directSignupAlwaysOpenId],
     });
 
@@ -623,8 +623,8 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
 
   test("should not remove 'directSignupAlwaysOpen' direct sign-ups if user doesn't have updated result", async () => {
     const directSignupAlwaysOpenId = "1234";
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       directSignupAlwaysOpenIds: [directSignupAlwaysOpenId],
     });
 
@@ -851,14 +851,14 @@ describe("Assignment with first time bonus", () => {
   test("should assign user without previous lottery sign-up", async () => {
     const directSignupAlwaysOpenId = "1234";
 
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
       directSignupAlwaysOpenIds: [directSignupAlwaysOpenId],
     });
 
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       directSignupAlwaysOpenIds: [directSignupAlwaysOpenId],
     });
 
@@ -2048,7 +2048,7 @@ test("Assignment with no program items should return error", async () => {
     testUsersCount,
   );
 
-  const { eventStartTime } = config.event();
+  const { eventStartTime } = eventConfig.get();
   const assignmentAlgorithm = AssignmentAlgorithm.PADG;
   const assignmentTime = addHours(new Date(eventStartTime), 2).toISOString();
 
@@ -2068,8 +2068,8 @@ test("Should not place anyone into a cancelled program item", async () => {
   // A cancelled program item keeps its lottery sign-ups once its lottery has run, rather than
   // having them removed, so nothing but this stops a later run putting attendees into
   // something that is not happening
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [testProgramItem.programType],
   });
 
@@ -2173,8 +2173,8 @@ test("Should leave lottery sign-ups alone when no lottery program item starts at
 test("Should not write a results snapshot when the run lotteried nothing", async () => {
   // The lottery runs on a timer, so most start times have nothing for it to do. Recording
   // those would bury the real results under empty ones.
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [testProgramItem.programType],
     // Makes the only program item at this start time one the lottery never allocates
     directSignupAlwaysOpenIds: [testProgramItem.programItemId],
@@ -2197,8 +2197,8 @@ test("Should not write a results snapshot when the run lotteried nothing", async
 
 test("Should write a results snapshot even when the lottery places nobody", async () => {
   // A start time the lottery did run for is recorded whatever the outcome
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [testProgramItem.programType],
   });
 
@@ -2226,8 +2226,8 @@ test("Should write a results snapshot even when the lottery places nobody", asyn
 });
 
 test("Should write a snapshot of the lottery groups to the results collection", async () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [testProgramItem.programType],
   });
 
@@ -2303,8 +2303,8 @@ test("Program item with parent startTime from 'startTimesByParentIds' should not
 });
 
 test("Should keep a past lottery sign-up but not let it affect an upcoming lottery", async () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
     startTimesByParentIds: new Map(),
   });
@@ -2618,8 +2618,8 @@ test("Should mark a batched program item with its own start time, not the parent
 test("Should keep the lottery sign-ups of a program item added to a lotteried start time", async () => {
   // The start time has been decided, so these sign-ups record a lottery that is over rather
   // than one still to come, and nothing removes them
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 

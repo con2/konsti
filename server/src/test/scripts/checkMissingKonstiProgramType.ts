@@ -1,6 +1,6 @@
 import { sortBy } from "remeda";
 import { z } from "zod";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { KompassiError } from "shared/types/api/errors";
 import {
   Result,
@@ -43,7 +43,7 @@ const getFullProgramFromServer = async (): Promise<
 > => {
   logger.info("GET full event program from remote server");
 
-  const { eventName, eventYear } = config.event();
+  const { eventName, eventYear } = eventConfig.get();
 
   const url = "https://kompassi.eu/graphql";
   const body = {

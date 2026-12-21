@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { RemoveLotterySignupsStrategy } from "shared/config/eventConfigTypes";
 import { EventLogItem } from "shared/types/models/eventLog";
 import { ProgramItem } from "shared/types/models/programItem";
@@ -60,11 +60,11 @@ export const EventLogNewAssignment = ({
                   LOCATION: foundProgramItem.location,
                 })}
               </TextRow>
-              {config.event().removeLotterySignupsStrategy ===
+              {eventConfig.get().removeLotterySignupsStrategy ===
                 RemoveLotterySignupsStrategy.OVERLAP && (
                 <TextRow>{t("eventLog.overlapLotterySignupsRemoved")}</TextRow>
               )}
-              {config.event().removeLotterySignupsStrategy ===
+              {eventConfig.get().removeLotterySignupsStrategy ===
                 RemoveLotterySignupsStrategy.ALL_UPCOMING && (
                 <TextRow>{t("eventLog.upcomingLotterySignupsRemoved")}</TextRow>
               )}

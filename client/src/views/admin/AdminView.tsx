@@ -2,7 +2,7 @@ import { ChangeEvent, ReactElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { capitalize, first, unique } from "remeda";
 import styled, { css } from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import { SignupType } from "shared/types/models/programItem";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
@@ -59,7 +59,9 @@ export const AdminView = (): ReactElement => {
     .filter((programItem) => isLotterySignupProgramItem(programItem))
     .filter(
       (programItem) =>
-        !config.event().noKonstiSignupIds.includes(programItem.programItemId),
+        !eventConfig
+          .get()
+          .noKonstiSignupIds.includes(programItem.programItemId),
     );
 
   const startTimes = unique(
@@ -392,11 +394,13 @@ export const AdminView = (): ReactElement => {
         {/* A batched lottery's rejection names a span of starting times rather than one program
         item, so it is tested through the parent the batch is configured under */}
         <datalist id="email-test-program-id">
-          {[...config.event().startTimesByParentIds.keys()].map((parentId) => (
-            <option key={parentId} value={parentId}>
-              Batched lottery rejection
-            </option>
-          ))}
+          {[...eventConfig.get().startTimesByParentIds.keys()].map(
+            (parentId) => (
+              <option key={parentId} value={parentId}>
+                Batched lottery rejection
+              </option>
+            ),
+          )}
         </datalist>
         <Checkbox
           id="respect-email-notification-trigger-settings"

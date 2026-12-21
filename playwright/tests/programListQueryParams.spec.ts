@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   hoursIntoEvent,
   signupsOpenTime,
@@ -14,7 +14,8 @@ import {
 } from "playwright/playwrightUtils";
 
 // The query param can only select a program type the event has
-const [firstProgramType, secondProgramType] = config.event().activeProgramTypes;
+const [firstProgramType, secondProgramType] =
+  eventConfig.get().activeProgramTypes;
 
 test.skip(
   !secondProgramType,

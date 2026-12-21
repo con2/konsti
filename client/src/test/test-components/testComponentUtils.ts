@@ -1,8 +1,8 @@
 import { addHours, addMinutes, subHours, subWeeks } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 
 const { eventStartTime, phaseGap, preConventionWeekSignupStartTime } =
-  config.event();
+  eventConfig.get();
 
 export const testTimes = [
   // Before event

@@ -1,5 +1,5 @@
 import { addMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { RemoveLotterySignupsStrategy } from "shared/config/eventConfigTypes";
 import { MongoDbError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
@@ -43,7 +43,7 @@ export const removeOverlapLotterySignups = async (
     ].map((programItem) => programItem.programItemId),
   );
 
-  const strategy = config.event().removeLotterySignupsStrategy;
+  const strategy = eventConfig.get().removeLotterySignupsStrategy;
   if (strategy !== RemoveLotterySignupsStrategy.NONE) {
     logger.info(
       strategy === RemoveLotterySignupsStrategy.OVERLAP

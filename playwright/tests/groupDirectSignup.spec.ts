@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import {
   endTimeFor,
@@ -31,7 +31,7 @@ test("Group member signing up to a 'sign-up always open' program item stays in t
     {
       ...testProgramItem,
       // Lottery program type with the pre-convention week tag makes 'sign-up always open'
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       tags: [Tag.PRE_CONVENTION_WEEK],
       startTime,
       endTime,

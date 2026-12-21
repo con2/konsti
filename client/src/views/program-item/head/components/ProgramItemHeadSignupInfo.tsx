@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { sortBy } from "remeda";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem, UserSignup } from "shared/types/models/programItem";
 import { SignupQuestion } from "shared/types/models/settings";
 import { UserGroup } from "shared/types/models/user";
@@ -49,8 +49,8 @@ export const ProgramItemHeadSignupInfo = ({
 
   const hideParticipantList =
     !(useGroup === UserGroup.ADMIN || useGroup === UserGroup.HELPER) &&
-    config
-      .event()
+    eventConfig
+      .get()
       .hideParticipantListProgramTypes.includes(programItem.programType);
 
   return (

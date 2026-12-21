@@ -1,20 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { addHours, max, startOfHour, subDays } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { hoursIntoEvent } from "shared/tests/programItemFixtures";
 import { ProgramListPage } from "playwright/pages/ProgramListPage";
 import { login, postTestSettings } from "playwright/playwrightUtils";
 import { seedProgramPhases } from "playwright/programPhaseFixtures";
 
 test.skip(
-  !config.event().mainEventProgramVisibleTime,
+  !eventConfig.get().mainEventProgramVisibleTime,
   "Event shows all program from the start, so there is no program phase to test",
 );
 
 // Every test here is skipped above when this is unset, so the fallback is never
 // the value actually used
 const mainEventProgramVisibleTime = new Date(
-  config.event().mainEventProgramVisibleTime ?? 0,
+  eventConfig.get().mainEventProgramVisibleTime ?? 0,
 );
 
 // The pre-convention week program is over before the main event program becomes visible,
