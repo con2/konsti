@@ -1,3 +1,4 @@
+import { applyTestEventConfig } from "client/test/test-settings/applyTestEventConfig";
 import {
   getTestSettings,
   postTestSettings,
@@ -11,6 +12,12 @@ export const submitGetTestSettings = (): AppThunk<Promise<boolean>> => {
     const response = await getTestSettings();
 
     if (response.status === "error") {
+      return false;
+    }
+
+    // Before the first render: the app shows its loading screen until this first load resolves,
+    // and components read the event config while rendering
+    if (!applyTestEventConfig(response.eventConfig)) {
       return false;
     }
 
