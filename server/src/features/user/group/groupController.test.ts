@@ -382,8 +382,7 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
   });
 
   test("should return error if existing upcoming direct sign-ups", async () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
     });
 

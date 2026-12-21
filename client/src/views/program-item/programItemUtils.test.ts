@@ -65,8 +65,7 @@ test("ignores the parent start time when matching a slot", () => {
 });
 
 test("matches a batched program item held at the same hour", () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     startTimesByParentIds: new Map([
       [testProgramItem.parentId, "2019-07-26T18:00:00.000Z"],
     ]),

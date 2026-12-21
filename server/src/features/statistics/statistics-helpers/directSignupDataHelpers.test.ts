@@ -50,8 +50,7 @@ const infoLines = (): string[] =>
 
 beforeEach(() => {
   vi.mocked(logger.info).mockClear();
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     eventStartTime: EVENT_START,
     enableRollingDirectSignupPreviousDay: true,
     rollingDirectSignupEarliestStartTime: null,

@@ -537,8 +537,7 @@ test("should remove all of a winner's existing same-time direct sign-ups, not ju
 
   // Always-open sign-ups survive the pre-assignment cleanup, so the user keeps both existing
   // direct sign-ups at the assignment start time going into conflict resolution
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     directSignupAlwaysOpenIds: [alwaysOpenId1, alwaysOpenId2],
   });
 

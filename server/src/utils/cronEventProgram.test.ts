@@ -78,9 +78,8 @@ beforeEach(async () => {
   // The dump's own event config, not the stub the shared test setup applies: the batch under
   // test is that event's own, and only there do its parent hours line up with the dump's
   // sub-sessions
-  vi.spyOn(eventConfig, "get").mockReturnValue(traconEventConfig);
-  vi.spyOn(serverConfig, "get").mockReturnValue({
-    ...serverConfig.get(),
+  eventConfig.override(traconEventConfig);
+  serverConfig.override({
     useLocalProgramFile: true,
     localKompassiFile: kompassiFile,
     autoUpdateProgramEnabled: false,
@@ -108,8 +107,7 @@ afterEach(async () => {
 // Registration reads the config once, so each test switches on only the job it drives - the
 // other one ticking every second alongside would re-import the program mid-lottery
 const startJob = async (job: "programUpdate" | "assignment"): Promise<void> => {
-  vi.spyOn(serverConfig, "get").mockReturnValue({
-    ...serverConfig.get(),
+  serverConfig.override({
     autoUpdateProgramEnabled: job === "programUpdate",
     autoAssignAttendeesEnabled: job === "assignment",
   });

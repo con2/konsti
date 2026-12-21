@@ -44,8 +44,7 @@ const tournamentSignupQuestion: Omit<SignupQuestion, "programItemId"> = {
 };
 
 test("should save configured sign-up questions", async () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     signupQuestions: [signupQuestion],
     tournamentSignupQuestion: null,
     tournamentSignupQuestionExcludeIds: [],
@@ -71,8 +70,7 @@ test("should add tournament sign-up question to tournaments except excluded ones
     programType: ProgramType.TOURNAMENT,
   };
 
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     signupQuestions: [],
     tournamentSignupQuestion,
     tournamentSignupQuestionExcludeIds: [excludedTournament.programItemId],
@@ -94,8 +92,7 @@ test("should add tournament sign-up question to tournaments except excluded ones
 });
 
 test("should not add tournament sign-up question to non-tournament program items", async () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     signupQuestions: [],
     tournamentSignupQuestion,
     tournamentSignupQuestionExcludeIds: [],

@@ -1,5 +1,9 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
+import { beforeEach } from "vitest";
+import { eventConfig } from "shared/config/eventConfig";
+import { sentryConfig } from "shared/config/sentryConfig";
+import { clientConfig } from "client/config/clientConfig";
 import { getIconLibrary } from "client/utils/icons";
 
 // Icons
@@ -17,4 +21,10 @@ i18next.use(initReactI18next).init({
   interpolation: {
     escapeValue: false,
   },
+});
+
+beforeEach(() => {
+  clientConfig.reset();
+  sentryConfig.reset();
+  eventConfig.reset();
 });

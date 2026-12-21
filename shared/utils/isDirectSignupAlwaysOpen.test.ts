@@ -1,12 +1,11 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { eventConfig } from "shared/config/eventConfig";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import { Tag } from "shared/types/models/programItem";
 import { isDirectSignupAlwaysOpen } from "shared/utils/isDirectSignupAlwaysOpen";
 
 beforeEach(() => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     directSignupAlwaysOpenIds: ["always-open-id"],
   });
 });

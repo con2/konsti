@@ -12,8 +12,7 @@ let server: Server;
 const startServerWithConfig = async (
   overrides: Partial<ServerConfig>,
 ): Promise<Server> => {
-  vi.spyOn(serverConfig, "get").mockReturnValue({
-    ...serverConfig.get(),
+  serverConfig.override({
     ...overrides,
   });
   return await startServer({

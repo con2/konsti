@@ -64,8 +64,7 @@ test("leaves a batched program item out of the run for its own start time", () =
 });
 
 test("falls back to the own start time when the parent has no override", () => {
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     startTimesByParentIds: new Map(),
   });
 

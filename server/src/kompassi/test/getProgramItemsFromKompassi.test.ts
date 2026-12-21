@@ -55,8 +55,7 @@ describe("picking Konsti program items from the full program", () => {
   });
 
   test("should import a hand picked program item without a Konsti program type as 'other'", async () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       addToKonstiOther: [mockKompassiProgramItem2.slug],
     });
     vi.spyOn(testHelperWrapper, "getEventProgramItems").mockResolvedValue({
@@ -81,8 +80,7 @@ describe("picking Konsti program items from the full program", () => {
   });
 
   test("should override the Konsti program type of a hand picked program item with 'other'", async () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       addToKonstiOther: [mockKompassiProgramItem2.slug],
     });
     vi.spyOn(testHelperWrapper, "getEventProgramItems").mockResolvedValue({

@@ -6,8 +6,7 @@ const stubClientConfig = (
   loadedSettings: string,
   showTestValues: boolean,
 ): void => {
-  vi.spyOn(clientConfig, "get").mockReturnValue({
-    ...clientConfig.get(),
+  clientConfig.override({
     loadedSettings,
     showTestValues,
   });

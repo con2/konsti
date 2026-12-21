@@ -218,8 +218,7 @@ describe("should give first time bonus", () => {
   ]);
 
   test("for single user with previous direct sign-up to a 'directSignupAlwaysOpenIds' program item", () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       directSignupAlwaysOpenIds: [testProgramItem2.programItemId],
     });
 

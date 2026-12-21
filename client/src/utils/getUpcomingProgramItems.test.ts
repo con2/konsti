@@ -65,8 +65,7 @@ afterEach(() => {
 
 describe("isMainEventProgramVisible", () => {
   test("returns false before the main event program visible time", () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       mainEventProgramVisibleTime,
     });
     const timeNow = subMinutes(new Date(mainEventProgramVisibleTime), 1);
@@ -74,8 +73,7 @@ describe("isMainEventProgramVisible", () => {
   });
 
   test("returns true at the main event program visible time", () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       mainEventProgramVisibleTime,
     });
     const timeNow = new Date(mainEventProgramVisibleTime);
@@ -83,8 +81,7 @@ describe("isMainEventProgramVisible", () => {
   });
 
   test("returns true when no main event program visible time is configured", () => {
-    vi.spyOn(eventConfig, "get").mockReturnValue({
-      ...eventConfig.get(),
+    eventConfig.override({
       mainEventProgramVisibleTime: null,
     });
     expect(isMainEventProgramVisible(new Date("2020-01-01T00:00:00Z"))).toEqual(

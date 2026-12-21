@@ -38,8 +38,7 @@ test("If random assignment fails, should return PADG result", async () => {
   vi.spyOn(randomAssign, "randomAssignment").mockReturnValueOnce(
     makeErrorResult(AssignmentError.UNKNOWN_ERROR),
   );
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 
@@ -69,8 +68,7 @@ test("If PADG assignment fails, should return random result", async () => {
   vi.spyOn(padgAssign, "padgAssignment").mockReturnValueOnce(
     makeErrorResult(AssignmentError.UNKNOWN_ERROR),
   );
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 
@@ -103,8 +101,7 @@ test("If both assignments fail, should return error result", async () => {
   vi.spyOn(padgAssign, "padgAssignment").mockReturnValueOnce(
     makeErrorResult(AssignmentError.UNKNOWN_ERROR),
   );
-  vi.spyOn(eventConfig, "get").mockReturnValue({
-    ...eventConfig.get(),
+  eventConfig.override({
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 
