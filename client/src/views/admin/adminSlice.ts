@@ -1,7 +1,5 @@
 import { PayloadAction, createSelector, createSlice } from "@reduxjs/toolkit";
 import { isDeepEqual } from "remeda";
-import { config } from "shared/config";
-import { ActiveProgramType } from "shared/config/clientConfigTypes";
 import {
   EventSignupStrategy,
   LoginProvider,
@@ -11,6 +9,8 @@ import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import { ProgramItem, ProgramType } from "shared/types/models/programItem";
 import { SignupQuestion } from "shared/types/models/settings";
 import { SignupMessage } from "shared/types/models/signupMessage";
+import { clientConfig } from "client/config/clientConfig";
+import { ActiveProgramType } from "client/config/clientConfigTypes";
 import { BackendError } from "client/types/errorTypes";
 import { AdminState, RootState } from "client/types/reduxTypes";
 import { loadSession } from "client/utils/localStorage";
@@ -47,7 +47,8 @@ const initialState = (): AdminState => {
 // polls a full interval apart always qualify, bursts seconds apart never do.
 // Callers pass a monotonic timestamp, so a device clock jump while a phone
 // wakes can't stall or short-circuit the window.
-const appBuildTimeConfirmMs = (config.client().dataUpdateInterval * 1000) / 2;
+const appBuildTimeConfirmMs =
+  (clientConfig.get().dataUpdateInterval * 1000) / 2;
 
 const adminSlice = createSlice({
   name: "admin",

@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { clientConfig } from "client/config/clientConfig";
 import { loadData } from "client/utils/loadData";
 import { onPageResume } from "client/utils/pageLifecycle";
 
@@ -9,7 +9,7 @@ import { onPageResume } from "client/utils/pageLifecycle";
 export const startDataPolling = (
   onLoadFinished: (succeeded: boolean) => void,
 ): (() => void) => {
-  const { dataUpdateInterval } = config.client();
+  const { dataUpdateInterval } = clientConfig.get();
   const dataUpdateIntervalMs = dataUpdateInterval * 1000;
 
   // Refresh triggers can fire together (e.g. an overdue interval tick, the

@@ -1,7 +1,7 @@
 import { Action, configureStore } from "@reduxjs/toolkit";
 import { createReduxEnhancer } from "@sentry/react";
 import { combineReducers } from "redux";
-import { config } from "shared/config";
+import { clientConfig } from "client/config/clientConfig";
 import { loadingReducer } from "client/state/loading/loadingSlice";
 import { testSettingsReducer } from "client/test/test-settings/testSettingsSlice";
 import { SUBMIT_LOGOUT } from "client/types/logoutActionsTypes";
@@ -43,7 +43,7 @@ const rootReducer = (
     }
 
     if (
-      config.client().loadedSettings !== "production" &&
+      clientConfig.get().loadedSettings !== "production" &&
       state?.testSettings
     ) {
       newState.testSettings = state.testSettings;
@@ -79,7 +79,7 @@ export const store = configureStore({
     process.env.SETTINGS === "production"
       ? false
       : {
-          trace: config.client().enableReduxTrace,
+          trace: clientConfig.get().enableReduxTrace,
           traceLimit: 25,
         },
   enhancers: (getDefaultEnhancers) => {

@@ -1,7 +1,6 @@
 import { ReactElement, Suspense, useEffect, useState } from "react";
 import { BrowserRouter } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
 import { AppRoutes } from "client/app/AppRoutes";
 import { HistoryProvider } from "client/app/HistoryProvider";
 import { prefetchLazyViews } from "client/app/lazyViews";
@@ -12,6 +11,7 @@ import { FirstLogin } from "client/components/FirstLogin";
 import { HEADER_HEIGHT, Header } from "client/components/Header";
 import { Loading } from "client/components/Loading";
 import { ViewErrorBoundary } from "client/components/ViewErrorBoundary";
+import { clientConfig } from "client/config/clientConfig";
 import { MOBILE_MARGIN } from "client/globalStyle";
 import { TestGenerateSerial } from "client/test/test-components/TestGenerateSerial";
 import { TestTime } from "client/test/test-components/TestTime";
@@ -21,7 +21,7 @@ import { getIconLibrary } from "client/utils/icons";
 import { whenIdle } from "client/utils/whenIdle";
 import { NotificationBar } from "client/views/event-log/NotificationBar";
 
-const { loadedSettings, showTestValues } = config.client();
+const { loadedSettings, showTestValues } = clientConfig.get();
 
 const App = (): ReactElement => {
   const [loading, setLoading] = useState<boolean>(true);

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { clientConfig } from "client/config/clientConfig";
 import { setPageHidden } from "client/test/pageVisibility";
 import { startDataPolling } from "client/utils/dataPolling";
 import { loadData } from "client/utils/loadData";
 
 vi.mock("client/utils/loadData", () => ({ loadData: vi.fn() }));
 
-const INTERVAL_MS = config.client().dataUpdateInterval * 1000;
+const INTERVAL_MS = clientConfig.get().dataUpdateInterval * 1000;
 
 let stopPolling: (() => void) | undefined;
 

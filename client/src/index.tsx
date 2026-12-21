@@ -5,10 +5,10 @@ import ReactDOM from "react-dom";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { StyleSheetManager, ThemeProvider } from "styled-components";
-import { config } from "shared/config";
 import { setLocale } from "shared/utils/setLocale";
 import loaderImage from "assets/loading.gif";
 import { AppErrorFallback } from "client/components/AppErrorFallback";
+import { clientConfig } from "client/config/clientConfig";
 import { GlobalStyle } from "client/globalStyle";
 import { theme } from "client/theme";
 import { getLocalStorageLocale } from "client/utils/localStorage";
@@ -31,7 +31,7 @@ history.scrollRestoration = "manual";
 // Root component
 const App = lazyWithRetry("App", async () => await import("client/app/App"));
 
-const { enableAxe, enableWhyDidYouRender } = config.client();
+const { enableAxe, enableWhyDidYouRender } = clientConfig.get();
 
 if (enableWhyDidYouRender && process.env.NODE_ENV === "development") {
   void (async () => {

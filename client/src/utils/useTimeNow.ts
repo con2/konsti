@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { config } from "shared/config";
+import { clientConfig } from "client/config/clientConfig";
 import { getTimeNowSnapshot, subscribeToClock } from "client/utils/clock";
 import { useAppSelector } from "client/utils/hooks";
 
@@ -19,8 +19,8 @@ export const useRealTimeNow = (): Date => {
 // Whether the mocked test time replaces the real clock. Exported so the rule can
 // be tested without rendering: the whole app's sense of time depends on it.
 export const shouldUseTestTime = (testTime: string | null): boolean =>
-  config.client().loadedSettings !== "production" &&
-  config.client().showTestValues &&
+  clientConfig.get().loadedSettings !== "production" &&
+  clientConfig.get().showTestValues &&
   testTime !== null &&
   testTime !== "";
 

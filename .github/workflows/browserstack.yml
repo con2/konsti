@@ -20,8 +20,8 @@ on:
       - client/src/utils/pageLifecycle.ts
       - client/src/utils/clock.ts
       - client/src/utils/networkErrorPolicy.ts
+      - client/src/config/clientConfig.ts
       - client/vite.config.ts
-      - shared/config/clientConfig.ts
       - shared/config/eventConfig.ts
       - shared/constants/apiEndpoints.ts
       - shared/constants/browserStorage.ts

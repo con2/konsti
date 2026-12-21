@@ -2,17 +2,17 @@ import { ReactElement, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
 import { Button } from "client/components/Button";
 import { DismissibleBanner } from "client/components/DismissibleBanner";
 import { ButtonStyle, HighlightStyle } from "client/components/componentStyles";
+import { clientConfig } from "client/config/clientConfig";
 import { useAppSelector } from "client/utils/hooks";
 import {
   getAppUpdateReloadedBuildTime,
   saveAppUpdateReloadedBuildTime,
 } from "client/utils/sessionStorage";
 
-const { appBuildTime } = config.client();
+const { appBuildTime } = clientConfig.get();
 
 // Empty when a build carried no timestamp, and any non-numeric value is
 // treated the same way: without a usable time there is nothing to order by
