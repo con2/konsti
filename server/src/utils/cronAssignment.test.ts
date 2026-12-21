@@ -414,6 +414,8 @@ describe("Assignment cronjob", () => {
   });
 
   test("if cronjob is run twice, should run assignment only once", async () => {
+    // The delay would move the frozen clock past the time the last run is checked against
+    serverConfig.override({ autoAssignDelay: 0 });
     const oldTime = subSeconds(
       new Date(cronTestTime),
       previousJobFinished,
