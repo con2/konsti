@@ -16,10 +16,12 @@ import {
   clientCoverageInclude,
 } from "../scripts/coverageGlobs.ts";
 import { resolvePortOffset } from "../scripts/portOffset.ts";
+import { parseEnv } from "../shared/config/parseEnv.ts";
 import {
   sentryApplicationKeyProperty,
   sentryConfig,
 } from "../shared/config/sentryConfig.ts";
+import { ClientEnvSchema } from "./src/config/clientEnv.ts";
 /* eslint-enable @typescript-eslint/no-restricted-imports */
 import { assertSentryStamp } from "./src/vitePlugins/assertSentryStampPlugin.ts";
 import { coverageCollector } from "./src/vitePlugins/coverageCollectorPlugin.ts";
@@ -55,7 +57,13 @@ const readSentryAuthToken = (dir: string, mode: string): string | undefined => {
 };
 
 export default defineConfig(({ mode, command }) => {
-  const env = loadEnv(mode, import.meta.dirname, "");
+  // A missing or malformed value fails the build rather than shipping a bundle
+  // that misbehaves at runtime
+  const env = parseEnv(
+    ClientEnvSchema,
+    loadEnv(mode, import.meta.dirname, ""),
+    `client (mode ${mode})`,
+  );
 
   // PORT_OFFSET lets several local instances (e.g. one per git worktree) run side
   // by side: it shifts the dev server port and the API server it talks to by the
@@ -68,7 +76,7 @@ export default defineConfig(({ mode, command }) => {
   const portOffset =
     command === "serve"
       ? resolvePortOffset(env.PORT_OFFSET)
-      : Number(env.PORT_OFFSET) || 0;
+      : Number(env.PORT_OFFSET ?? 0);
   const apiServerUrl =
     portOffset > 0
       ? `http://127.0.0.1:${5000 + portOffset}`
@@ -96,16 +104,12 @@ export default defineConfig(({ mode, command }) => {
 
   // Build time of this image, from the APP_BUILD_TIME Docker build-arg. The
   // client reports an update only when the server's build is strictly newer,
-  // so this is what tells a newer deploy from an instance yet to roll. Docker
-  // sets the env var to an empty string when the build-arg is not provided, so
-  // || rather than ?? treats that as unset too. Development and ci builds fall
-  // back to 0, the earliest possible time, so any build the E2E suite fakes
-  // counts as newer; the banner stays off otherwise because those servers
-  // report no build time at all
+  // so this is what tells a newer deploy from an instance yet to roll.
+  // Development and ci builds fall back to 0, the earliest possible time, so
+  // any build the E2E suite fakes counts as newer; the banner stays off
+  // otherwise because those servers report no build time at all
   const appBuildTime =
-    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-    process.env.APP_BUILD_TIME ||
-    (mode === "development" || mode === "ci" ? "0" : "");
+    env.APP_BUILD_TIME ?? (mode === "development" || mode === "ci" ? "0" : "");
   const enableSentryUpload =
     Boolean(sentryAuthToken) &&
     Boolean(sentryProject) &&
@@ -221,10 +225,8 @@ export default defineConfig(({ mode, command }) => {
           applicationKey: sentryConfig.get().applicationKey,
           release: {
             // The raw build-arg rather than the appVersion placeholder, so
-            // dev-mode uploads don't create a release named after the fallback.
-            // || rather than ?? so an empty build-arg is treated as unset too
-            // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-            name: process.env.APP_VERSION || undefined,
+            // dev-mode uploads don't create a release named after the fallback
+            name: env.APP_VERSION,
             create: enableSentryUpload,
             // Without an upload there are no artifacts under the release name, so
             // stamping it into the bundle would only tag events against an empty one
@@ -263,7 +265,7 @@ export default defineConfig(({ mode, command }) => {
       "process.env.API_SERVER_URL": JSON.stringify(apiServerUrl),
       "process.env.SHOW_TEST_VALUES": JSON.stringify(env.SHOW_TEST_VALUES),
       "process.env.DATA_UPDATE_INTERVAL": JSON.stringify(
-        env.DATA_UPDATE_INTERVAL,
+        String(env.DATA_UPDATE_INTERVAL),
       ),
       // The app compares this against the version the server reports to
       // detect that a new version has been deployed
