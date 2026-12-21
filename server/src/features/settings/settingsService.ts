@@ -6,6 +6,7 @@ import {
   PostSignupQuestionResponse,
 } from "shared/types/api/settings";
 import { SignupQuestion } from "shared/types/models/settings";
+import { getServerEnv } from "server/config/serverEnv";
 import {
   delSignupQuestion,
   findOrCreateSettings,
@@ -31,7 +32,7 @@ export const fetchSettings = async (): Promise<GetSettingsResponse> => {
     // The API and the client bundle ship in the same image, so this matches
     // the time baked into the served frontend, and a later one means the
     // polling client predates the running deployment
-    appBuildTime: process.env.APP_BUILD_TIME ?? "",
+    appBuildTime: getServerEnv().APP_BUILD_TIME ?? "",
     appOpen: settings.appOpen,
     adminMessageFi: settings.adminMessageFi,
     adminMessageEn: settings.adminMessageEn,
