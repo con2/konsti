@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { eventConfig } from "shared/config/eventConfig";
 import {
   hoursIntoEvent,
   signupsOpenTime,
@@ -12,15 +11,15 @@ import {
   login,
   populateDb,
   postTestSettings,
+  setEventConfig,
 } from "playwright/playwrightUtils";
-
-test.skip(!eventConfig.get().enableTagDropdown, "Event has no tag filter");
 
 test("Multiple tag filters combine with AND logic and persist over reload", async ({
   page,
   request,
 }) => {
   await populateDb(request, { clean: true, users: true, admin: true });
+  await setEventConfig(request, { enableTagDropdown: true });
   const startTime = hoursIntoEvent(1);
   await addProgramItems(request, [
     {
