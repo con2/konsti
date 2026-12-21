@@ -45,20 +45,21 @@ const programTypeQueryParam = "programType";
 // Query param that lists program items missing required info, like attendance limits
 const invalidQueryParam = "invalid";
 
-// Config-derived and constant, and must be referentially stable: the query
-// param effect below depends on it, and dispatching setActiveProgramTypes
-// re-renders this view, so an unstable value would loop the effect
-const programTypePairs = getProgramTypeSelectOptions().map((type) => ({
-  lowerCase: type.toLocaleLowerCase(),
-  originalValue: type,
-}));
-
 export const AllProgramItemsView = (): ReactElement => {
   const [searchParams, setSearchParams] = useSearchParams();
   const programTypeQueryParamValue = searchParams.get(programTypeQueryParam);
   const showOnlyInvalidProgramItems = searchParams.has(invalidQueryParam);
   const dispatch = useAppDispatch();
   const previousLocation = usePreviousLocation();
+
+  // Built on mount, not at import, to see the event config applied before the first render,
+  // and kept stable because a new value would loop the query param effect, which re-renders
+  const programTypePairs = useMemo(() => {
+    return getProgramTypeSelectOptions().map((type) => ({
+      lowerCase: type.toLocaleLowerCase(),
+      originalValue: type,
+    }));
+  }, []);
 
   const timeNow = useTimeNow();
   const activeProgramItems = useAppSelector(selectActiveProgramItems);
@@ -157,7 +158,7 @@ export const AllProgramItemsView = (): ReactElement => {
       prev.delete(programTypeQueryParam);
       return prev;
     });
-  }, [dispatch, programTypeQueryParamValue, setSearchParams]);
+  }, [dispatch, programTypePairs, programTypeQueryParamValue, setSearchParams]);
 
   const programItemsToShow = useMemo(() => {
     const visibleProgramItems = getVisibleProgramItems(
