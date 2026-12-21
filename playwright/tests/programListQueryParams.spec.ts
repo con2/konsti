@@ -1,32 +1,31 @@
 import { expect, test } from "@playwright/test";
-import { eventConfig } from "shared/config/eventConfig";
 import {
   hoursIntoEvent,
   signupsOpenTime,
 } from "shared/tests/programItemFixtures";
 import { testProgramItem } from "shared/tests/testProgramItem";
+import { ProgramType } from "shared/types/models/programItem";
 import { ProgramListPage } from "playwright/pages/ProgramListPage";
 import {
   addProgramItems,
   login,
   populateDb,
   postTestSettings,
+  setEventConfig,
 } from "playwright/playwrightUtils";
 
-// The query param can only select a program type the event has
-const [firstProgramType, secondProgramType] =
-  eventConfig.get().activeProgramTypes;
-
-test.skip(
-  !secondProgramType,
-  "Event has a single program type, so there is nothing to narrow the list to",
-);
+const firstProgramType = ProgramType.TABLETOP_RPG;
+const secondProgramType = ProgramType.LARP;
 
 test("Active program type is selected from the programType query parameter", async ({
   page,
   request,
 }) => {
   await populateDb(request, { clean: true, users: true, admin: true });
+  // The query param can only select a program type the event has
+  await setEventConfig(request, {
+    activeProgramTypes: [firstProgramType, secondProgramType],
+  });
   await addProgramItems(request, [
     {
       ...testProgramItem,
