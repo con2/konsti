@@ -1,5 +1,6 @@
 import { APIRequestContext, Page, expect } from "@playwright/test";
 import { subMinutes } from "date-fns";
+import { z } from "zod";
 import { eventConfig } from "shared/config/eventConfig";
 import { ApiDevEndpoint, ApiEndpoint } from "shared/constants/apiEndpoints";
 import { localStorageStateKey } from "shared/constants/browserStorage";
@@ -7,6 +8,10 @@ import {
   PopulateDbOptions,
   PostAddSerialsResponse,
 } from "shared/test-types/api/testData";
+import {
+  TestEventConfig,
+  TestEventConfigSchema,
+} from "shared/test-types/api/testEventConfig";
 import { GetTestSettingsResponse } from "shared/test-types/api/testSettings";
 import { TestSettings } from "shared/test-types/models/testSettings";
 import { PostAssignmentResponse } from "shared/types/api/assignment";
@@ -40,12 +45,31 @@ export const populateDb = async (
     data: populateDbOptions,
   });
   expect(response.status()).toBe(200);
+  // The server drops its event config override when seeding or clearing
+  eventConfig.reset();
+};
+
+// Sets the event config on the server and in this process too, so the time helpers and the
+// spec's expectations read the same values as the app. Call it after populateDb, which resets
+// it, and before adding program items, since saving them reads the event config.
+export const setEventConfig = async (
+  request: APIRequestContext,
+  override: TestEventConfig,
+): Promise<void> => {
+  const url = `${baseUrl}${ApiDevEndpoint.TEST_EVENT_CONFIG}`;
+  const response = await request.post(url, {
+    data: z.encode(TestEventConfigSchema, override),
+  });
+  expect(response.status()).toBe(200);
+  eventConfig.reset();
+  eventConfig.override(override);
 };
 
 export const clearDb = async (request: APIRequestContext): Promise<void> => {
   const url = `${baseUrl}${ApiDevEndpoint.CLEAR_DB}`;
   const response = await request.post(url);
   expect(response.status()).toBe(200);
+  eventConfig.reset();
 };
 
 export const addProgramItems = async (
