@@ -1,5 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { getGitChanges } from "./gitChanges.ts";
@@ -9,9 +15,11 @@ import { getSessionScope } from "./transcriptFiles.ts";
 // Stop hook: when a session makes structural changes (files added/renamed/
 // deleted, or a package.json edited beyond minor and patch version bumps),
 // remind Claude to review the relevant CLAUDE.md before finishing - for a
-// deletion, the docs that name it, and for a rename, those as well as its
-// area's. Pure in-file edits are ignored on purpose - CLAUDE.md documents
-// structure, scripts, and conventions, not line-level logic.
+// deletion, the docs that name it, for a rename, those as well as its area's,
+// and for a script whose command changed, the docs quoting it. Pure in-file
+// edits are ignored on purpose - CLAUDE.md documents structure, scripts, and
+// conventions, not line-level logic. A doc edited after every change it would
+// be reminded of is skipped, since the session was already keeping it current.
 
 interface StopHookInput {
   session_id?: string;
@@ -76,11 +84,11 @@ const withoutMinorVersion = (spec: unknown): unknown => {
   return `${version.at(1) ?? ""}${breakingPart(version[2])}`;
 };
 
-// Drops minor and patch versions of dependencies and the package manager, while
-// a major bump, an added or removed dependency, or any other field such as
-// scripts still differs
-const withoutVersions = (json: string): string => {
-  const manifest = JSON.parse(json) as Record<string, unknown>;
+// Drops scripts, which are compared by name, and minor and patch versions of
+// dependencies and the package manager, while a major bump, an added or removed
+// dependency, or any other field still differs
+const withoutVersions = (parsed: Record<string, unknown>): string => {
+  const manifest: Record<string, unknown> = { ...parsed, scripts: undefined };
   for (const field of dependencyFields) {
     const deps = manifest[field];
     if (deps && typeof deps === "object") {
@@ -95,27 +103,10 @@ const withoutVersions = (json: string): string => {
 
 const root = getProjectRoot();
 
-const isPackageJsonStructural = (p: string): boolean => {
-  try {
-    const committed = execFileSync("git", ["show", `HEAD:${p}`], {
-      encoding: "utf8",
-      cwd: root,
-    });
-    const current = readFileSync(path.join(root, p), "utf8");
-    return withoutVersions(committed) !== withoutVersions(current);
-  } catch {
-    return true;
-  }
-};
-
-// Structural = a file appearing / disappearing / moving, or a package.json edit
-// beyond dependency versions
-const isStructural = (code: string, p: string): boolean => {
-  return (
-    /[ADRC]/.test(code) ||
-    code === "??" ||
-    (isPackageJson(p) && isPackageJsonStructural(p))
-  );
+// Structural = a file appearing / disappearing / moving. A package.json edit is
+// judged by its content instead, in packageJsonDocs.
+const isStructural = (code: string): boolean => {
+  return /[ADRC]/.test(code) || code === "??";
 };
 
 let claudeMdTexts: [string, string][] | undefined;
@@ -269,9 +260,82 @@ const docsMentioning = (p: string, owner: string): string[] => {
     .map(([doc]) => doc);
 };
 
+const scriptsOf = (
+  manifest: Record<string, unknown>,
+): Record<string, unknown> => {
+  const { scripts } = manifest;
+  return scripts && typeof scripts === "object"
+    ? (scripts as Record<string, unknown>)
+    : {};
+};
+
+// Docs mention a script inside a code span, as `start:dev` or `yarn workspace
+// server start:dev`, and a bare name like "start" in prose means nothing
+const docsQuotingScripts = (names: string[]): string[] => {
+  const quoted = new RegExp(
+    String.raw`\x60[^\x60\n]*?(?<![\w:-])(${names.map(escapeRegExp).join("|")})(?![\w:-])[^\x60\n]*\x60`,
+  );
+  return getClaudeMdTexts()
+    .filter(([, text]) => quoted.test(text))
+    .map(([doc]) => doc);
+};
+
+// An edited package.json concerns its area's doc when a dependency or another
+// field changed or a script was added or removed. A script whose command alone
+// changed concerns only the docs quoting it, and a version bump none.
+const packageJsonDocs = (p: string, owner: string): string[] => {
+  let committed: Record<string, unknown>;
+  let current: Record<string, unknown>;
+  try {
+    committed = JSON.parse(
+      execFileSync("git", ["show", `HEAD:${p}`], {
+        encoding: "utf8",
+        cwd: root,
+      }),
+    ) as Record<string, unknown>;
+    current = JSON.parse(readFileSync(path.join(root, p), "utf8")) as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    return [owner];
+  }
+  const committedScripts = scriptsOf(committed);
+  const currentScripts = scriptsOf(current);
+  const names = [
+    ...new Set([
+      ...Object.keys(committedScripts),
+      ...Object.keys(currentScripts),
+    ]),
+  ];
+  if (
+    withoutVersions(committed) !== withoutVersions(current) ||
+    names.some((name) => !(name in committedScripts && name in currentScripts))
+  ) {
+    return [owner];
+  }
+  const changed = names.filter(
+    (name) => committedScripts[name] !== currentScripts[name],
+  );
+  return changed.length === 0 ? [] : docsQuotingScripts(changed);
+};
+
+// A path that is gone takes the time of the nearest directory still there,
+// since removing an entry updates it
+const modifiedAt = (relPath: string): number => {
+  const stat = statSync(path.join(root, relPath), { throwIfNoEntry: false });
+  if (stat) {
+    return stat.mtimeMs;
+  }
+  const parent = path.posix.dirname(relPath);
+  return parent === relPath ? 0 : modifiedAt(parent);
+};
+
 interface Change {
   area: string;
   path: string;
+  // The paths the change touched, both sides of a rename included
+  files: string[];
   kind: string;
 }
 
@@ -283,9 +347,21 @@ for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
   const inSession =
     scope.touched(filePath) ||
     (oldPath !== undefined && scope.touched(oldPath));
-  if (!inSession || !isStructural(code, filePath)) continue;
+  if (!inSession) continue;
   const owner = ownerOf(filePath);
   if (!owner) continue;
+  if (isPackageJson(filePath) && code.includes("M")) {
+    for (const area of packageJsonDocs(filePath, owner)) {
+      changes.push({
+        area,
+        path: filePath,
+        files: [filePath],
+        kind: "scripts/deps changed",
+      });
+    }
+    continue;
+  }
+  if (!isStructural(code)) continue;
   const kind =
     code === "??"
       ? "added"
@@ -293,9 +369,7 @@ for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
         ? "deleted"
         : code.includes("R")
           ? "renamed"
-          : isPackageJson(filePath)
-            ? "scripts/deps changed"
-            : "added";
+          : "added";
   const oldOwner = oldPath ? ownerOf(oldPath) : null;
   // A doc naming a renamed file names it by the path it had
   const areas =
@@ -306,12 +380,24 @@ for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
         : [owner];
   const shownPath =
     kind === "renamed" && oldPath ? `${oldPath} -> ${filePath}` : filePath;
+  const files = oldPath ? [filePath, oldPath] : [filePath];
   for (const area of new Set(areas)) {
-    changes.push({ area, path: shownPath, kind });
+    changes.push({ area, path: shownPath, files, kind });
   }
 }
 
-if (changes.length === 0) process.exit(0);
+const updatedAfterChanges = (area: string): boolean => {
+  const docTime = modifiedAt(area);
+  return changes
+    .filter((c) => c.area === area)
+    .flatMap((c) => c.files)
+    .every((file) => modifiedAt(file) <= docTime);
+};
+
+const staleAreas = [...new Set(changes.map((c) => c.area))].filter(
+  (area) => !updatedAfterChanges(area),
+);
+if (staleAreas.length === 0) process.exit(0);
 
 // Per-session de-dupe: remind at most once per doc per session
 const stateDir = path.join(tmpdir(), "konsti-claudemd-hook");
@@ -325,9 +411,7 @@ try {
 } catch {
   // No prior state this session
 }
-const freshAreas = [...new Set(changes.map((c) => c.area))].filter(
-  (a) => !nudged.has(a),
-);
+const freshAreas = staleAreas.filter((a) => !nudged.has(a));
 if (freshAreas.length === 0) process.exit(0);
 
 try {
