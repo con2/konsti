@@ -2,6 +2,7 @@ import { expect, test, vi, afterEach, describe } from "vitest";
 import request from "supertest";
 import { ApiDevEndpoint } from "shared/constants/apiEndpoints";
 import { startTestServer, stopTestServer } from "server/test/utils/testServer";
+import { stubDeployedSettings } from "server/test/utils/stubDeployedSettings";
 
 afterEach(() => {
   // Start server with different process.env.SETTINGS
@@ -10,7 +11,7 @@ afterEach(() => {
 
 describe(`POST ${ApiDevEndpoint.WRITE_COVERAGE}`, () => {
   test("should return 404 on production", async () => {
-    vi.stubEnv("SETTINGS", "production");
+    stubDeployedSettings("production");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {
@@ -24,7 +25,7 @@ describe(`POST ${ApiDevEndpoint.WRITE_COVERAGE}`, () => {
   });
 
   test("should return 404 on staging", async () => {
-    vi.stubEnv("SETTINGS", "staging");
+    stubDeployedSettings("staging");
     const { server } = await startTestServer(globalThis.__MONGO_URI__);
 
     try {

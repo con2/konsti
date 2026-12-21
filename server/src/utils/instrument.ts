@@ -1,10 +1,15 @@
 import { init } from "@sentry/node";
 import { sentryConfig, sentryDataCollection } from "shared/config/sentryConfig";
+import { getServerEnv } from "server/config/serverEnv";
 import { makeRetryingNodeTransport } from "server/utils/retryingSentryTransport";
 import { scrubIpAddress } from "server/utils/scrubIpAddress";
 
+// Parsed first so a misconfigured environment stops the process before anything
+// else loads
+const { SETTINGS, APP_VERSION } = getServerEnv();
+
 const getDsn = (): string | undefined => {
-  switch (process.env.SETTINGS) {
+  switch (SETTINGS) {
     case "production":
       return "https://0278d6bfb3f04c70acf826ecbd86ae58@o1321706.ingest.sentry.io/6579204";
     case "staging":
@@ -21,10 +26,10 @@ const getDsn = (): string | undefined => {
 init({
   dsn: getDsn(),
   tracesSampleRate: sentryConfig.get().tracesSampleRate,
-  environment: process.env.SETTINGS,
+  environment: SETTINGS,
   // Set in the runner image to the git SHA, matching the release created in
   // deploy.yml so backend events are associated with it (undefined locally)
-  release: process.env.APP_VERSION,
+  release: APP_VERSION,
   maxValueLength: sentryConfig.get().maxValueLength,
   dataCollection: sentryDataCollection,
   // A captured non-Error has no stack of its own, and a synthetic one would group it by call
