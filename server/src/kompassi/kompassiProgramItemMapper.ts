@@ -29,8 +29,6 @@ import {
 } from "server/kompassi/kompassiProgramItem";
 import { getShortDescriptionFromDescription } from "server/utils/getShortDescriptionFromDescription";
 
-const { customDetailsProgramItems } = eventConfig.get();
-
 export const kompassiProgramItemMapper = (
   programItems: readonly KompassiProgramItem[],
 ): readonly ProgramItem[] => {
@@ -125,7 +123,8 @@ const mapProgramType = (
 };
 
 const mapTags = (kompassiProgramItem: KompassiProgramItem): Tag[] => {
-  const customDetails = customDetailsProgramItems[kompassiProgramItem.slug];
+  const customDetails =
+    eventConfig.get().customDetailsProgramItems[kompassiProgramItem.slug];
   if (customDetails?.tags) {
     return customDetails.tags;
   }
@@ -169,7 +168,8 @@ const mapTags = (kompassiProgramItem: KompassiProgramItem): Tag[] => {
 };
 
 const mapAgeGroups = (kompassiProgramItem: KompassiProgramItem): AgeGroup[] => {
-  const customDetails = customDetailsProgramItems[kompassiProgramItem.slug];
+  const customDetails =
+    eventConfig.get().customDetailsProgramItems[kompassiProgramItem.slug];
   if (customDetails?.ageGroups) {
     return customDetails.ageGroups;
   }
@@ -242,7 +242,8 @@ const mapGamestyles = (gamestyles: KompassiGamestyle[]): Gamestyle[] => {
 };
 
 const mapLanguages = (kompassiProgramItem: KompassiProgramItem): Language[] => {
-  const customDetails = customDetailsProgramItems[kompassiProgramItem.slug];
+  const customDetails =
+    eventConfig.get().customDetailsProgramItems[kompassiProgramItem.slug];
   if (customDetails?.languages) {
     return customDetails.languages;
   }
