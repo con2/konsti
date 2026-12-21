@@ -1,6 +1,8 @@
 import { thirdPartyErrorFilterIntegration } from "@sentry/react";
-import { config } from "shared/config";
-import { sentryApplicationKeyPrefix } from "shared/config/sentryConfig";
+import {
+  sentryApplicationKeyPrefix,
+  sentryConfig,
+} from "shared/config/sentryConfig";
 
 export type InjectedScriptFilterOptions = Parameters<
   typeof thirdPartyErrorFilterIntegration
@@ -9,8 +11,8 @@ export type InjectedScriptFilterOptions = Parameters<
 // Singles out errors whose every frame comes from outside the app's own chunks,
 // which the build stamps with the matching key - injected scripts carry none
 export const injectedScriptFilterOptions: InjectedScriptFilterOptions = {
-  filterKeys: [config.sentry().applicationKey],
-  behaviour: config.sentry().dropInjectedScriptErrors
+  filterKeys: [sentryConfig.get().applicationKey],
+  behaviour: sentryConfig.get().dropInjectedScriptErrors
     ? "drop-error-if-exclusively-contains-third-party-frames"
     : "apply-tag-if-exclusively-contains-third-party-frames",
   // The SDK wraps timers and DOM handlers, and its wrapper lives in a stamped
@@ -30,7 +32,7 @@ const metadataGlobal = globalThis as typeof globalThis & {
 // in a chunk and blunt the build-time stamp check. Asks for this app's own key:
 // a dependency stamped with another would otherwise answer for it
 export const isBundleStamped = (): boolean => {
-  const keyProperty = `${sentryApplicationKeyPrefix}${config.sentry().applicationKey}`;
+  const keyProperty = `${sentryApplicationKeyPrefix}${sentryConfig.get().applicationKey}`;
 
   return Object.values(metadataGlobal._sentryModuleMetadata ?? {}).some(
     (metadata) => metadata[keyProperty] === true,

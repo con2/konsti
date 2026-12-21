@@ -1,6 +1,5 @@
 import { init } from "@sentry/node";
-import { config } from "shared/config";
-import { sentryDataCollection } from "shared/config/sentryConfig";
+import { sentryConfig, sentryDataCollection } from "shared/config/sentryConfig";
 import { makeRetryingNodeTransport } from "server/utils/retryingSentryTransport";
 import { scrubIpAddress } from "server/utils/scrubIpAddress";
 
@@ -11,7 +10,7 @@ const getDsn = (): string | undefined => {
     case "staging":
       return "https://ab176c60aac24be8af2f6c790f1437ac@o1321706.ingest.sentry.io/6578390";
     case "development":
-      return config.sentry().enableSentryInDev
+      return sentryConfig.get().enableSentryInDev
         ? "https://6f41ef28d9664c1a8c3e25f58cecacf7@o1321706.ingest.sentry.io/6579493"
         : undefined;
     default:
@@ -21,12 +20,12 @@ const getDsn = (): string | undefined => {
 
 init({
   dsn: getDsn(),
-  tracesSampleRate: config.sentry().tracesSampleRate,
+  tracesSampleRate: sentryConfig.get().tracesSampleRate,
   environment: process.env.SETTINGS,
   // Set in the runner image to the git SHA, matching the release created in
   // deploy.yml so backend events are associated with it (undefined locally)
   release: process.env.APP_VERSION,
-  maxValueLength: config.sentry().maxValueLength,
+  maxValueLength: sentryConfig.get().maxValueLength,
   dataCollection: sentryDataCollection,
   // A captured non-Error has no stack of its own, and a synthetic one would group it by call
   // site. Error logs without an Error are captured as messages and rely on this too.

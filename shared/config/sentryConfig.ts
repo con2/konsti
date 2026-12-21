@@ -1,4 +1,6 @@
 import type { DataCollection } from "@sentry/core";
+// Relative because the client's Vite config loads this before aliases resolve
+import { configGetter } from "./configGetter.ts";
 
 export interface SentryConfig {
   tracesSampleRate: number;
@@ -8,7 +10,7 @@ export interface SentryConfig {
   dropInjectedScriptErrors: boolean;
 }
 
-export const sentryConfig: SentryConfig = {
+const loadedSentryConfig: SentryConfig = {
   tracesSampleRate: 0,
   enableSentryInDev: false,
   maxValueLength: 100000,
@@ -21,6 +23,8 @@ export const sentryConfig: SentryConfig = {
   dropInjectedScriptErrors: true,
 };
 
+export const sentryConfig = configGetter(loadedSentryConfig);
+
 // What the build plugin puts before the application key in each chunk's module
 // metadata, spelled once here because neither Sentry package exports it
 export const sentryApplicationKeyPrefix = "_sentryBundlerPluginAppKey:";
@@ -28,7 +32,7 @@ export const sentryApplicationKeyPrefix = "_sentryBundlerPluginAppKey:";
 // The whole property the stamp writes, for the build-time check and the tests.
 // Runtime code has to build it from the prefix instead: spelling it out would
 // put the quoted key in a chunk, which is half of what that check reads as proof
-export const sentryApplicationKeyProperty = `${sentryApplicationKeyPrefix}${sentryConfig.applicationKey}`;
+export const sentryApplicationKeyProperty = `${sentryApplicationKeyPrefix}${loadedSentryConfig.applicationKey}`;
 
 const forwardingKeys = ["forwarded", "-ip", "remote-", "via", "-user"];
 
