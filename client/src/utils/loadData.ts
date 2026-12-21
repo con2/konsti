@@ -1,5 +1,5 @@
-import { config } from "shared/config";
 import { UserGroup } from "shared/types/models/user";
+import { clientConfig } from "client/config/clientConfig";
 import { submitGetTestSettings } from "client/test/test-settings/testSettingsThunks";
 import { AppDispatch } from "client/types/reduxTypes";
 import { store } from "client/utils/store";
@@ -20,7 +20,10 @@ import { submitGetUser } from "client/views/my-program-items/myProgramItemsThunk
 export const loadData = async (): Promise<boolean> => {
   let success = await loadSettings();
 
-  if (process.env.SETTINGS !== "production" && config.client().showTestValues) {
+  if (
+    process.env.SETTINGS !== "production" &&
+    clientConfig.get().showTestValues
+  ) {
     success = (await loadTestSettings()) && success;
   }
 

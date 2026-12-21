@@ -1,13 +1,13 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { clientConfig } from "client/config/clientConfig";
 import { shouldUseTestTime } from "client/utils/useTimeNow";
 
 const stubClientConfig = (
   loadedSettings: string,
   showTestValues: boolean,
 ): void => {
-  vi.spyOn(config, "client").mockReturnValue({
-    ...config.client(),
+  vi.spyOn(clientConfig, "get").mockReturnValue({
+    ...clientConfig.get(),
     loadedSettings,
     showTestValues,
   });

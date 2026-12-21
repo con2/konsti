@@ -1,7 +1,6 @@
 import { captureException } from "@sentry/react";
 import { merge } from "remeda";
 import { z } from "zod";
-import { ActiveProgramType } from "shared/config/clientConfigTypes";
 import {
   appUpdateReloadedBuildTimeKey,
   browserStorageEventPrefix,
@@ -10,6 +9,7 @@ import {
 } from "shared/constants/browserStorage";
 import { Locale } from "shared/types/locale";
 import { ProgramType } from "shared/types/models/programItem";
+import { ActiveProgramType } from "client/config/clientConfigTypes";
 import { LocalStorageState } from "client/types/reduxTypes";
 import { getProgramTypeSelectOptions } from "client/utils/getProgramTypeSelectOptions";
 import { StringToJsonSchema } from "client/utils/zodUtils";

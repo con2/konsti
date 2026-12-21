@@ -1,3 +1,5 @@
+import { configGetter } from "shared/config/configGetter";
+
 export interface ClientConfig {
   apiServerUrl: string;
   showTestValues: boolean;
@@ -10,7 +12,7 @@ export interface ClientConfig {
   showAboutPageInProgress: boolean;
 }
 
-export const clientConfig: ClientConfig = {
+const loadedClientConfig: ClientConfig = {
   // Event settings
   showAboutPageInProgress: true,
 
@@ -32,3 +34,5 @@ export const clientConfig: ClientConfig = {
   // deploys are told apart by which build is newer rather than by identity.
   appBuildTime: process.env.APP_BUILD_TIME ?? "",
 };
+
+export const clientConfig = configGetter(loadedClientConfig);

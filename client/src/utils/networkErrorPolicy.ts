@@ -1,5 +1,5 @@
-import { config } from "shared/config";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
+import { clientConfig } from "client/config/clientConfig";
 import {
   ApiErrorType,
   BackendError,
@@ -17,7 +17,7 @@ import { addError, removeError } from "client/views/admin/adminSlice";
 // genuine outage still surfaces; every other failure toasts immediately, and
 // any successful response heals a lingering toast
 
-const baseURL = config.client().apiServerUrl;
+const baseURL = clientConfig.get().apiServerUrl;
 
 const PROBE_TIMEOUT_MS = 15000;
 

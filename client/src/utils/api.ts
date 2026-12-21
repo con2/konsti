@@ -1,11 +1,11 @@
 import { addBreadcrumb } from "@sentry/react";
-import { config } from "shared/config";
 import {
   ApiDevEndpoint,
   ApiEndpoint,
   AuthEndpoint,
 } from "shared/constants/apiEndpoints";
 import { ApiError } from "shared/types/api/errors";
+import { clientConfig } from "client/config/clientConfig";
 import { fetchWithTimeout } from "client/utils/fetchWithTimeout";
 import { getJWT } from "client/utils/getJWT";
 import {
@@ -26,7 +26,7 @@ interface ApiResponse<T> {
   data: T;
 }
 
-const baseURL = config.client().apiServerUrl;
+const baseURL = clientConfig.get().apiServerUrl;
 
 const REQUEST_TIMEOUT_MS = 60000;
 

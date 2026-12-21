@@ -257,7 +257,7 @@ export default defineConfig(({ mode, command }) => {
       },
     },
 
-    // Replace process.env.* references at build time (used in shared/config/clientConfig.ts and client code)
+    // Replace process.env.* references at build time (used in client/src/config/clientConfig.ts and client code)
     define: {
       "process.env.SETTINGS": JSON.stringify(env.SETTINGS),
       "process.env.API_SERVER_URL": JSON.stringify(apiServerUrl),
