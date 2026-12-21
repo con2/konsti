@@ -1,4 +1,5 @@
 import { KompassiError } from "shared/types/api/errors";
+import { getServerEnv } from "server/config/serverEnv";
 import { db } from "server/db/mongodb";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { getProgramItemsForEvent } from "server/features/program-item/programItemService";
@@ -20,7 +21,7 @@ const CREATE_TEST_USERS = false;
 const UPDATE_PROGRAM_ITEMS = true;
 
 const initializeDatabase = async (): Promise<void> => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Data creation not allowed in production");
   }

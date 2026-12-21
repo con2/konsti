@@ -4,6 +4,7 @@ import {
   PostAddSerialsRequest,
 } from "shared/test-types/api/testData";
 import { ProgramItem } from "shared/types/models/programItem";
+import { getServerEnv } from "server/config/serverEnv";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
 import { saveSerials } from "server/features/serial/serialRepository";
 import { runGenerators } from "server/test/test-data-generation/runGenerators";
@@ -14,7 +15,7 @@ export const postPopulateDb = async (
   req: Request<unknown, unknown, PopulateDbOptions>,
   res: Response,
 ): Promise<Response> => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Data creation not allowed in production");
   }
@@ -49,7 +50,7 @@ export const postClearDb = async (
   _req: Request,
   res: Response,
 ): Promise<Response> => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Data creation not allowed in production");
   }
@@ -62,7 +63,7 @@ export const postAddProgramItems = async (
   req: Request<unknown, unknown, ProgramItem[]>,
   res: Response,
 ): Promise<Response> => {
-  if (process.env.NODE_ENV === "production") {
+  if (getServerEnv().NODE_ENV === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Data creation not allowed in production");
   }
@@ -78,7 +79,7 @@ export const postAddSerials = async (
 ): Promise<Response> => {
   // Gate on SETTINGS, not NODE_ENV: this endpoint is exposed in staging, where
   // the pod runs with NODE_ENV=production and only SETTINGS differs
-  if (process.env.SETTINGS === "production") {
+  if (getServerEnv().SETTINGS === "production") {
     // eslint-disable-next-line no-restricted-syntax -- Data generation script
     throw new Error("Data creation not allowed in production");
   }
