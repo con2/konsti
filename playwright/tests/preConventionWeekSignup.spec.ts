@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import {
   endTimeFor,
@@ -18,7 +18,7 @@ import {
 } from "playwright/playwrightUtils";
 
 test.skip(
-  !config.event().preConventionWeekSignupStartTime,
+  !eventConfig.get().preConventionWeekSignupStartTime,
   "Event has no pre-convention week program",
 );
 
@@ -34,7 +34,7 @@ test("Pre-convention week program item uses direct sign-up even with lottery pro
     {
       ...testProgramItem,
       // Lottery program type with the pre-convention week tag
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       tags: [Tag.PRE_CONVENTION_WEEK],
       startTime,
       endTime,

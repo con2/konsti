@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { addHours, addMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem } from "shared/types/models/programItem";
 import { db } from "server/db/mongodb";
 import { saveProgramItems } from "server/features/program-item/programItemRepository";
@@ -11,7 +11,7 @@ import { unsafelyUnwrap } from "server/test/utils/unsafelyUnwrapResult";
 import { runScript } from "server/utils/runScript";
 
 const updatePastEventProgramItems = async (): Promise<void> => {
-  const { eventStartTime } = config.event();
+  const { eventStartTime } = eventConfig.get();
 
   // Ropecon 2025 start time
   const oldStartTime = "2025-07-25T12:00:00Z";

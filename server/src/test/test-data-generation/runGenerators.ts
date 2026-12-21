@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { PopulateDbOptions } from "shared/test-types/api/testData";
 import { db } from "server/db/mongodb";
 import { resetDirectSignups } from "server/features/direct-signup/directSignupRepository";
@@ -37,7 +37,7 @@ export const runGenerators = async (
   }
 
   // Generator settings
-  const enableGroups = config.event().enableGroups;
+  const enableGroups = eventConfig.get().enableGroups;
 
   // Total users: newUsersCount + groupSize * numberOfGroups + testUsersCount
   const newUsersCount = 60; // Number of individual users

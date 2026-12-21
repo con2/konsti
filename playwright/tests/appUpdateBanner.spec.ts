@@ -1,6 +1,6 @@
 import { Page, expect, test } from "@playwright/test";
 import { addHours } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { signupsOpenTime } from "shared/tests/programItemFixtures";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import { PAST_POLL_TICK } from "playwright/clockTestUtils";
@@ -184,7 +184,7 @@ test("A later build gets a transparent reload of its own", async ({
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime: programItemStartTime,
       endTime: addHours(new Date(programItemStartTime), 4).toISOString(),
     },
@@ -262,7 +262,7 @@ test("Update reloads transparently on the first navigation, but only once per bu
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime: programItemStartTime,
       endTime: addHours(new Date(programItemStartTime), 4).toISOString(),
     },

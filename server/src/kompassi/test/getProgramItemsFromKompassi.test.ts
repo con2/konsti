@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { KompassiError } from "shared/types/api/errors";
 import { ProgramType, State } from "shared/types/models/programItem";
 import { getProgramItemsForEvent } from "server/features/program-item/programItemService";
@@ -55,8 +55,8 @@ describe("picking Konsti program items from the full program", () => {
   });
 
   test("should import a hand picked program item without a Konsti program type as 'other'", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       addToKonstiOther: [mockKompassiProgramItem2.slug],
     });
     vi.spyOn(testHelperWrapper, "getEventProgramItems").mockResolvedValue({
@@ -81,8 +81,8 @@ describe("picking Konsti program items from the full program", () => {
   });
 
   test("should override the Konsti program type of a hand picked program item with 'other'", async () => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
       addToKonstiOther: [mockKompassiProgramItem2.slug],
     });
     vi.spyOn(testHelperWrapper, "getEventProgramItems").mockResolvedValue({

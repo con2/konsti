@@ -1,6 +1,6 @@
 import { addMinutes } from "date-fns";
 import { afterEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
   testProgramItem,
@@ -75,8 +75,8 @@ test("leaves a batched lottery sign-up out of the run for the own start time", (
 });
 
 test("falls back to the own start time when the parent has no override", () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     startTimesByParentIds: new Map(),
   });
   const signup = lotterySignupFor(testProgramItem.programItemId);

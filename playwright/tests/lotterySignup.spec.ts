@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { addHours, addMinutes, subHours, subMinutes } from "date-fns";
 import { capitalize } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventSignupStrategy } from "shared/config/eventConfigTypes";
 import { getProgramTypePluralName } from "shared/constants/programTypeNames";
 import {
@@ -196,7 +196,8 @@ test("Receive spot in lottery sign-up, with multiple lottery program types", asy
   const firstProgramItemTitle = "first program item";
   const secondProgramItemTitle = "second program item";
 
-  const twoPhaseSignupProgramTypes = config.event().twoPhaseSignupProgramTypes;
+  const twoPhaseSignupProgramTypes =
+    eventConfig.get().twoPhaseSignupProgramTypes;
   const twoProgramTypes = [
     twoPhaseSignupProgramTypes[0],
     twoPhaseSignupProgramTypes.length === 1
@@ -278,7 +279,7 @@ test("Receive seat from each lottery program type in separate time slots", async
   page,
   request,
 }) => {
-  const { twoPhaseSignupProgramTypes } = config.event();
+  const { twoPhaseSignupProgramTypes } = eventConfig.get();
 
   // Expected English names for the program type interpolations, the
   // programTypeSingular and programTypeIllative locale values are identical in English
@@ -605,13 +606,13 @@ test("Did not receive spot in a lottery covering several starting times", async 
   request,
 }) => {
   test.skip(
-    config.event().startTimesByParentIds.size === 0,
+    eventConfig.get().startTimesByParentIds.size === 0,
     "Event has no batched lottery",
   );
   // A batched lottery decides several starting times in one run, so its rejection names the
   // whole span instead of the parent hour the run was scheduled at
   const [parentId, parentStartTime] = [
-    ...config.event().startTimesByParentIds,
+    ...eventConfig.get().startTimesByParentIds,
   ][0];
   // Both slots start after the parent hour, so the span the message names cannot be mistaken
   // for the hour the run was scheduled at
@@ -629,7 +630,7 @@ test("Did not receive spot in a lottery covering several starting times", async 
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       parentId,
       startTime: firstStartTime,
       endTime: secondStartTime,
@@ -639,7 +640,7 @@ test("Did not receive spot in a lottery covering several starting times", async 
     },
     {
       ...testProgramItem2,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       parentId,
       startTime: secondStartTime,
       endTime: lastEndTime,
@@ -697,7 +698,7 @@ test("Did not receive spot in a lottery covering several starting times", async 
   // The span the batch covered, first start to last end, not the parent hour
   const programTypeName = capitalize(
     getProgramTypePluralName(
-      config.event().twoPhaseSignupProgramTypes[0],
+      eventConfig.get().twoPhaseSignupProgramTypes[0],
       Locale.EN,
     ),
   );
@@ -717,13 +718,13 @@ test("Receive spot in a lottery covering several starting times", async ({
   request,
 }) => {
   test.skip(
-    config.event().startTimesByParentIds.size === 0,
+    eventConfig.get().startTimesByParentIds.size === 0,
     "Event has no batched lottery",
   );
   // A batched run decides several starting times at once, but a spot belongs to the hour its own
   // program item starts - the hour the attendee turns up - and not to the hour the batch ran at
   const [parentId, parentStartTime] = [
-    ...config.event().startTimesByParentIds,
+    ...eventConfig.get().startTimesByParentIds,
   ][0];
   const firstStartTime = addMinutes(
     new Date(parentStartTime),
@@ -740,7 +741,7 @@ test("Receive spot in a lottery covering several starting times", async ({
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       parentId,
       startTime: firstStartTime,
       endTime: secondStartTime,
@@ -750,7 +751,7 @@ test("Receive spot in a lottery covering several starting times", async ({
     },
     {
       ...testProgramItem2,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       parentId,
       startTime: secondStartTime,
       endTime: lastEndTime,
@@ -765,7 +766,7 @@ test("Receive spot in a lottery covering several starting times", async ({
       programItemId: alwaysOpenProgramItemId,
       parentId: alwaysOpenProgramItemId,
       title: alwaysOpenTitle,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       tags: [Tag.PRE_CONVENTION_WEEK],
       startTime: parentStartTime,
       endTime: firstStartTime,
@@ -825,7 +826,7 @@ test("Keep a program item out of the lottery after its direct sign-ups are cance
   // Sign-up always open, so it can take a spot before any lottery has run
   const alwaysOpenProgramItem = {
     ...testProgramItem,
-    programType: config.event().twoPhaseSignupProgramTypes[0],
+    programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
     tags: [Tag.PRE_CONVENTION_WEEK],
     startTime,
     endTime,
@@ -888,14 +889,14 @@ test("Keep the lottery sign-ups a program item carries out of the lottery", asyn
   const startTime = hoursIntoEvent(6);
   const lotterySignupEndTime = subMinutes(
     new Date(startTime),
-    config.event().directSignupPhaseStart,
+    eventConfig.get().directSignupPhaseStart,
   );
 
   await populateDb(request, { clean: true, users: true, admin: true });
 
   const lotteryProgramItem = {
     ...testProgramItem,
-    programType: config.event().twoPhaseSignupProgramTypes[0],
+    programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
     startTime,
   };
   await addProgramItems(request, [lotteryProgramItem]);

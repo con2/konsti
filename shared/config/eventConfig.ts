@@ -1,3 +1,4 @@
+import { configGetter } from "shared/config/configGetter";
 import {
   AssignmentAlgorithm,
   EventConfig,
@@ -17,7 +18,7 @@ const friday = "2027-07-30";
 const saturday = "2027-07-31";
 const sunday = "2027-08-01";
 
-export const eventConfig: EventConfig = {
+const loadedEventConfig: EventConfig = {
   // Event info
   eventName: EventName.ROPECON,
   eventYear: "2027",
@@ -123,3 +124,5 @@ export const eventConfig: EventConfig = {
   defaultSignupStrategy: EventSignupStrategy.LOTTERY_AND_DIRECT,
   defaultLoginProvider: LoginProvider.LOCAL_KOMPASSI,
 };
+
+export const eventConfig = configGetter(loadedEventConfig);

@@ -1,5 +1,5 @@
 import { subMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem } from "shared/types/models/programItem";
 import { saveTestSettings } from "server/test/test-settings/testSettingsRepository";
 
@@ -10,7 +10,7 @@ const setClockRelativeToLotteryClose = async (
   await saveTestSettings({
     testTime: subMinutes(
       new Date(programItem.startTime),
-      config.event().directSignupPhaseStart + minutesBeforeClose,
+      eventConfig.get().directSignupPhaseStart + minutesBeforeClose,
     ).toISOString(),
   });
 };

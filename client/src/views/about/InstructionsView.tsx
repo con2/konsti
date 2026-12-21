@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ScrollToTopButton } from "client/components/ScrollToTopButton";
 import Instructions from "client/markdown/KonstiInstructions.mdx";
 
@@ -7,8 +7,8 @@ export const InstructionsView = (): ReactElement => {
   return (
     <>
       <Instructions
-        eventName={config.event().eventName}
-        eventYear={config.event().eventYear}
+        eventName={eventConfig.get().eventName}
+        eventYear={eventConfig.get().eventYear}
       />
       <ScrollToTopButton />
     </>

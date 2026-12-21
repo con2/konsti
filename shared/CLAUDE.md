@@ -8,7 +8,7 @@ Guidance for working in `shared/`. See the [root CLAUDE.md](../CLAUDE.md) for th
 
 ## Directory Layout
 
-- **`config/`** — application/event configuration. The event config is read through the `config` object (`shared/config/index.ts`): `config.event()`. The server, client and Sentry configs have their own modules instead, read with `serverConfig.get()`, `clientConfig.get()` and `sentryConfig.get()` and mocked in tests with `vi.spyOn(serverConfig, "get")` and the like. **Keep them out of the `config` object**: `shared/` is bundled into the client, and the object would pull the server config and its environment handling into every bundle.
+- **`config/`** — application/event configuration. Each config has its own module and is read with `get()`: `eventConfig.get()` (`eventConfig.ts`), `clientConfig.get()`, `serverConfig.get()` and `sentryConfig.get()`. Tests mock one with `vi.spyOn(eventConfig, "get")` and the like. **There is deliberately no object gathering them**: `shared/` is bundled into the client, and such an object would pull the server config and its environment handling into every bundle.
   - `eventConfig.ts` + `eventConfigTypes.ts` — current event config and its types/enums.
   - `sentryConfig.ts` — the Sentry settings both SDKs share. The server and client configs live in their own workspaces, in `server/src/config/` and `client/src/config/`.
   - `past-events/` — one exported config per past event (e.g. `ropecon2025.ts`), typed `Partial<EventConfig>`, plus an `index.ts` listing them with the datafile directory each event's dump lives in. They are archives that nothing in the app reads; the past-event lottery replay (see [server/CLAUDE.md](../server/CLAUDE.md)) is what consumes them.
@@ -68,7 +68,7 @@ Construct with `makeSuccessResult(value)` / `makeErrorResult(error)`. Read by na
 
 ## Event Configuration
 
-Current event config in `shared/config/eventConfig.ts`, past events in `shared/config/past-events/` (e.g. `ropecon2025.ts`). Controls sign-up windows, program item types (`twoPhaseSignupProgramTypes`, `activeProgramTypes`), assignment rules, and start-time overrides. Read via `config.event()`.
+Current event config in `shared/config/eventConfig.ts`, past events in `shared/config/past-events/` (e.g. `ropecon2025.ts`). Controls sign-up windows, program item types (`twoPhaseSignupProgramTypes`, `activeProgramTypes`), assignment rules, and start-time overrides. Read via `eventConfig.get()`.
 
 ## Program Item Parent Start Times
 

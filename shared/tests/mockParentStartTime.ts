@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventConfig } from "shared/config/eventConfigTypes";
 import { ProgramItem } from "shared/types/models/programItem";
 
@@ -9,18 +9,18 @@ import { ProgramItem } from "shared/types/models/programItem";
 export const mockParentStartTime = ({
   programItem,
   parentStartTime,
-  eventConfig = {},
+  eventConfig: overrides = {},
 }: {
   programItem: ProgramItem;
   parentStartTime: string;
   eventConfig?: Omit<Partial<EventConfig>, "startTimesByParentIds">;
 }): void => {
-  vi.spyOn(config, "event").mockReturnValue({
+  vi.spyOn(eventConfig, "get").mockReturnValue({
     // The spy's own value when one is already installed, so mocks build on each other
-    ...config.event(),
-    ...eventConfig,
+    ...eventConfig.get(),
+    ...overrides,
     startTimesByParentIds: new Map([
-      ...config.event().startTimesByParentIds,
+      ...eventConfig.get().startTimesByParentIds,
       [programItem.parentId, parentStartTime],
     ]),
   });

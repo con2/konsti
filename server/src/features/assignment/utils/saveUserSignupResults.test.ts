@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { addMinutes, subHours } from "date-fns";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
   testProgramItem,
@@ -537,8 +537,8 @@ test("should remove all of a winner's existing same-time direct sign-ups, not ju
 
   // Always-open sign-ups survive the pre-assignment cleanup, so the user keeps both existing
   // direct sign-ups at the assignment start time going into conflict resolution
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     directSignupAlwaysOpenIds: [alwaysOpenId1, alwaysOpenId2],
   });
 

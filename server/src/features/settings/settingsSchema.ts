@@ -1,10 +1,10 @@
+import { eventConfig } from "shared/config/eventConfig";
 import { serverConfig } from "server/config/serverConfig";
 // Registers the global mongoose plugins, which are applied when a model is
 // compiled below, so it has to stay above the other imports
 import "server/db/mongoosePlugins";
 import mongoose from "mongoose";
 import { z } from "zod";
-import { config } from "shared/config";
 import {
   EventSignupStrategy,
   LoginProvider,
@@ -60,7 +60,7 @@ const settingsSchema = new mongoose.Schema(
     signupQuestions: { type: [signupQuestionSchema], default: [] },
     signupStrategy: {
       type: String,
-      default: config.event().defaultSignupStrategy,
+      default: eventConfig.get().defaultSignupStrategy,
     },
     programUpdateLastRun: {
       type: Date,
@@ -98,7 +98,7 @@ const settingsSchema = new mongoose.Schema(
     },
     loginProvider: {
       type: String,
-      default: config.event().defaultLoginProvider,
+      default: eventConfig.get().defaultLoginProvider,
     },
     emailNotificationTrigger: {
       type: [String],

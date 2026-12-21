@@ -1,6 +1,6 @@
 import { APIRequestContext, Page, expect } from "@playwright/test";
 import { subMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ApiDevEndpoint, ApiEndpoint } from "shared/constants/apiEndpoints";
 import { localStorageStateKey } from "shared/constants/browserStorage";
 import {
@@ -235,7 +235,7 @@ export const postAssignment = async (
   await postTestSettings(request, {
     testTime: subMinutes(
       new Date(assignmentTime),
-      config.event().directSignupPhaseStart,
+      eventConfig.get().directSignupPhaseStart,
     ).toISOString(),
   });
 

@@ -2,7 +2,7 @@ import { isAfter } from "date-fns";
 import { ReactElement, memo } from "react";
 import { useTranslation } from "react-i18next";
 import styled, { css, keyframes } from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   ProgramItem,
   ProgramItemSignupStrategy,
@@ -60,7 +60,7 @@ export const ProgramItemEntry = memo(function ProgramItemEntryComponent({
 }: Props): ReactElement {
   const { t } = useTranslation();
   const timeNow = useTimeNow();
-  const { noKonstiSignupIds } = config.event();
+  const { noKonstiSignupIds } = eventConfig.get();
 
   const usesKonstiSignup =
     programItem.signupType === SignupType.KONSTI &&
@@ -94,7 +94,7 @@ export const ProgramItemEntry = memo(function ProgramItemEntryComponent({
   if (programItem.gameSystem) {
     tags.push(programItem.gameSystem);
   }
-  if (config.event().activeLanguages.length > 1) {
+  if (eventConfig.get().activeLanguages.length > 1) {
     programItem.languages.map((language) => {
       tags.push(t(`programItemLanguage.${language}`));
     });

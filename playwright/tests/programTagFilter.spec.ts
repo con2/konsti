@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   hoursIntoEvent,
   signupsOpenTime,
@@ -14,7 +14,7 @@ import {
   postTestSettings,
 } from "playwright/playwrightUtils";
 
-test.skip(!config.event().enableTagDropdown, "Event has no tag filter");
+test.skip(!eventConfig.get().enableTagDropdown, "Event has no tag filter");
 
 test("Multiple tag filters combine with AND logic and persist over reload", async ({
   page,

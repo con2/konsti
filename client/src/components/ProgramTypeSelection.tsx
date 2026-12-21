@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramType } from "shared/types/models/programItem";
 import { isEnumValue } from "shared/utils/isEnumValue";
 import { MultiSelectDropdown } from "client/components/MultiSelectDropdown";
@@ -24,7 +24,7 @@ export const ProgramTypeSelection = ({
     (state) => state.admin.activeProgramTypes,
   );
 
-  const options = config.event().activeProgramTypes.map((programType) => ({
+  const options = eventConfig.get().activeProgramTypes.map((programType) => ({
     value: programType,
     title: t(`programTypeSelection.${programType}`),
   }));

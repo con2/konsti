@@ -1,7 +1,7 @@
 import { tz } from "@date-fns/tz";
 import { isSameDay } from "date-fns";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
   testProgramItem,
@@ -65,8 +65,8 @@ test("ignores the parent start time when matching a slot", () => {
 });
 
 test("matches a batched program item held at the same hour", () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     startTimesByParentIds: new Map([
       [testProgramItem.parentId, "2019-07-26T18:00:00.000Z"],
     ]),

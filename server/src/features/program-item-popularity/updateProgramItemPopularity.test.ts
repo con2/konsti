@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Server } from "node:http";
 import { addHours, subHours, subMinutes } from "date-fns";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { mockParentStartTime } from "shared/tests/mockParentStartTime";
 import {
   testProgramItem,
@@ -99,8 +99,8 @@ test("Should update program item popularity", async () => {
 });
 
 test("Should only update program item popularity of upcoming program items", async () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     twoPhaseSignupProgramTypes: [ProgramType.TABLETOP_RPG],
   });
 

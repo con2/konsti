@@ -3,7 +3,7 @@ import { ReactElement, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
 import { AppRoute } from "client/app/routes";
 import { useAppSelector } from "client/utils/hooks";
@@ -20,7 +20,7 @@ import { getIsInGroup } from "client/views/group/groupUtils";
 import { selectDirectSignups } from "client/views/my-program-items/myProgramItemsSlice";
 
 export const GroupView = (): ReactElement => {
-  const { twoPhaseSignupProgramTypes } = config.event();
+  const { twoPhaseSignupProgramTypes } = eventConfig.get();
 
   const username = useAppSelector((state) => state.login.username);
   const groupCode = useAppSelector((state) => state.group.groupCode);

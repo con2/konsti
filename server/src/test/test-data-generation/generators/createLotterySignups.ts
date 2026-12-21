@@ -1,5 +1,5 @@
 import { groupBy, sample } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem, SignupType } from "shared/types/models/programItem";
 import { LotterySignup, User } from "shared/types/models/user";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
@@ -50,7 +50,7 @@ export const createLotterySignups = async (): Promise<void> => {
 const getRandomLotterySignup = (
   programItems: readonly ProgramItem[],
 ): LotterySignup[] => {
-  const { noKonstiSignupIds } = config.event();
+  const { noKonstiSignupIds } = eventConfig.get();
 
   const activeProgramItems = programItems
     .filter((programItem) => programItem.signupType === SignupType.KONSTI)

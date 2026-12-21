@@ -1,5 +1,5 @@
 import { addMinutes, startOfMinute } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { MongoDbError } from "shared/types/api/errors";
 import { Result, makeSuccessResult } from "shared/utils/result";
 import { getTimeNow } from "server/features/assignment/utils/getTimeNow";
@@ -8,7 +8,7 @@ import { logger } from "server/utils/logger";
 export const getDynamicStartTime = async (): Promise<
   Result<string, MongoDbError>
 > => {
-  const { directSignupPhaseStart } = config.event();
+  const { directSignupPhaseStart } = eventConfig.get();
 
   const timeNowResult = await getTimeNow();
   if (!timeNowResult.ok) {

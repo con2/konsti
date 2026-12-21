@@ -3,7 +3,7 @@ import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import styled from "styled-components";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { AppRoute } from "client/app/routes";
 import { LanguageSelector } from "client/components/LanguageSelector";
 import KonstiLogo from "client/components/icons/konsti.svg";
@@ -16,7 +16,7 @@ export const HEADER_HEIGHT = 40;
 
 export const Header = (): ReactElement => {
   const { t } = useTranslation();
-  const { eventName, eventYear } = config.event();
+  const { eventName, eventYear } = eventConfig.get();
 
   const appOpen = useAppSelector((state) => state.admin.appOpen);
 

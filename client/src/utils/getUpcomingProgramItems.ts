@@ -1,5 +1,5 @@
 import { addHours, isAfter } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem } from "shared/types/models/programItem";
 import {
   getDirectSignupEndTime,
@@ -26,7 +26,7 @@ export const getUpcomingProgramItems = (
 
 // Before this time only pre-convention week program is shown in the program list
 export const isMainEventProgramVisible = (timeNow: Date): boolean => {
-  const { mainEventProgramVisibleTime } = config.event();
+  const { mainEventProgramVisibleTime } = eventConfig.get();
   return (
     !mainEventProgramVisibleTime ||
     isSameOrAfter(timeNow, new Date(mainEventProgramVisibleTime))

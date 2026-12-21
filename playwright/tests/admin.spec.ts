@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { subMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   EventSignupStrategy,
   LoginProvider,
@@ -210,7 +210,7 @@ test("Preselect the next starting time whose lottery can still be run", async ({
       programItemId: `lottery-time-item-${index}`,
       parentId: `lottery-time-item-${index}`,
       title: `Lottery time item ${index}`,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime,
     })),
   );
@@ -248,7 +248,7 @@ test("Refuse an assignment run outside the starting time's own window", async ({
       programItemId: `run-window-item-${index}`,
       parentId: `run-window-item-${index}`,
       title: `Run window item ${index}`,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime,
     })),
   );
@@ -285,7 +285,7 @@ test("Admin can trigger an assignment run", async ({ page, request }) => {
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: config.event().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
       startTime,
       minAttendance: 1,
       maxAttendance: 1,
@@ -299,7 +299,7 @@ test("Admin can trigger an assignment run", async ({ page, request }) => {
   await postTestSettings(request, {
     testTime: subMinutes(
       new Date(startTime),
-      config.event().directSignupPhaseStart,
+      eventConfig.get().directSignupPhaseStart,
     ).toISOString(),
   });
   await login(page, request, { username: "admin", password: "test" });

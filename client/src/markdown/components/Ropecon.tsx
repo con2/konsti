@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventName } from "shared/config/eventConfigTypes";
 
 interface Props {
@@ -7,5 +7,5 @@ interface Props {
 }
 
 export const Ropecon = ({ children }: Props): ReactNode => {
-  return config.event().eventName === EventName.ROPECON ? children : null;
+  return eventConfig.get().eventName === EventName.ROPECON ? children : null;
 };

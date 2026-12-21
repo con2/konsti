@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { addHours } from "date-fns";
 import mongoose from "mongoose";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import {
   testProgramItem,
   testProgramItem2,
@@ -959,7 +959,7 @@ test("should mark a program item holding direct sign-ups that moves onto a slot 
   // An early slot has no lottery to be gapped from, so this program item takes direct sign-ups
   // from the event start without ever being lotteried. Moving it to a slot where a lottery is
   // still coming must not hand it to that lottery on top of the attendees it already has
-  const { eventStartTime } = config.event();
+  const { eventStartTime } = eventConfig.get();
   const earlyStartTime = addHours(new Date(eventStartTime), 1).toISOString();
   const laterStartTime = addHours(new Date(eventStartTime), 8).toISOString();
 

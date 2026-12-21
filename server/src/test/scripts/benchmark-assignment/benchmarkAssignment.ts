@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Command } from "commander";
 import { mapValues, mean, sumBy, unique } from "remeda";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { AssignmentAlgorithm } from "shared/config/eventConfigTypes";
 import {
   PastEvent,
@@ -270,7 +270,7 @@ const measureEvent = <T>(
     inputs: readonly LotteryInput[],
   ) => T,
 ): Record<BenchmarkedAlgorithm, T> | undefined => {
-  const currentEventConfig = config.event;
+  const currentEventConfig = eventConfig.get;
   overrideEventConfig(pastEvent.eventConfig);
   try {
     const inputs = readInputs(pastEvent);
@@ -282,7 +282,7 @@ const measureEvent = <T>(
       [AssignmentAlgorithm.RANDOM]: measure(AssignmentAlgorithm.RANDOM, inputs),
     };
   } finally {
-    config.event = currentEventConfig;
+    eventConfig.get = currentEventConfig;
   }
 };
 

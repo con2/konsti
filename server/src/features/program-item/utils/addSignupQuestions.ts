@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { MongoDbError } from "shared/types/api/errors";
 import { ProgramType } from "shared/types/models/programItem";
 import {
@@ -16,7 +16,7 @@ export const addSignupQuestions = async (): Promise<
     signupQuestions,
     tournamentSignupQuestion,
     tournamentSignupQuestionExcludeIds,
-  } = config.event();
+  } = eventConfig.get();
 
   const questionResults = await Promise.all(
     signupQuestions.map(async (signupQuestion) => {

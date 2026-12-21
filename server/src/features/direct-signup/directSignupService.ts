@@ -1,4 +1,4 @@
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { DIRECT_SIGNUP_PRIORITY } from "shared/constants/signups";
 import {
   DeleteDirectSignupRequest,
@@ -107,7 +107,7 @@ export const storeDirectSignup = async (
 
   if (
     programItem.signupType !== SignupType.KONSTI ||
-    config.event().noKonstiSignupIds.includes(directSignupProgramItemId)
+    eventConfig.get().noKonstiSignupIds.includes(directSignupProgramItemId)
   ) {
     return {
       message: "No Konsti signup for this program item",

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { PostEmailTestRequest } from "shared/test-types/api/testData";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import {
@@ -92,7 +92,9 @@ export const postEmailTest = async (
     // A batched lottery decides several starting times at once and its rejection names the span
     // rather than one hour, so it has no single program item to be tested through. The parent
     // the batch is configured under stands in for it.
-    const batchStartTime = config.event().startTimesByParentIds.get(programId);
+    const batchStartTime = eventConfig
+      .get()
+      .startTimesByParentIds.get(programId);
     if (batchStartTime !== undefined) {
       const batchMessageResult = await getBatchedRejectionEmail({
         parentId: programId,

@@ -10,7 +10,7 @@ import {
   subHours,
   subMinutes,
 } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem } from "shared/types/models/programItem";
 import { isDirectSignupAlwaysOpen } from "shared/utils/isDirectSignupAlwaysOpen";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
@@ -42,7 +42,7 @@ const resolveStartTime = (
   parentId: string | undefined,
   ownStartTime: string,
 ): string => {
-  const { startTimesByParentIds } = config.event();
+  const { startTimesByParentIds } = eventConfig.get();
 
   if (parentId === undefined) {
     return ownStartTime;
@@ -85,7 +85,7 @@ const openAtFixedHourPreviousEvening = (
 
 export const getLotterySignupStartTime = (programItem: ProgramItem): Date => {
   const { eventStartTime, preSignupStart, fixedLotterySignupTime } =
-    config.event();
+    eventConfig.get();
 
   const startTime = getProgramItemStartTime(programItem);
 
@@ -108,7 +108,7 @@ export const getLotterySignupStartTime = (programItem: ProgramItem): Date => {
 };
 
 export const getLotterySignupEndTime = (programItem: ProgramItem): Date => {
-  const { directSignupPhaseStart } = config.event();
+  const { directSignupPhaseStart } = eventConfig.get();
   const startTime = getProgramItemStartTime(programItem);
   return subMinutes(new Date(startTime), directSignupPhaseStart);
 };
@@ -153,7 +153,7 @@ export const willNotBeLotteried = (programItem: ProgramItem): boolean =>
 //   Start time 18:00 -> lottery 14:00-16:00 -> lottery with shorter duration 15:00-16:00
 //   Start time 19:00 -> lottery 15:00-17:00 -> show normally
 export const tooEarlyForLotterySignup = (programItem: ProgramItem): boolean => {
-  const { eventStartTime, directSignupPhaseStart } = config.event();
+  const { eventStartTime, directSignupPhaseStart } = eventConfig.get();
 
   // The lottery window is driven by the parent-resolved start time, so use it here too
   const startTime = getProgramItemStartTime(programItem);
@@ -173,7 +173,7 @@ const getRollingDirectSignupStartTime = (
   const {
     enableRollingDirectSignupPreviousDay,
     rollingDirectSignupEarliestStartTime,
-  } = config.event();
+  } = eventConfig.get();
 
   // Sign-up can be held back past the event start, which is pulled early when
   // the lottery opens from it. Never before the event start, though.
@@ -224,7 +224,7 @@ export const getDirectSignupStartTime = (programItem: ProgramItem): Date => {
     directSignupWindows,
     rollingDirectSignupProgramTypes,
     twoPhaseSignupProgramTypes,
-  } = config.event();
+  } = eventConfig.get();
 
   // ** SIGN-UP ALWAYS OPEN **
   if (isDirectSignupAlwaysOpen(programItem)) {

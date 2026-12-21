@@ -35,7 +35,7 @@ Run from the repo root as `yarn workspace server <script>` (or via the root shor
 
 ## Environment & Config
 
-- Two env vars drive configuration: **`NODE_ENV`** (`development` | `ci` | `staging` | `production` | `test`) and **`SETTINGS`** (selects the server config profile). Read config through `serverConfig.get()` from `server/config/serverConfig` and `config.event()` / `sentryConfig.get()` from `shared/config` — see [shared/CLAUDE.md](../shared/CLAUDE.md).
+- Two env vars drive configuration: **`NODE_ENV`** (`development` | `ci` | `staging` | `production` | `test`) and **`SETTINGS`** (selects the server config profile). Read config through `serverConfig.get()` from `server/config/serverConfig`, and `eventConfig.get()` and `sentryConfig.get()`, each from its own module in `shared/config/` — see [shared/CLAUDE.md](../shared/CLAUDE.md).
 - `.env.development` (local), `.env.test` (test runs), `.env.sample` (template — copy and fill Kompassi OIDC creds; never commit secrets).
 - Feature toggles like the cron jobs and time-mocking are config-gated (off in production for time-mocking, on for cron).
 
@@ -352,7 +352,7 @@ const response = await request(server)
 - **`useCronTestServer()`** (`cronTestServer.ts`) - the cron tests' setup: a server on a fresh database per test, the clock frozen at `cronTestTime`, and this instance recorded as the latest started one so the cronjobs' instance check passes. Each file still declares its own `vi.mock`s, which are hoisted per file.
 - **`runWithFakeTimers(run)`** — runs an operation under fake timers and fires every timer it schedules, so a retry delay costs no wall-clock time. The operation has to schedule its first timer before awaiting anything real: the timers are fired once, and one scheduled after that never fires.
 - **`findSignupsByProgramItem()`** — every stored direct sign-up keyed by program item, read once per test for checking a run's outcome rather than one query per program item.
-- **`shared/tests/mockParentStartTime`** — puts a program item into a batch lotteried at a parent's start time, alongside any other event config override the test needs. It spreads the current `config.event()`, so it composes with the `setupTests.ts` baseline and with earlier batches.
+- **`shared/tests/mockParentStartTime`** — puts a program item into a batch lotteried at a parent's start time, alongside any other event config override the test needs. It spreads the current `eventConfig.get()`, so it composes with the `setupTests.ts` baseline and with earlier batches.
 
 ### Mutation testing
 

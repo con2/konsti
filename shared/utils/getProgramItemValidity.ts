@@ -1,6 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import { getMinutes } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { ProgramItem, SignupType } from "shared/types/models/programItem";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
 import { TIMEZONE } from "shared/utils/timezone";
@@ -19,7 +19,7 @@ interface ProgramItemValidity {
 export const getProgramItemValidity = (
   programItem: ProgramItem,
 ): ProgramItemValidity => {
-  const { noKonstiSignupIds, startTimesByParentIds } = config.event();
+  const { noKonstiSignupIds, startTimesByParentIds } = eventConfig.get();
 
   const usesKonstiSignup =
     programItem.signupType === SignupType.KONSTI &&

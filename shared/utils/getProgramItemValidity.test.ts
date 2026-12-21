@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventConfig } from "shared/config/eventConfigTypes";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import {
@@ -67,8 +67,8 @@ test("maxAttendance 0 is valid when sign-up is not handled by Konsti", () => {
 });
 
 test("maxAttendance 0 is valid when program item is excluded from Konsti sign-up", () => {
-  vi.spyOn(config, "event").mockReturnValue({
-    ...config.event(),
+  vi.spyOn(eventConfig, "get").mockReturnValue({
+    ...eventConfig.get(),
     noKonstiSignupIds: [testProgramItem.programItemId],
   });
 
@@ -179,10 +179,10 @@ describe("Program item starting at half hour", () => {
       },
       invalid: true,
     },
-  ])("$case", ({ programItem, eventConfig, invalid }) => {
-    vi.spyOn(config, "event").mockReturnValue({
-      ...config.event(),
-      ...eventConfig,
+  ])("$case", ({ programItem, eventConfig: overrides, invalid }) => {
+    vi.spyOn(eventConfig, "get").mockReturnValue({
+      ...eventConfig.get(),
+      ...overrides,
     });
 
     const validity = getProgramItemValidity({

@@ -1,5 +1,5 @@
 import { addHours, addMinutes, isAfter, startOfHour } from "date-fns";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import { ProgramItem } from "shared/types/models/programItem";
 
@@ -12,7 +12,7 @@ import { ProgramItem } from "shared/types/models/programItem";
 // starting its clock before direct sign-up opens has nothing to sign up to.
 export const signupsOpenTime = (): string => {
   const { eventStartTime, rollingDirectSignupEarliestStartTime } =
-    config.event();
+    eventConfig.get();
 
   return rollingDirectSignupEarliestStartTime &&
     isAfter(
@@ -55,7 +55,7 @@ export const twoPhaseProgramItem = (
 ): ProgramItem => {
   const lotteryProgramItem = {
     ...programItem,
-    programType: config.event().twoPhaseSignupProgramTypes[0],
+    programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
     startTime,
     ...overrides,
   };

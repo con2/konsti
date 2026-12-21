@@ -1,6 +1,6 @@
 import { addHours, isAfter, isBefore } from "date-fns";
 import { describe, expect, test } from "vitest";
-import { config } from "shared/config";
+import { eventConfig } from "shared/config/eventConfig";
 import { EventConfigSchema } from "shared/config/eventConfigTypes";
 import { testProgramItem } from "shared/tests/testProgramItem";
 import { getLotterySignupEndTime } from "shared/utils/signupTimes";
@@ -16,7 +16,7 @@ import { getLotterySignupEndTime } from "shared/utils/signupTimes";
 // inferred from, so a new field is covered without being listed again.
 describe("event config", () => {
   test("matches its schema", () => {
-    const result = EventConfigSchema.safeParse(config.event());
+    const result = EventConfigSchema.safeParse(eventConfig.get());
 
     // Listed rather than asserted as a boolean, so a failure names the field
     expect(result.error?.issues ?? []).toEqual([]);
@@ -25,7 +25,7 @@ describe("event config", () => {
 
   test("would be rejected if a time were malformed", () => {
     const result = EventConfigSchema.safeParse({
-      ...config.event(),
+      ...eventConfig.get(),
       eventStartTime: "Fri 15:00",
     });
 
@@ -35,7 +35,7 @@ describe("event config", () => {
   // A batch closing its lottery in the first hour after the doors open would take lottery and
   // direct sign-ups at once
   test("closes no batch's lottery within the first hour after the doors open", () => {
-    const { eventStartTime, startTimesByParentIds } = config.event();
+    const { eventStartTime, startTimesByParentIds } = eventConfig.get();
     const doorsOpen = new Date(eventStartTime);
     const hourAfterDoors = addHours(doorsOpen, 1);
 
