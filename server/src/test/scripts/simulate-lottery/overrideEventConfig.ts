@@ -29,8 +29,6 @@ const absentByDefault: Partial<EventConfig> = {
   directSignupAlwaysOpenIds: [],
 };
 
-// The non-vitest counterpart of the test setup's `vi.spyOn(eventConfig, "get")`. `config` is a
-// plain object of getters, so replacing one is enough and no production file gains a hook.
 export const overrideEventConfig = (
   pastEventConfig: Partial<EventConfig>,
 ): readonly (keyof EventConfig)[] => {
@@ -39,12 +37,7 @@ export const overrideEventConfig = (
       ([key]) => !(key in pastEventConfig),
     ),
   );
-  const merged: EventConfig = {
-    ...eventConfig.get(),
-    ...neutralized,
-    ...pastEventConfig,
-  };
-  eventConfig.get = (): EventConfig => merged;
+  eventConfig.override({ ...neutralized, ...pastEventConfig });
 
   return lotteryRelevantKeys.filter(
     (key) => !(key in pastEventConfig) && !(key in absentByDefault),
