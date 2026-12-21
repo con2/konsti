@@ -461,6 +461,24 @@ export default defineConfig([
     },
   },
 
+  // ** Environment variables go through the validated env schema **
+  {
+    files: [`server/${filetypesGlob}`, `shared/${filetypesGlob}`],
+    ignores: [
+      "server/src/config/serverEnv.ts",
+      // Tooling variables that are not server config
+      "server/src/utils/applyPortOffset.ts",
+      "server/src/test/globalSetup.ts",
+      "server/src/test/scripts/simulate-lottery/simulateLottery.ts",
+    ],
+
+    plugins: { n: eslintPluginN },
+
+    rules: {
+      "n/no-process-env": "error",
+    },
+  },
+
   // ** Client modules that render **
   {
     files: ["client/**/*.{ts,tsx}"],
