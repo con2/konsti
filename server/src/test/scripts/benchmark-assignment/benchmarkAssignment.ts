@@ -270,7 +270,6 @@ const measureEvent = <T>(
     inputs: readonly LotteryInput[],
   ) => T,
 ): Record<BenchmarkedAlgorithm, T> | undefined => {
-  const currentEventConfig = eventConfig.get;
   overrideEventConfig(pastEvent.eventConfig);
   try {
     const inputs = readInputs(pastEvent);
@@ -282,7 +281,7 @@ const measureEvent = <T>(
       [AssignmentAlgorithm.RANDOM]: measure(AssignmentAlgorithm.RANDOM, inputs),
     };
   } finally {
-    eventConfig.get = currentEventConfig;
+    eventConfig.reset();
   }
 };
 
