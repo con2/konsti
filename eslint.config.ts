@@ -548,20 +548,6 @@ export default defineConfig([
     },
   },
 
-  // ** Lottery algorithms **
-  {
-    files: [
-      "server/src/features/assignment/eventassigner-*/**/*.ts",
-      "server/src/features/assignment/padg/utils/calculateHappiness.ts",
-      "server/src/features/assignment/utils/getGroupCreators.ts",
-    ],
-
-    rules: {
-      // Asserting leaves the algorithms running exactly as written, where a guard would change them
-      "@typescript-eslint/no-non-null-assertion": "off",
-    },
-  },
-
   // ** Hooks (.claude/hooks) **
   {
     files: [".claude/hooks/**/*.ts"],

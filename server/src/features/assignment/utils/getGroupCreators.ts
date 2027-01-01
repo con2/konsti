@@ -19,22 +19,14 @@ export const getGroupCreators = (
       continue;
     }
 
-    let match = false;
-    // eslint-disable-next-line @typescript-eslint/prefer-for-of
-    for (let i = 0; i < user.lotterySignups.length; i += 1) {
-      for (const startingProgramItem of startingProgramItems) {
-        if (
-          user.lotterySignups[i]!.programItemId ===
-          startingProgramItem.programItemId
-        ) {
-          match = true;
-          break;
-        }
-      }
-      if (match) {
-        selectedAttendees.push(user);
-        break;
-      }
+    const hasStartingLotterySignup = user.lotterySignups.some((lotterySignup) =>
+      startingProgramItems.some(
+        (startingProgramItem) =>
+          startingProgramItem.programItemId === lotterySignup.programItemId,
+      ),
+    );
+    if (hasStartingLotterySignup) {
+      selectedAttendees.push(user);
     }
   }
 

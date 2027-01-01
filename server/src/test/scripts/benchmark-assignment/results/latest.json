@@ -6,15 +6,15 @@
   "events": {
     "ropecon/2017": {
       "padg": {
-        "steps": 11005145,
-        "timeMs": 82.21,
+        "steps": 12094120,
+        "timeMs": 84,
         "attendees": 481,
         "happiness": 54.32,
         "digest": "3ff5d5737b8a2b4b"
       },
       "random": {
-        "steps": 38332433,
-        "timeMs": 243.89,
+        "steps": 39049162,
+        "timeMs": 239.49,
         "attendees": 664,
         "happiness": 69.11,
         "digest": "274be290329e36e7"
@@ -22,15 +22,15 @@
     },
     "ropecon/2018": {
       "padg": {
-        "steps": 15669442,
-        "timeMs": 91.72,
+        "steps": 16867302,
+        "timeMs": 100.12,
         "attendees": 878,
         "happiness": 57.78,
         "digest": "47bb11a6d25a827e"
       },
       "random": {
-        "steps": 53738899,
-        "timeMs": 331.57,
+        "steps": 54715113,
+        "timeMs": 328.88,
         "attendees": 946,
         "happiness": 57.91,
         "digest": "d6af95e06d48aa55"
@@ -38,15 +38,15 @@
     },
     "ropecon/2019": {
       "padg": {
-        "steps": 16863414,
-        "timeMs": 96.96,
+        "steps": 18127883,
+        "timeMs": 103.86,
         "attendees": 950,
         "happiness": 60.3,
         "digest": "9991c765be910dfb"
       },
       "random": {
-        "steps": 57376950,
-        "timeMs": 357,
+        "steps": 58415677,
+        "timeMs": 347.86,
         "attendees": 989,
         "happiness": 58.87,
         "digest": "4d66dad8e7793d8f"
@@ -54,15 +54,15 @@
     },
     "ropecon/2022": {
       "padg": {
-        "steps": 15643678,
-        "timeMs": 88.83,
+        "steps": 16604404,
+        "timeMs": 93.18,
         "attendees": 712,
         "happiness": 46.42,
         "digest": "a9b61e45a7772468"
       },
       "random": {
-        "steps": 50942314,
-        "timeMs": 327.83,
+        "steps": 51709282,
+        "timeMs": 317.44,
         "attendees": 733,
         "happiness": 47.5,
         "digest": "d693bc74182e7cab"
@@ -70,15 +70,15 @@
     },
     "ropecon/2023": {
       "padg": {
-        "steps": 37506407,
-        "timeMs": 220.95,
+        "steps": 39057380,
+        "timeMs": 234.32,
         "attendees": 808,
         "happiness": 34.23,
         "digest": "676086ed4b759f10"
       },
       "random": {
-        "steps": 96816990,
-        "timeMs": 648.38,
+        "steps": 97727102,
+        "timeMs": 640.75,
         "attendees": 822,
         "happiness": 32.77,
         "digest": "20bcc69b6ef57abf"
@@ -86,15 +86,15 @@
     },
     "tracon-hitpoint/2023": {
       "padg": {
-        "steps": 391134,
-        "timeMs": 2.54,
+        "steps": 462959,
+        "timeMs": 2.57,
         "attendees": 118,
         "happiness": 77.64,
         "digest": "b9da5dc8fa730cbd"
       },
       "random": {
-        "steps": 2584643,
-        "timeMs": 15.63,
+        "steps": 2705572,
+        "timeMs": 14.84,
         "attendees": 119,
         "happiness": 77,
         "digest": "1e3f2cba47190718"
@@ -102,15 +102,15 @@
     },
     "ropecon/2024": {
       "padg": {
-        "steps": 68575360,
-        "timeMs": 382.13,
+        "steps": 70888794,
+        "timeMs": 403.12,
         "attendees": 1132,
         "happiness": 31.14,
         "digest": "96d19a46d2afd8b5"
       },
       "random": {
-        "steps": 164476662,
-        "timeMs": 1090.29,
+        "steps": 165728388,
+        "timeMs": 1078.21,
         "attendees": 1136,
         "happiness": 29.1,
         "digest": "53b5151014563d0c"
@@ -118,15 +118,15 @@
     },
     "tracon/2024": {
       "padg": {
-        "steps": 2538574241,
-        "timeMs": 13494.37,
+        "steps": 2559225126,
+        "timeMs": 15163.34,
         "attendees": 1778,
         "happiness": 95,
         "digest": "fe4efaf969b175ea"
       },
       "random": {
-        "steps": 845313145,
-        "timeMs": 4800.33,
+        "steps": 846917488,
+        "timeMs": 4670.6,
         "attendees": 1821,
         "happiness": 69.5,
         "digest": "a3e0c77ef7ad0b53"
@@ -134,15 +134,15 @@
     },
     "tracon-hitpoint/2024": {
       "padg": {
-        "steps": 430767,
-        "timeMs": 2.69,
+        "steps": 513630,
+        "timeMs": 2.84,
         "attendees": 138,
         "happiness": 69.73,
         "digest": "e5716c3a1a59d82d"
       },
       "random": {
-        "steps": 3008807,
-        "timeMs": 17.4,
+        "steps": 3156320,
+        "timeMs": 16.99,
         "attendees": 138,
         "happiness": 73,
         "digest": "38a3ede36ce662f5"
@@ -150,15 +150,15 @@
     },
     "ropecon/2025": {
       "padg": {
-        "steps": 219490061,
-        "timeMs": 1286.37,
+        "steps": 224507936,
+        "timeMs": 1377.49,
         "attendees": 1786,
         "happiness": 34.14,
         "digest": "e513259ccc7caa65"
       },
       "random": {
-        "steps": 375751870,
-        "timeMs": 2503.32,
+        "steps": 377779744,
+        "timeMs": 2475.16,
         "attendees": 1823,
         "happiness": 32.21,
         "digest": "0f2f4c7d1f4b3303"
@@ -166,15 +166,15 @@
     },
     "tracon/2025": {
       "padg": {
-        "steps": 1150839601,
-        "timeMs": 5888.09,
+        "steps": 1163867420,
+        "timeMs": 6464.63,
         "attendees": 1661,
         "happiness": 78,
         "digest": "303b45dbda220520"
       },
       "random": {
-        "steps": 549041167,
-        "timeMs": 3192.52,
+        "steps": 550476376,
+        "timeMs": 3333.03,
         "attendees": 1719,
         "happiness": 62.67,
         "digest": "dbc1356261b5b62e"
@@ -182,15 +182,15 @@
     },
     "ropecon/2026": {
       "padg": {
-        "steps": 428027385,
-        "timeMs": 2539.82,
+        "steps": 435325550,
+        "timeMs": 2719.67,
         "attendees": 2067,
         "happiness": 38.1,
         "digest": "857e46cfb4c6d4b0"
       },
       "random": {
-        "steps": 544974914,
-        "timeMs": 3607.69,
+        "steps": 547335934,
+        "timeMs": 3542.08,
         "attendees": 2109,
         "happiness": 35.77,
         "digest": "86fae0d271cd6434"
@@ -198,15 +198,15 @@
     },
     "tracon/2026": {
       "padg": {
-        "steps": 1316295661,
-        "timeMs": 6497.02,
+        "steps": 1330291733,
+        "timeMs": 7168.5,
         "attendees": 1785,
         "happiness": 73.33,
         "digest": "86fa79eb8eb0fa6e"
       },
       "random": {
-        "steps": 617882687,
-        "timeMs": 3474.75,
+        "steps": 619351137,
+        "timeMs": 3448.64,
         "attendees": 1856,
         "happiness": 58,
         "digest": "68b92b7fedbb8e8b"

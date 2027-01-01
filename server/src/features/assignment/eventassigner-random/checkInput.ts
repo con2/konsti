@@ -9,8 +9,7 @@ export function checkInput(input: UncheckedInput): CheckResult {
     return result;
   }
   // Check that events have min, max
-  for (let eventId = 0; eventId < input.events.length; eventId += 1) {
-    const event = input.events[eventId]!;
+  for (const [eventId, event] of input.events.entries()) {
     if (
       event.min === undefined ||
       event.max === undefined ||
@@ -23,8 +22,7 @@ export function checkInput(input: UncheckedInput): CheckResult {
 
   // Check that events have unique ids
   const eventIds: (id | undefined)[] = [];
-  for (let eventId = 0; eventId < input.events.length; eventId += 1) {
-    const event = input.events[eventId]!;
+  for (const [eventId, event] of input.events.entries()) {
     if (eventIds.includes(event.id)) {
       result.msg = `Event ids are not unique. First duplicate id found in index ${eventId}`;
       return result;
@@ -39,8 +37,7 @@ export function checkInput(input: UncheckedInput): CheckResult {
 
   // Check that groups have unique ids
   const groupIds: (id | undefined)[] = [];
-  for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
-    const group = input.groups[groupId]!;
+  for (const [groupId, group] of input.groups.entries()) {
     if (groupIds.includes(group.id)) {
       result.msg = `Group ids are not unique. First duplicate id found in index ${groupId}`;
       return result;
@@ -50,8 +47,7 @@ export function checkInput(input: UncheckedInput): CheckResult {
 
   // Check that every group has a preferences and size
 
-  for (let groupId = 0; groupId < input.groups.length; groupId += 1) {
-    const group = input.groups[groupId]!;
+  for (const [groupId, group] of input.groups.entries()) {
     if (typeof group.size !== "number" || group.pref === undefined) {
       result.msg = `Group in index ${groupId} is missing either size or preference array`;
       return result;
@@ -61,8 +57,8 @@ export function checkInput(input: UncheckedInput): CheckResult {
       return result;
     }
     // Check that every preference maps to event id
-    for (let prefId = 0; prefId < group.pref.length; prefId += 1) {
-      if (!eventIds.includes(group.pref[prefId])) {
+    for (const [prefId, pref] of group.pref.entries()) {
+      if (!eventIds.includes(pref)) {
         result.msg = `The preference in index ${prefId} of group in index ${groupId} does not map into a correct event id`;
         return result;
       }
@@ -76,8 +72,7 @@ export function checkInput(input: UncheckedInput): CheckResult {
   }
 
   // Check that list elements have id, size, event, gain
-  for (let ind = 0; ind < input.L.length; ind += 1) {
-    const listElement = input.L[ind]!;
+  for (const [ind, listElement] of input.L.entries()) {
     if (
       listElement.id === undefined ||
       listElement.size === undefined ||
@@ -97,11 +92,11 @@ export function checkInput(input: UncheckedInput): CheckResult {
       return result;
     }
 
-    const groupInd: number = input.groups.findIndex(
+    const listElementGroup = input.groups.find(
       (ele) => ele.id === listElement.id,
     );
 
-    if (!input.groups[groupInd]!.pref?.includes(listElement.event)) {
+    if (!listElementGroup?.pref?.includes(listElement.event)) {
       result.msg = `Event field in List element in index ${ind} is not included in the groups preferences`;
       return result;
     }

@@ -1,3 +1,4 @@
+import { getById } from "server/features/assignment/utils/getById";
 import {
   Event,
   Group,
@@ -34,19 +35,14 @@ function updateGroupsAfterAssignment(
     /* This event was a phantom event but now has enough groups to be a real event
      Remove all the groups in the event from all other events they are set */
     returnPhantomEvents.removeEntry(assignedEventId);
-    const assignedEventInd = returnEvents.findIndex(
-      (event) => event.id === assignedEventId,
-    );
+    const assignedEvent = getById(returnEvents, assignedEventId);
 
     // set every group's assignment
-    for (const group of returnEvents[assignedEventInd]!.groups) {
-      const assignmentIndTemp = returnAssignment.findIndex(
-        (a) => a.id === group,
-      );
-      returnAssignment[assignmentIndTemp]!.assignment = assignedEventId;
+    for (const group of assignedEvent.groups) {
+      getById(returnAssignment, group).assignment = assignedEventId;
     }
     // remove every assigned group from other events they are set to
-    for (const assignedGroupId of returnEvents[assignedEventInd]!.groups) {
+    for (const assignedGroupId of assignedEvent.groups) {
       for (const event of returnEvents) {
         if (event.id !== assignedEventId) {
           const numPlayersBefore = countPlayersInEvent(
