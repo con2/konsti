@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-export const StringToJsonSchema = z.string().transform((str, ctx): string => {
+export const StringToJsonSchema = z.string().transform((str, ctx): unknown => {
   try {
-    return JSON.parse(str) as string;
+    return JSON.parse(str);
   } catch {
     ctx.addIssue({ code: "custom", message: "Invalid JSON" });
     return z.NEVER;
