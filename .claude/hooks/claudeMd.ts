@@ -65,7 +65,7 @@ const dependencyFields = [
 
 // Below 1.0 a minor bump can break as a major one does
 const breakingPart = (version: string): string => {
-  const [major, minor] = version.split(".", 2);
+  const [major = "", minor = ""] = version.split(".", 2);
   return major === "0" ? `0.${minor}` : major;
 };
 
@@ -81,7 +81,7 @@ const withoutMinorVersion = (spec: unknown): unknown => {
   if (!version) {
     return spec;
   }
-  return `${version.at(1) ?? ""}${breakingPart(version[2])}`;
+  return `${version.at(1) ?? ""}${breakingPart(version[2] ?? "")}`;
 };
 
 // Drops scripts, which are compared by name, and minor and patch versions of

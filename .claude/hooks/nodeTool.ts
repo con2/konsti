@@ -131,8 +131,12 @@ export const runNodeTool = (options: RunToolOptions): ToolResult => {
 export const resolveYarnRelease = (root: string): string | null => {
   const dir = path.join(root, ".yarn", "releases");
   try {
-    const matches = readdirSync(dir).filter((f) => /^yarn-.+\.cjs$/.test(f));
-    return matches.length === 1 ? path.join(dir, matches[0]) : null;
+    const [release, ...others] = readdirSync(dir).filter((f) =>
+      /^yarn-.+\.cjs$/.test(f),
+    );
+    return release !== undefined && others.length === 0
+      ? path.join(dir, release)
+      : null;
   } catch {
     return null;
   }

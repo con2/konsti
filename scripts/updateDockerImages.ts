@@ -103,8 +103,10 @@ const describeDistro = (osRelease: string): string | undefined => {
   for (const line of osRelease.split("\n")) {
     // KEY=value, with the value optionally in double or single quotes
     const field = /^(\w+)=(["']?)(.*)\2$/u.exec(line.trim());
-    if (field) {
-      fields.set(field[1], field[3]);
+    const key = field?.[1];
+    const value = field?.[3];
+    if (key !== undefined && value !== undefined) {
+      fields.set(key, value);
     }
   }
   const id = fields.get("ID");
@@ -188,13 +190,12 @@ for (const file of files) {
 
   for (const line of original.split("\n")) {
     const match = imageReference.exec(line);
-    if (!match) {
+    const [matched, prefix, reference] = match ?? [];
+    if (!match || matched === undefined || reference === undefined) {
       output.push(line);
       continue;
     }
-    const [matched, prefix, reference] = match;
-    // at() keeps the optional group typed as possibly undefined
-    const currentDigest = match.at(3);
+    const currentDigest = match[3];
     const { digest, context } = describe(reference);
     const indent = /^\s*/u.exec(line)?.[0] ?? "";
 

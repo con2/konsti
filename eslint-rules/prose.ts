@@ -101,7 +101,9 @@ const stringNodes = (node: EstreeNode | null | undefined): EstreeNode[] => {
 };
 
 const titleKeysOf = (titleText: string): Set<string> => {
-  return new Set([...titleText.matchAll(/\$(\w+)/gu)].map((match) => match[1]));
+  return new Set(
+    [...titleText.matchAll(/\$(\w+)/gu)].flatMap((match) => match.slice(1)),
+  );
 };
 
 // The rows of a `test.each(table)("$case" / "%s")` table hold the real test names: an object
@@ -157,7 +159,7 @@ const taggedTableTitleNodes = (
     .map((column) => column.trim());
   const titleKeys = titleKeysOf(titleText);
   return table.expressions.flatMap((expression, index) => {
-    return titleKeys.has(columns[index % columns.length])
+    return titleKeys.has(columns[index % columns.length] ?? "")
       ? stringNodes(expression)
       : [];
   });
