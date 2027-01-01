@@ -1,5 +1,9 @@
 import { Request, Response } from "express";
-import { PostTestSettingsRequest } from "shared/test-types/api/testSettings";
+import {
+  GetTestSettingsResponse,
+  PostTestSettingsRequest,
+  PostTestSettingsResponse,
+} from "shared/test-types/api/testSettings";
 import {
   fetchTestSettings,
   updateTestSettings,
@@ -7,7 +11,7 @@ import {
 
 export const getTestSettings = async (
   _req: Request,
-  res: Response,
+  res: Response<GetTestSettingsResponse>,
 ): Promise<Response> => {
   const response = await fetchTestSettings();
   return res.json(response);
@@ -15,7 +19,7 @@ export const getTestSettings = async (
 
 export const postTestSettings = async (
   req: Request<unknown, unknown, PostTestSettingsRequest>,
-  res: Response,
+  res: Response<PostTestSettingsResponse>,
 ): Promise<Response> => {
   const response = await updateTestSettings(req.body);
   return res.json(response);

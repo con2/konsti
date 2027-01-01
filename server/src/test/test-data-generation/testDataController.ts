@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import {
   PopulateDbOptions,
   PostAddSerialsRequest,
+  PostAddSerialsResponse,
 } from "shared/test-types/api/testData";
 import { ProgramItem } from "shared/types/models/programItem";
 import { getServerEnv } from "server/config/serverEnv";
@@ -79,7 +80,7 @@ export const postAddProgramItems = async (
 
 export const postAddSerials = async (
   req: Request<unknown, unknown, PostAddSerialsRequest>,
-  res: Response,
+  res: Response<PostAddSerialsResponse>,
 ): Promise<Response> => {
   // Gate on SETTINGS, not NODE_ENV: this endpoint is exposed in staging, where
   // the pod runs with NODE_ENV=production and only SETTINGS differs
