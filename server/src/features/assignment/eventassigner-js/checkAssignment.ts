@@ -24,15 +24,13 @@ function checkAssignment(
   let flag = "";
 
   for (const e of events) {
-    let groupsAttending = assignment.filter(
-      (a) => a.assignment === e.id,
-    ) as AttendingGroup[];
-    if (groupsAttending.length > 0) {
-      groupsAttending = groupsAttending.map((gr) => {
+    const groupsAttending = assignment
+      .filter((a) => a.assignment === e.id)
+      .map((gr): AttendingGroup => {
         const groupdata = groups[groups.findIndex((g) => g.id === gr.id)];
-        return { id: gr.id, assignemnt: gr.assignment, size: groupdata.size };
+        return { id: gr.id, size: groupdata.size };
       });
-
+    if (groupsAttending.length > 0) {
       const numPlayers = groupsAttending.reduce(
         (total, gr) => total + gr.size,
         0,
