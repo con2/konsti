@@ -1,5 +1,5 @@
 import { startOfMinute, subHours, subMinutes } from "date-fns";
-import { first, groupBy, sample } from "remeda";
+import { first, groupBy, sample, zip } from "remeda";
 import { NewEventLogItem } from "shared/types/api/eventLog";
 import { EventLogAction } from "shared/types/models/eventLog";
 import { isLotterySignupProgramItem } from "shared/utils/isLotterySignupProgramItem";
@@ -65,10 +65,10 @@ export const createEventLogItems = async (): Promise<void> => {
             new Date(lotterySignup.signedToStartTime),
           ).toISOString();
     });
-    const slots = Object.entries(signupsBySlot).slice(0, createdAtTimes.length);
+    const slots = zip(createdAtTimes, Object.entries(signupsBySlot));
 
-    for (const [index, [lotteryRunTime, slotSignups]] of slots.entries()) {
-      const createdAt = createdAtTimes[index].toISOString();
+    for (const [createdAtTime, [lotteryRunTime, slotSignups]] of slots) {
+      const createdAt = createdAtTime.toISOString();
 
       lotteriedStartTimes.add(lotteryRunTime);
 

@@ -239,27 +239,28 @@ const measureTimeMs = (
   algorithm: BenchmarkedAlgorithm,
   inputs: readonly LotteryInput[],
 ): number => {
-  const fastest = inputs.map(() => Infinity);
-  const spent = inputs.map(() => 0);
+  const timings = inputs.map((input) => {
+    return { input, fastestMs: Infinity, spentMs: 0 };
+  });
 
   // Repeated over the whole event rather than lottery by lottery, so a moment of load on the
   // machine does not hit every repetition of the same lottery
   for (let repetition = 0; repetition < timedRepetitions; repetition++) {
-    for (const [index, input] of inputs.entries()) {
-      if (spent[index] > maxRepeatedMs) {
+    for (const timing of timings) {
+      if (timing.spentMs > maxRepeatedMs) {
         continue;
       }
-      const run = prepareRun(plainAlgorithms, algorithm, input);
+      const run = prepareRun(plainAlgorithms, algorithm, timing.input);
       seedMathRandom(seed);
       const startedAt = performance.now();
       run();
       const elapsedMs = performance.now() - startedAt;
-      fastest[index] = Math.min(fastest[index], elapsedMs);
-      spent[index] += elapsedMs;
+      timing.fastestMs = Math.min(timing.fastestMs, elapsedMs);
+      timing.spentMs += elapsedMs;
     }
   }
 
-  return round(sumBy(fastest, (timeMs) => timeMs));
+  return round(sumBy(timings, (timing) => timing.fastestMs));
 };
 
 // Undefined when the event has no lotteries to run

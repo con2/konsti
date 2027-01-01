@@ -23,9 +23,14 @@ const testAssignment = async (
   );
 };
 
-const getAssignmentAlgorithm = (userParameter: string): AssignmentAlgorithm => {
+const getAssignmentAlgorithm = (
+  userParameter: string | undefined,
+): AssignmentAlgorithm => {
   const algorithms = Object.values(AssignmentAlgorithm);
-  if (isEnumValue(AssignmentAlgorithm, userParameter)) {
+  if (
+    userParameter !== undefined &&
+    isEnumValue(AssignmentAlgorithm, userParameter)
+  ) {
     return userParameter;
   }
   // eslint-disable-next-line no-restricted-syntax -- Test script

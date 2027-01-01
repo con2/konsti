@@ -49,11 +49,12 @@ for (const file of sourceFiles) {
   const text = readFileSync(file, "utf8");
 
   for (const match of text.matchAll(STRING_LITERAL_RE)) {
-    if (allKeysSet.has(match[1])) usedKeys.add(match[1]);
+    const literal = match[1] ?? "";
+    if (allKeysSet.has(literal)) usedKeys.add(literal);
   }
 
   for (const match of text.matchAll(TEMPLATE_LITERAL_RE)) {
-    const template = match[1];
+    const template = match[1] ?? "";
     if (!/^[a-zA-Z]/.test(template)) continue;
     const skeleton = template.replaceAll(/\$\{[^}]+\}/g, "*");
     if (!/^[a-zA-Z0-9_.*+-]+$/.test(skeleton)) continue;

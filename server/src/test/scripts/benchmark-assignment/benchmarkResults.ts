@@ -39,7 +39,10 @@ const resultsFile = (name: ResultsName): string =>
   path.join(import.meta.dirname, "results", `${name}.json`);
 
 export const getTimedOn = (): TimedOn => {
-  return { cpu: os.cpus()[0].model.trim(), node: process.version };
+  return {
+    cpu: os.cpus()[0]?.model.trim() ?? "unknown",
+    node: process.version,
+  };
 };
 
 export const readResults = (
