@@ -10,6 +10,9 @@ export const translationEN = {
     message: "Konsti has been updated.",
     reload: "Reload",
   },
+  notice: {
+    sessionExpired: "Your session has expired, please log in again",
+  },
   testTime: {
     preWeek: "Pre-week",
     mainEvent: "Main event",
@@ -573,7 +576,6 @@ export const translationEN = {
     networkError: "Network error, connection to server failed",
     unauthorized: "Unauthorized",
     invalidRequest: "Invalid request",
-    sessionExpired: "Your session has expired, please log in again",
     loginDisabled: "Login is currently disabled, you have been signed out",
     unknown: "Unknown error",
   },

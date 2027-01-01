@@ -2,7 +2,6 @@ export enum BackendErrorType {
   NETWORK_ERROR = "backendError.networkError",
   UNAUTHORIZED = "backendError.unauthorized",
   INVALID_REQUEST = "backendError.invalidRequest",
-  SESSION_EXPIRED = "backendError.sessionExpired",
   LOGIN_DISABLED = "backendError.loginDisabled",
   UNKNOWN = "backendError.unknown",
 }
@@ -11,6 +10,11 @@ export enum BackendErrorType {
 // can be the API error, whose message needs params
 export enum ApiErrorType {
   API_ERROR = "backendError.apiError",
+}
+
+// Messages that are not errors, shown in a milder style
+export enum NoticeType {
+  SESSION_EXPIRED = "notice.sessionExpired",
 }
 
 // Errors are stored as translation keys and translated when rendered, so
@@ -28,4 +32,4 @@ export type BackendError =
       messageKey: BackendErrorType;
     };
 
-export type AppMessage = BackendError;
+export type AppMessage = BackendError | { messageKey: NoticeType };

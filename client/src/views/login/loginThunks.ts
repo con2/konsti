@@ -9,7 +9,7 @@ import {
   postVerifyKompassiLogin,
 } from "client/services/loginServices";
 import { postEventLogItemIsSeen } from "client/services/userServices";
-import { BackendErrorType } from "client/types/appMessageTypes";
+import { BackendErrorType, NoticeType } from "client/types/appMessageTypes";
 import { AppThunk } from "client/types/reduxTypes";
 import {
   loadGroupMembers,
@@ -40,9 +40,7 @@ export enum LoginErrorMessage {
 // leaving the bar contradicting the app behind it
 const clearSignedOutMessages = (): AppThunk<void> => {
   return (dispatch): void => {
-    dispatch(
-      removeAppMessage({ messageKey: BackendErrorType.SESSION_EXPIRED }),
-    );
+    dispatch(removeAppMessage({ messageKey: NoticeType.SESSION_EXPIRED }));
     dispatch(removeAppMessage({ messageKey: BackendErrorType.LOGIN_DISABLED }));
   };
 };
@@ -110,7 +108,7 @@ export const submitLogin = (
 enum SubmitSessionRecoveryErrorMessage {
   LOGIN_FAILED = "error.loginFailed",
   LOGIN_DISABLED = "error.loginDisabled",
-  SESSION_EXPIRED = "backendError.sessionExpired",
+  SESSION_EXPIRED = "notice.sessionExpired",
   UNKNOWN = "error.unknown",
 }
 
@@ -135,9 +133,7 @@ export const submitSessionRecovery = (
         case "loginFailed":
           // Indistinguishable to the user: the stored session no longer works
           dispatch(submitLogout());
-          dispatch(
-            addAppMessage({ messageKey: BackendErrorType.SESSION_EXPIRED }),
-          );
+          dispatch(addAppMessage({ messageKey: NoticeType.SESSION_EXPIRED }));
           return loginResponse.errorId === "sessionExpired"
             ? SubmitSessionRecoveryErrorMessage.SESSION_EXPIRED
             : SubmitSessionRecoveryErrorMessage.LOGIN_FAILED;

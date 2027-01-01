@@ -9,6 +9,9 @@ export const translationFI = {
     message: "Konsti on päivitetty.",
     reload: "Lataa uudelleen",
   },
+  notice: {
+    sessionExpired: "Istuntosi on vanhentunut, kirjaudu uudelleen sisään",
+  },
   testTime: {
     preWeek: "Etkoviikko",
     mainEvent: "Päätapahtuma",
@@ -573,7 +576,6 @@ export const translationFI = {
     networkError: "Verkkovirhe, yhteys palvelimeen epäonnistui",
     unauthorized: "Ei käyttöoikeutta",
     invalidRequest: "Virheellinen kutsu",
-    sessionExpired: "Istuntosi on vanhentunut, kirjaudu uudelleen sisään",
     loginDisabled: "Kirjautuminen on suljettu, sinut on kirjattu ulos",
     unknown: "Tuntematon virhe",
   },
