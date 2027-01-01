@@ -35,11 +35,11 @@ export function randomAssignment(input: Input): AssignmentElement[] {
 
     while (numPlayers < event.max) {
       const randomInd = Math.floor(Math.random() * groupsToThisEvent.length);
-      if (groupsToThisEvent[randomInd].size + numPlayers <= event.max) {
-        assignedGroups.push(groupsToThisEvent[randomInd]);
-        numPlayers = numPlayers + groupsToThisEvent[randomInd].size;
+      if (groupsToThisEvent[randomInd]!.size + numPlayers <= event.max) {
+        assignedGroups.push(groupsToThisEvent[randomInd]!);
+        numPlayers = numPlayers + groupsToThisEvent[randomInd]!.size;
         groupsToThisEvent = groupsToThisEvent.filter(
-          (ele) => ele.id !== groupsToThisEvent[randomInd].id,
+          (ele) => ele.id !== groupsToThisEvent[randomInd]!.id,
         );
       } else {
         numLoops = numLoops + 1;
@@ -54,7 +54,7 @@ export function randomAssignment(input: Input): AssignmentElement[] {
         const assignmentInd = assignment.findIndex(
           (ele) => ele.id === group.id,
         );
-        assignment[assignmentInd].assignment = event.id;
+        assignment[assignmentInd]!.assignment = event.id;
         // remove group from the groupscopy
         groupsCopy = groupsCopy.filter((ele) => ele.id !== group.id);
       }
