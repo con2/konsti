@@ -5,6 +5,7 @@ import {
   AuthEndpoint,
 } from "shared/constants/apiEndpoints";
 import { ApiError } from "shared/types/api/errors";
+import { KompassiRedirectResponse } from "shared/types/api/login";
 import { clientConfig } from "client/config/clientConfig";
 import { fetchWithTimeout } from "client/utils/fetchWithTimeout";
 import { getJWT } from "client/utils/getJWT";
@@ -102,9 +103,9 @@ const apiFetch = async <T>(
 
   // A redirect response carries its target in a JSON body
   if ([301, 302].includes(response.status)) {
-    let data: { location: string };
+    let data: KompassiRedirectResponse;
     try {
-      data = (await response.json()) as { location: string };
+      data = (await response.json()) as KompassiRedirectResponse;
     } catch {
       return networkErrorResponse<T>(background);
     }

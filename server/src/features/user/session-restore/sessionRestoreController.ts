@@ -1,10 +1,13 @@
 import { Request, Response } from "express";
-import { PostSessionRecoveryRequest } from "shared/types/api/login";
+import {
+  PostSessionRecoveryRequest,
+  PostSessionRecoveryResponse,
+} from "shared/types/api/login";
 import { loginWithJwt } from "server/features/user/session-restore/sessionRestoreService";
 
 export const postSessionRestore = async (
   req: Request<unknown, unknown, PostSessionRecoveryRequest>,
-  res: Response,
+  res: Response<PostSessionRecoveryResponse>,
 ): Promise<Response> => {
   const { jwt } = req.body;
 
