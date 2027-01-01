@@ -10,9 +10,9 @@ import {
   fastForwardUntilVisible,
   pauseClock,
 } from "playwright/clockTestUtils";
+import { AppMessageBar } from "playwright/pages/AppMessageBar";
 import { AppUpdateBanner } from "playwright/pages/AppUpdateBanner";
 import { BasePage } from "playwright/pages/BasePage";
-import { ErrorBar } from "playwright/pages/ErrorBar";
 import { ProgramListPage } from "playwright/pages/ProgramListPage";
 import {
   addProgramItems,
@@ -148,7 +148,7 @@ test("App level bars line up with each other", async ({ page, request }) => {
   // the whole budget waiting for the tick after that
   await fastForwardUntilVisible(
     page,
-    programList.errorBar.networkError,
+    programList.appMessageBar.networkError,
     PAST_POLL_TICK,
   );
 
@@ -177,7 +177,7 @@ test("App level bars line up with each other", async ({ page, request }) => {
         };
       }),
     [
-      ErrorBar.testId,
+      AppMessageBar.testId,
       AppUpdateBanner.testId,
       BasePage.adminMessageBannerTestId,
       BasePage.firstLoginNoticeTestId,

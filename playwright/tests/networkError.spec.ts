@@ -94,22 +94,22 @@ test("Network error toast appears during an outage, heals on recovery, and is di
 
   // Outside any grace period the failed poll shows the toast after the
   // decision delay
-  await fastForwardUntilVisible(page, programList.errorBar.networkError);
+  await fastForwardUntilVisible(page, programList.appMessageBar.networkError);
 
   // The next successful poll heals the toast without user action
   await restoreApi(page);
   await page.clock.fastForward(PAST_POLL_TICK);
-  await expect(programList.errorBar.networkError).toBeHidden();
+  await expect(programList.appMessageBar.networkError).toBeHidden();
 
   // The toast can also be dismissed by clicking it; flush the failed poll's
   // remaining decision timers first so a straggler can't re-add the toast
   // right after the click
   await abortApi(page);
   await page.clock.fastForward(PAST_POLL_TICK);
-  await fastForwardUntilVisible(page, programList.errorBar.networkError);
+  await fastForwardUntilVisible(page, programList.appMessageBar.networkError);
   await page.clock.fastForward(PAST_TOAST_DECISIONS);
-  await programList.errorBar.dismissNetworkError();
-  await expect(programList.errorBar.networkError).toBeHidden();
+  await programList.appMessageBar.dismissNetworkError();
+  await expect(programList.appMessageBar.networkError).toBeHidden();
 });
 
 test("Refresh failing right after reconnect stays silent when the connection recovers", async ({
@@ -146,7 +146,7 @@ test("Refresh failing right after reconnect stays silent when the connection rec
   // The failures land inside the grace period: no toast, a probe is
   // scheduled for after the grace period instead
   await page.clock.fastForward(PAST_TOAST_DECISIONS);
-  await expect(programList.errorBar.networkError).toBeHidden();
+  await expect(programList.appMessageBar.networkError).toBeHidden();
 
   // The network is back before the probe fires, so the probe succeeds and
   // the whole blip stays silent - this is the phone-wakes-before-Wi-Fi case.
@@ -157,7 +157,7 @@ test("Refresh failing right after reconnect stays silent when the connection rec
   await page.clock.fastForward(PAST_PROBE);
   await probeResponse;
   await page.clock.fastForward(PAST_POLL_TICK);
-  await expect(programList.errorBar.networkError).toBeHidden();
+  await expect(programList.appMessageBar.networkError).toBeHidden();
 });
 
 test("Genuine outage at reconnect time surfaces the toast via the probe", async ({
@@ -191,11 +191,11 @@ test("Genuine outage at reconnect time surfaces the toast via the probe", async 
   });
   await expect.poll(failures).toBeGreaterThanOrEqual(2);
   await page.clock.fastForward(PAST_TOAST_DECISIONS);
-  await expect(programList.errorBar.networkError).toBeHidden();
+  await expect(programList.appMessageBar.networkError).toBeHidden();
 
   // Suppression is not final: the probe fires after the grace period, also
   // fails, and surfaces the toast
-  await fastForwardUntilVisible(page, programList.errorBar.networkError);
+  await fastForwardUntilVisible(page, programList.appMessageBar.networkError);
 });
 
 test("HTTP errors on background requests count as connectivity issues inside the grace period", async ({
@@ -232,20 +232,20 @@ test("HTTP errors on background requests count as connectivity issues inside the
   // Inside the grace period the HTTP errors count as connectivity issues:
   // no API error toast, no network error toast - a probe is scheduled
   await page.clock.fastForward(PAST_TOAST_DECISIONS);
-  await expect(programList.errorBar.items).toHaveCount(0);
+  await expect(programList.appMessageBar.items).toHaveCount(0);
 
   // Even the probe's 503 answer proves connectivity, so the blip stays
   // silent
   const probeResponse = page.waitForResponse(`**${ApiEndpoint.HEALTH}`);
   await page.clock.fastForward(PAST_PROBE);
   await probeResponse;
-  await expect(programList.errorBar.items).toHaveCount(0);
+  await expect(programList.appMessageBar.items).toHaveCount(0);
 
   // Outside the grace period the same HTTP errors surface as API errors,
   // not as network errors
   await page.clock.fastForward(PAST_POLL_TICK);
-  await expect(programList.errorBar.apiError.first()).toBeVisible();
-  await expect(programList.errorBar.networkError).toBeHidden();
+  await expect(programList.appMessageBar.apiError.first()).toBeVisible();
+  await expect(programList.appMessageBar.networkError).toBeHidden();
 });
 
 test("Failed favorite action shows the toast immediately", async ({
@@ -276,7 +276,7 @@ test("Failed favorite action shows the toast immediately", async ({
 
   // User-initiated request failures skip the suppression machinery entirely
   await programList.firstItem().favorite();
-  await expect(programList.errorBar.networkError).toBeVisible();
+  await expect(programList.appMessageBar.networkError).toBeVisible();
 });
 
 test("Failed helper user search shows the toast immediately", async ({
@@ -311,7 +311,7 @@ test("Failed helper user search shows the toast immediately", async ({
   // so its network failure toasts instead of being mistaken for the user
   // not existing
   await helperPage.findUser("test1");
-  await expect(helperPage.errorBar.networkError).toBeVisible();
+  await expect(helperPage.appMessageBar.networkError).toBeVisible();
 });
 
 test("Failed session refresh after email change shows the form error", async ({
