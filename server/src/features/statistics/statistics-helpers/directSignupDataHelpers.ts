@@ -96,10 +96,18 @@ export const printDirectSignupFillTimes = (
         userSignups.map((userSignup) => new Date(userSignup.signupTime)),
         (signupTime) => signupTime.getTime(),
       );
+      const spotTakenTime = (spots: number): Date => {
+        const signupTime = signupTimes[spots - 1];
+        if (!signupTime) {
+          // eslint-disable-next-line no-restricted-syntax -- Statistics script
+          throw new Error(`No sign-up took spot ${spots}`);
+        }
+        return signupTime;
+      };
       const secondsToSpot = (spots: number): number =>
-        differenceInSeconds(signupTimes[spots - 1], directSignupStartTime);
+        differenceInSeconds(spotTakenTime(spots), directSignupStartTime);
       const elapsedToSpot = (spots: number): string =>
-        formatElapsed(directSignupStartTime, signupTimes[spots - 1]);
+        formatElapsed(directSignupStartTime, spotTakenTime(spots));
 
       // A dropped spot that was taken again pushes the last sign-up late, so
       // when it came well after the one before it the time to one spot short

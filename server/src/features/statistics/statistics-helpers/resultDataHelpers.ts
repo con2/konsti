@@ -28,12 +28,8 @@ export const getMaximumNumberOfAttendeesByTime = (
   const maxNumberOfAttendeesByTime: Record<string, number> = {};
 
   for (const programItem of programItems) {
-    if (!maxNumberOfAttendeesByTime[programItem.startTime]) {
-      maxNumberOfAttendeesByTime[programItem.startTime] = 0;
-    }
-
     maxNumberOfAttendeesByTime[programItem.startTime] =
-      maxNumberOfAttendeesByTime[programItem.startTime] +
+      (maxNumberOfAttendeesByTime[programItem.startTime] ?? 0) +
       programItem.maxAttendance;
   }
 
@@ -49,12 +45,13 @@ export const getDemandByTime = (
   maximumNumberOfAttendeesByTime: Record<string, number>,
 ): void => {
   logger.info("Sanity check: values over 100% are anomalies");
-  for (const startTime in maximumNumberOfAttendeesByTime) {
+  for (const [startTime, maxAttendees] of Object.entries(
+    maximumNumberOfAttendeesByTime,
+  )) {
+    const signups = signupsByTime[startTime] ?? 0;
     logger.info(
-      `Signed people for ${startTime}: ${signupsByTime[startTime]}/${
-        maximumNumberOfAttendeesByTime[startTime]
-      } (${toPercent(
-        signupsByTime[startTime] / maximumNumberOfAttendeesByTime[startTime],
+      `Signed people for ${startTime}: ${signups}/${maxAttendees} (${toPercent(
+        signups / maxAttendees,
       )}%)`,
     );
   }
