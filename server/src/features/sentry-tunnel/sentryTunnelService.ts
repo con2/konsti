@@ -1,4 +1,5 @@
 import url from "node:url";
+import { z } from "zod";
 import { ApiError } from "shared/types/api/errors";
 import { logger } from "server/utils/logger";
 import {
@@ -10,6 +11,8 @@ import {
 const sentryHost = "sentry.io";
 const knownProjectIds = new Set(["/6579203", "/6578391", "/6579491"]);
 const fetchTimeoutMs = 1000 * 15;
+
+const EnvelopeHeaderSchema = z.object({ dsn: z.string() });
 
 interface ResendSentryError extends ApiError {
   errorId: "unknown";
@@ -63,11 +66,9 @@ export const resendSentryRequest = async (
 ): Promise<null | ResendSentryError> => {
   try {
     const piece = envelope.subarray(0, envelope.indexOf("\n"));
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const header = JSON.parse(piece.toString());
+    const header = EnvelopeHeaderSchema.parse(JSON.parse(piece.toString()));
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const { hostname, pathname } = new url.URL(header.dsn as string);
+    const { hostname, pathname } = new url.URL(header.dsn);
 
     if (!hostname.endsWith(`.${sentryHost}`)) {
       logger.error(new Error(`invalid host: ${hostname}`));
