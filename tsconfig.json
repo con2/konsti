@@ -3,6 +3,7 @@
     "module": "preserve",
     "skipLibCheck": true,
     "strict": true,
+    "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noUncheckedSideEffectImports": true,
     "moduleResolution": "bundler",
