@@ -92,7 +92,7 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
 
     if (
       listElement.gain === 0 ||
-      numPlayersToThisEvent < events[eventInd].min
+      numPlayersToThisEvent < events[eventInd]!.min
     ) {
       // consider only cases where adding u to event increases happiness
       // and those where there is even theoretically possible to have
@@ -101,10 +101,10 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
     }
 
     if (
-      assignment[assignmentInd].assignment === -1 &&
+      assignment[assignmentInd]!.assignment === -1 &&
       countPlayersInEvent(groups, events, listElement.event) +
         listElement.size <=
-        events[eventInd].max
+        events[eventInd]!.max
     ) {
       // group in listElement is not assigned and there is space in the event where we try to place
 
@@ -113,45 +113,45 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
         // no players in this event
 
         if (
-          deficit + (events[eventInd].min - listElement.size) <
+          deficit + (events[eventInd]!.min - listElement.size) <
           unassignedGroups.countPlayers()
         ) {
           // adding listElement to this event does not decrease deficit over critical size
           // since event is not yet real event add it to P
           // add to deficit how much space was left over in this event and update deficit
-          deficit += events[eventInd].min - listElement.size;
-          if (phantomEvents.includesEvent(events[eventInd]) === 0) {
+          deficit += events[eventInd]!.min - listElement.size;
+          if (phantomEvents.includesEvent(events[eventInd]!) === 0) {
             const newPEntry = {
-              id: events[eventInd].id,
-              min: events[eventInd].min,
-              max: events[eventInd].max,
+              id: events[eventInd]!.id,
+              min: events[eventInd]!.min,
+              max: events[eventInd]!.max,
             };
             phantomEvents.createEntry(newPEntry);
           }
         } else {
           continue;
         }
-      } else if (phantomEvents.includesEvent(events[eventInd]) === 1) {
+      } else if (phantomEvents.includesEvent(events[eventInd]!) === 1) {
         // event has players, decrease deficit
         deficit -= listElement.size;
       }
-      events[eventInd].groups.push(listElement.id);
+      events[eventInd]!.groups.push(listElement.id);
 
       unassignedGroups = unassignedGroups.removeGroup(listElement.id);
       if (
         countPlayersInEvent(groups, events, listElement.event) >=
-          events[eventInd].min &&
-        phantomEvents.includesEvent(events[eventInd]) === 0
+          events[eventInd]!.min &&
+        phantomEvents.includesEvent(events[eventInd]!) === 0
       ) {
         // this event is not a phantom event, set M(u) to a
-        assignment[assignmentInd].assignment = listElement.event;
+        assignment[assignmentInd]!.assignment = listElement.event;
         const updatedObjects = updateGroupsAfterAssignment(
           events,
           phantomEvents,
           groups,
           unassignedGroups,
           assignment,
-          groups[groupInd],
+          groups[groupInd]!,
           listElement.event,
           "real",
         );
@@ -165,18 +165,18 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
 
       if (
         countPlayersInEvent(groups, events, listElement.event) >=
-          events[eventInd].min &&
-        phantomEvents.includesEvent(events[eventInd]) === 1
+          events[eventInd]!.min &&
+        phantomEvents.includesEvent(events[eventInd]!) === 1
       ) {
         // this event is a phantom event but has now enough players to be a real event
-        assignment[assignmentInd].assignment = listElement.event;
+        assignment[assignmentInd]!.assignment = listElement.event;
         const updatedObjects = updateGroupsAfterAssignment(
           events,
           phantomEvents,
           groups,
           unassignedGroups,
           assignment,
-          groups[groupInd],
+          groups[groupInd]!,
           listElement.event,
           "phantomToReal",
         );
@@ -189,7 +189,7 @@ function padgOpt(input: PadgInput): PadgRandomAssignResult[] {
       }
 
       // Update list LL if there was no assignment
-      if (assignment[assignmentInd].assignment === -1) {
+      if (assignment[assignmentInd]!.assignment === -1) {
         list = updateL({
           groups,
           events,

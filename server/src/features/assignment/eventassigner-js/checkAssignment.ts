@@ -27,7 +27,7 @@ function checkAssignment(
     const groupsAttending = assignment
       .filter((a) => a.assignment === e.id)
       .map((gr): AttendingGroup => {
-        const groupdata = groups[groups.findIndex((g) => g.id === gr.id)];
+        const groupdata = groups[groups.findIndex((g) => g.id === gr.id)]!;
         return { id: gr.id, size: groupdata.size };
       });
     if (groupsAttending.length > 0) {
@@ -58,8 +58,8 @@ function checkAssignment(
       const eInd = events.findIndex((e) => e.id === gPref);
       const numPlayers = countPlayersInEvent(groups, events, gPref);
       if (
-        numPlayers + g.size < events[eInd].max &&
-        g.size >= events[eInd].min
+        numPlayers + g.size < events[eInd]!.max &&
+        g.size >= events[eInd]!.min
       ) {
         flag = flag.concat(`Group ${g.id} could fit to pref ${gPref}`);
       }

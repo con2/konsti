@@ -14,13 +14,13 @@ export function countPlayersInEvent(
   }
 
   // return 0 if there are no groups in the event
-  if (events[eInd].groups.length === 0) {
+  if (events[eInd]!.groups.length === 0) {
     return 0;
   }
   // sum up the individual group sizes
-  const playerCount: number = events[eInd].groups.reduce(
+  const playerCount: number = events[eInd]!.groups.reduce(
     (total: number, groupId: id) =>
-      total + groups[groups.findIndex((g) => g.id === groupId)].size,
+      total + groups[groups.findIndex((g) => g.id === groupId)]!.size,
     0,
   );
 

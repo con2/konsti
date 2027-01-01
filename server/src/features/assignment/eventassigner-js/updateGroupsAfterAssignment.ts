@@ -39,14 +39,14 @@ function updateGroupsAfterAssignment(
     );
 
     // set every group's assignment
-    for (const group of returnEvents[assignedEventInd].groups) {
+    for (const group of returnEvents[assignedEventInd]!.groups) {
       const assignmentIndTemp = returnAssignment.findIndex(
         (a) => a.id === group,
       );
-      returnAssignment[assignmentIndTemp].assignment = assignedEventId;
+      returnAssignment[assignmentIndTemp]!.assignment = assignedEventId;
     }
     // remove every assigned group from other events they are set to
-    for (const assignedGroupId of returnEvents[assignedEventInd].groups) {
+    for (const assignedGroupId of returnEvents[assignedEventInd]!.groups) {
       for (const event of returnEvents) {
         if (event.id !== assignedEventId) {
           const numPlayersBefore = countPlayersInEvent(
