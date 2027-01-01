@@ -1,8 +1,11 @@
 import { Request, Response } from "express";
 import {
+  KompassiRedirectResponse,
   PostKompassiLoginRedirectRequest,
   PostKompassiLoginRequest,
+  PostKompassiLoginResponse,
   PostVerifyKompassiLoginRequest,
+  PostVerifyKompassiLoginResponse,
 } from "shared/types/api/login";
 import {
   doKompassiLogin,
@@ -14,7 +17,7 @@ import { getAuthUserId } from "server/middleware/requireAuth";
 
 export const postKompassiLoginRedirect = (
   req: Request<unknown, unknown, PostKompassiLoginRedirectRequest>,
-  res: Response,
+  res: Response<KompassiRedirectResponse>,
 ): Response => {
   if (!req.headers.origin) {
     return res.sendStatus(422);
@@ -27,7 +30,7 @@ export const postKompassiLoginRedirect = (
 
 export const postKompassiLoginCallback = async (
   req: Request<unknown, unknown, PostKompassiLoginRequest>,
-  res: Response,
+  res: Response<PostKompassiLoginResponse>,
 ): Promise<Response> => {
   if (!req.headers.origin) {
     return res.sendStatus(422);
@@ -41,7 +44,7 @@ export const postKompassiLoginCallback = async (
 
 export const postVerifyKompassiLogin = async (
   req: Request<unknown, unknown, PostVerifyKompassiLoginRequest>,
-  res: Response,
+  res: Response<PostVerifyKompassiLoginResponse>,
 ): Promise<Response> => {
   const { username } = req.body;
   const response = await verifyKompassiLogin(getAuthUserId(req), username);
@@ -50,7 +53,7 @@ export const postVerifyKompassiLogin = async (
 
 export const postKompassiLogoutRedirect = (
   req: Request,
-  res: Response,
+  res: Response<KompassiRedirectResponse>,
 ): Response => {
   if (!req.headers.origin) {
     return res.sendStatus(422);

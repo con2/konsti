@@ -72,6 +72,11 @@ export type PostKompassiLoginRedirectRequest = z.infer<
   typeof PostKompassiLoginRedirectRequestSchema
 >;
 
+// The client follows the redirect itself, so its target comes in the body
+export interface KompassiRedirectResponse {
+  location: string;
+}
+
 // POST Kompassi login
 
 export const PostKompassiLoginRequestSchema = z.object({ code: z.string() });
