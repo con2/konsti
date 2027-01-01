@@ -1,9 +1,16 @@
 import { Request, Response } from "express";
-import { PostUpdateUserEmailAddressRequestSchema } from "shared/types/api/login";
+import {
+  PostUpdateUserEmailAddressRequestSchema,
+  PostUpdateUserEmailAddressResponse,
+} from "shared/types/api/login";
 import {
   GetUserBySerialRequest,
+  GetUserBySerialResponse,
+  GetUserResponse,
   PostUpdateUserPasswordRequest,
+  PostUpdateUserPasswordResponse,
   PostUserRequest,
+  PostUserResponse,
 } from "shared/types/api/users";
 import { UserGroup } from "shared/types/models/user";
 import { verifyUpdateUserEmailAddress } from "server/features/kompassi-login/kompassiLoginService";
@@ -19,7 +26,7 @@ import { logger } from "server/utils/logger";
 
 export const postUser = async (
   req: Request<unknown, unknown, PostUserRequest>,
-  res: Response,
+  res: Response<PostUserResponse>,
 ): Promise<Response> => {
   const { username, password, serial } = req.body;
   const response = await storeUser(username, password, serial);
@@ -28,7 +35,7 @@ export const postUser = async (
 
 export const postUserPassword = async (
   req: Request<unknown, unknown, PostUpdateUserPasswordRequest>,
-  res: Response,
+  res: Response<PostUpdateUserPasswordResponse>,
 ): Promise<Response> => {
   const requesterUserId = getAuthUserId(req);
   const requesterUserGroup = getAuthorizedUserGroup(req.headers.authorization);
@@ -54,7 +61,7 @@ export const postUserPassword = async (
 
 export const getUser = async (
   req: Request,
-  res: Response,
+  res: Response<GetUserResponse>,
 ): Promise<Response> => {
   const response = await fetchUserByUserId(getAuthUserId(req));
   return res.json(response);
@@ -62,7 +69,7 @@ export const getUser = async (
 
 export const getUserBySerialOrUsername = async (
   req: Request<unknown, unknown, unknown, GetUserBySerialRequest>,
-  res: Response,
+  res: Response<GetUserBySerialResponse>,
 ): Promise<Response> => {
   const { searchTerm } = req.query;
 
@@ -77,7 +84,7 @@ export const getUserBySerialOrUsername = async (
 
 export const postUpdateUserEmailAddress = async (
   req: Request,
-  res: Response,
+  res: Response<PostUpdateUserEmailAddressResponse>,
 ): Promise<Response> => {
   const result = PostUpdateUserEmailAddressRequestSchema.safeParse(req.body);
   if (!result.success) {
