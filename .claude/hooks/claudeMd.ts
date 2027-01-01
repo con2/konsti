@@ -12,9 +12,9 @@ import { getGitChanges } from "./gitChanges.ts";
 import { getProjectRoot } from "./nodeTool.ts";
 import { getSessionScope } from "./transcriptFiles.ts";
 
-// Stop hook: when a session makes structural changes (files added/renamed/
-// deleted, or a package.json edited beyond minor and patch version bumps),
-// remind Claude to review the relevant CLAUDE.md before finishing - for a
+// Stop hook: when a session makes structural changes (a directory added, files
+// renamed or deleted, or a package.json edited beyond minor and patch version
+// bumps), remind Claude to review the relevant CLAUDE.md before finishing - for a
 // deletion, the docs that name it, for a rename, those as well as its area's,
 // and for a script whose command changed, the docs quoting it. Pure in-file
 // edits are ignored on purpose - CLAUDE.md documents structure, scripts, and
@@ -211,6 +211,60 @@ const holdsNoFiles = (dir: string): boolean => {
   }
 };
 
+// A file joining a directory that is already committed fits the structure the
+// docs describe, so only one that starts a directory counts as an addition
+const startsDirectory = (p: string): boolean => {
+  // Git reports a wholly untracked directory as one entry ending in a slash
+  if (p.endsWith("/")) {
+    return true;
+  }
+  const dir = path.posix.dirname(p);
+  if (dir === ".") {
+    return false;
+  }
+  try {
+    execFileSync("git", ["cat-file", "-e", `HEAD:${dir}`], {
+      cwd: root,
+      stdio: "ignore",
+    });
+    return false;
+  } catch {
+    return true;
+  }
+};
+
+const gitChanges = getGitChanges(root);
+
+const gitOutput = (args: string[]): string | undefined => {
+  try {
+    return execFileSync("git", args, {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return undefined;
+  }
+};
+
+// Git reports a move that isn't staged as a deletion and an untracked file
+// rather than as a rename, so the two are matched by name or content
+const isUnstagedMove = (p: string): boolean => {
+  const deletedPaths = gitChanges.filter((c) => c.deleted).map((c) => c.path);
+  if (deletedPaths.length === 0) {
+    return false;
+  }
+  const fileName = path.posix.basename(p);
+  if (deletedPaths.some((d) => path.posix.basename(d) === fileName)) {
+    return true;
+  }
+  const blob = gitOutput(["hash-object", "--", p]);
+  return (
+    blob !== undefined &&
+    deletedPaths.some((d) => gitOutput(["rev-parse", `HEAD:${d}`]) === blob)
+  );
+};
+
 // The directories a deletion emptied, which docs name rather than their files
 const removedDirectories = (p: string): string[] => {
   const removed: string[] = [];
@@ -342,7 +396,7 @@ interface Change {
 const scope = getSessionScope(input.transcript_path, root);
 
 const changes: Change[] = [];
-for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
+for (const { code, path: filePath, oldPath } of gitChanges) {
   // A moved file keeps its modification time, so the path it left is checked too
   const inSession =
     scope.touched(filePath) ||
@@ -370,6 +424,13 @@ for (const { code, path: filePath, oldPath } of getGitChanges(root)) {
         : code.includes("R")
           ? "renamed"
           : "added";
+  if (
+    kind === "added" &&
+    !startsDirectory(filePath) &&
+    !isUnstagedMove(filePath)
+  ) {
+    continue;
+  }
   const oldOwner = oldPath ? ownerOf(oldPath) : null;
   // A doc naming a renamed file names it by the path it had
   const areas =
