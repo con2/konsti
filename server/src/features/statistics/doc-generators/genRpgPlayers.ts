@@ -30,13 +30,13 @@ export const genRpgPlayers = (): void => {
         collectRpgLotteryParticipation(event, year);
       if (rpgIds.size === 0) continue;
 
-      const users = readDataFile(event, year, "users.json") as User[];
+      const users = readDataFile<User>(event, year, "users.json");
       const ds = dataFileExists(event, year, "direct-signups.json")
-        ? (readDataFile(
+        ? readDataFile<DirectSignupsForProgramItem>(
             event,
             year,
             "direct-signups.json",
-          ) as DirectSignupsForProgramItem[])
+          )
         : [];
 
       const allParticipants = new Set<string>();

@@ -100,11 +100,12 @@ export const dataFileExists = (
   file: string,
 ): boolean => fs.existsSync(dataPath(event, year, file));
 
-export const readDataFile = (
+export const readDataFile = <T>(
   event: string,
   year: string,
   file: string,
-): unknown => JSON.parse(fs.readFileSync(dataPath(event, year, file), "utf8"));
+): T[] =>
+  JSON.parse(fs.readFileSync(dataPath(event, year, file), "utf8")) as T[];
 
 export const eventYears = (event: string): string[] => {
   const dir = path.join(serverConfig.get().statsDataDir, event);
@@ -128,11 +129,11 @@ export const datafileViolations = (): string[] => {
   const violations: string[] = [];
   for (const event of EVENT_ORDER) {
     for (const year of eventYears(event)) {
-      const items = readDataFile(
+      const items = readDataFile<ProgramItem>(
         event,
         year,
         "program-items.json",
-      ) as ProgramItem[];
+      );
       const noSignupItems = new Set<string>();
       for (const i of items) {
         if (i.signupType === SignupType.KONSTI && i.maxAttendance === 0) {
@@ -145,11 +146,11 @@ export const datafileViolations = (): string[] => {
         }
       }
       if (!dataFileExists(event, year, "direct-signups.json")) continue;
-      const ds = readDataFile(
+      const ds = readDataFile<DirectSignupsForProgramItem>(
         event,
         year,
         "direct-signups.json",
-      ) as DirectSignupsForProgramItem[];
+      );
       for (const entry of ds) {
         if (
           noSignupItems.has(entry.programItemId) &&
@@ -209,11 +210,7 @@ export const collectRpgLotteryParticipation = (
   const cached = participationCache.get(cacheKey);
   if (cached) return cached;
 
-  const items = readDataFile(
-    event,
-    year,
-    "program-items.json",
-  ) as ProgramItem[];
+  const items = readDataFile<ProgramItem>(event, year, "program-items.json");
   // Cancelled programs stay in: their lotteries ran before cancellation, so
   // their sign-ups and wins belong in the lottery statistics
   const rpgIds = new Set(
@@ -222,7 +219,7 @@ export const collectRpgLotteryParticipation = (
       .map((i) => i.programItemId),
   );
 
-  const users = readDataFile(event, year, "users.json") as User[];
+  const users = readDataFile<User>(event, year, "users.json");
   const ownSlotsByUser = new Map<string, Set<string>>();
   for (const u of users) {
     for (const ls of u.lotterySignups) {
@@ -235,11 +232,11 @@ export const collectRpgLotteryParticipation = (
   const wonSlotsByUser = new Map<string, Set<string>>();
   const groupMemberSlotsByUser = new Map<string, Set<string>>();
   if (dataFileExists(event, year, "results.json")) {
-    const runs = readDataFile(
+    const runs = readDataFile<ResultsCollectionEntry>(
       event,
       year,
       "results.json",
-    ) as ResultsCollectionEntry[];
+    );
     for (const run of runs) {
       const runWinSlotsByUser = new Map<string, Set<string>>();
       for (const result of run.results) {
@@ -311,11 +308,7 @@ export const collectRpgSpotCounts = (
   const cachedSpots = spotsCache.get(cacheKey);
   if (cachedSpots) return cachedSpots;
 
-  const items = readDataFile(
-    event,
-    year,
-    "program-items.json",
-  ) as ProgramItem[];
+  const items = readDataFile<ProgramItem>(event, year, "program-items.json");
   const konstiRpgs = items.filter(
     (i) =>
       i.programType === ProgramType.TABLETOP_RPG &&
@@ -327,11 +320,11 @@ export const collectRpgSpotCounts = (
   const spotsByItem = new Map<string, number>();
 
   if (event === "tracon-hitpoint" && year === "2019") {
-    const runs = readDataFile(
+    const runs = readDataFile<ResultsCollectionEntry>(
       event,
       year,
       "results.json",
-    ) as ResultsCollectionEntry[];
+    );
     // Dedup guards against exactly duplicated result rows, which occur in
     // other old dumps
     const seen = new Set<string>();
@@ -351,11 +344,11 @@ export const collectRpgSpotCounts = (
   }
 
   if (dataFileExists(event, year, "direct-signups.json")) {
-    const ds = readDataFile(
+    const ds = readDataFile<DirectSignupsForProgramItem>(
       event,
       year,
       "direct-signups.json",
-    ) as DirectSignupsForProgramItem[];
+    );
     for (const entry of ds) {
       if (!rpgIds.has(entry.programItemId)) continue;
       // Count the userSignups array itself rather than trusting the

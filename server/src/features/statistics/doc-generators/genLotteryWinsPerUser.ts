@@ -41,11 +41,11 @@ const collectDistribution = (event: string, year: string): YearDistribution => {
   }
 
   const ds = dataFileExists(event, year, "direct-signups.json")
-    ? (readDataFile(
+    ? readDataFile<DirectSignupsForProgramItem>(
         event,
         year,
         "direct-signups.json",
-      ) as DirectSignupsForProgramItem[])
+      )
     : [];
   const usersWithDirectSignup = new Set<string>();
   let anyDirectSignup = false;

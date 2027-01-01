@@ -19,17 +19,14 @@ export const readJson = <T>(
   year: string,
   datatype: string,
 ): T[] => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const data = JSON.parse(
     fs.readFileSync(
       `${serverConfig.get().statsDataDir}/${event}/${year}/${datatype}.json`,
       "utf8",
     ),
-  );
+  ) as T[];
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   logger.info(`Loaded ${data.length} ${datatype}`);
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return data;
 };
 

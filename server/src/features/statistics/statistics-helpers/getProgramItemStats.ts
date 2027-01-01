@@ -1,8 +1,6 @@
-import fs from "node:fs";
 import { ProgramItem } from "shared/types/models/programItem";
 import { User } from "shared/types/models/user";
-import { serverConfig } from "server/config/serverConfig";
-import { logger } from "server/utils/logger";
+import { readJson } from "server/features/statistics/statsUtil";
 import {
   getDemandByProgramItem,
   getDemandByTime,
@@ -10,24 +8,9 @@ import {
 } from "./programItemDataHelpers";
 
 export const getProgramItemStats = (event: string, year: string): void => {
-  const programItems = JSON.parse(
-    fs.readFileSync(
-      `${serverConfig.get().statsDataDir}/${event}/${year}/program-items.json`,
-      "utf8",
-    ),
-  ) as ProgramItem[];
+  const programItems = readJson<ProgramItem>(event, year, "program-items");
 
-  logger.info(`Loaded ${programItems.length} program items`);
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const users: User[] = JSON.parse(
-    fs.readFileSync(
-      `${serverConfig.get().statsDataDir}/${event}/${year}/users.json`,
-      "utf8",
-    ),
-  );
-
-  logger.info(`Loaded ${programItems.length} users`);
+  const users = readJson<User>(event, year, "users");
 
   getProgramItemsByStartTime(programItems);
   getDemandByTime(programItems, users);

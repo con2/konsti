@@ -31,11 +31,11 @@ export const genRpgFillRate = (): void => {
   const rows: FillRow[] = [];
   for (const event of EVENT_ORDER) {
     for (const year of eventYears(event)) {
-      const items = readDataFile(
+      const items = readDataFile<ProgramItem>(
         event,
         year,
         "program-items.json",
-      ) as ProgramItem[];
+      );
       const allRpgs = items.filter(
         (i) =>
           i.programType === ProgramType.TABLETOP_RPG &&

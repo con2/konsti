@@ -1,11 +1,10 @@
-import fs from "node:fs";
 import { ProgramItem } from "shared/types/models/programItem";
-import { serverConfig } from "server/config/serverConfig";
 import { DirectSignupsForProgramItem } from "server/features/direct-signup/directSignupTypes";
 import {
   printDirectSignupFillTimes,
   printProgramItemSignups,
 } from "server/features/statistics/statistics-helpers/directSignupDataHelpers";
+import { readJson } from "server/features/statistics/statsUtil";
 import { logger } from "server/utils/logger";
 
 export const getDirectSignupStats = (event: string, year: string): void => {
@@ -20,21 +19,13 @@ export const getDirectSignupStats = (event: string, year: string): void => {
     return;
   }
 
-  const directSignups = JSON.parse(
-    fs.readFileSync(
-      `${serverConfig.get().statsDataDir}/${event}/${year}/direct-signups.json`,
-      "utf8",
-    ),
-  ) as DirectSignupsForProgramItem[];
+  const directSignups = readJson<DirectSignupsForProgramItem>(
+    event,
+    year,
+    "direct-signups",
+  );
 
-  const programItems = JSON.parse(
-    fs.readFileSync(
-      `${serverConfig.get().statsDataDir}/${event}/${year}/program-items.json`,
-      "utf8",
-    ),
-  ) as ProgramItem[];
-
-  logger.info(`Loaded ${directSignups.length} direct signups`);
+  const programItems = readJson<ProgramItem>(event, year, "program-items");
 
   printDirectSignupFillTimes(directSignups, programItems);
 
