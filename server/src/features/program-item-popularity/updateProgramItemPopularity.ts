@@ -79,17 +79,17 @@ export const updateProgramItemPopularity = async (): Promise<
   // lottery, and once spots have been handed out the simulation no longer measures that -
   // reduced capacity with every attendee still competing understates some items and inflates
   // others. A start time is never simulated again, so a figure written then is kept for good.
-  const openLotteryStartTimes = Object.keys(programItemsByStartTimes).filter(
-    (startTime) => {
+  const openLotteryStartTimes = Object.entries(programItemsByStartTimes)
+    .filter(([, startingProgramItems]) => {
       // Every program item in the group shares the start time the window is derived from,
       // and a group is never empty, so first() gives one without an absent case to handle
-      const programItem = first(programItemsByStartTimes[startTime]);
+      const programItem = first(startingProgramItems);
       return isBefore(
         timeNowResult.value,
         getLotterySignupEndTime(programItem),
       );
-    },
-  );
+    })
+    .map(([startTime]) => startTime);
 
   const assignmentResults = openLotteryStartTimes.map((startTime) => {
     const result = runAssignmentAlgorithm(
@@ -147,7 +147,7 @@ export const updateProgramItemPopularity = async (): Promise<
         minAttendance: programItem.minAttendance,
         maxAttendance: programItem.maxAttendance,
         assignmentSignupCount,
-        lotterySignups: groupedLotterySignups[programItemId],
+        lotterySignups: groupedLotterySignups[programItemId] ?? [],
       }),
     };
   });

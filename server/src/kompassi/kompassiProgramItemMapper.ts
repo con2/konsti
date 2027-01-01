@@ -84,6 +84,12 @@ const mapProgramType = (
   kompassiProgramItem: KompassiProgramItem,
 ): ProgramType => {
   const programType = kompassiProgramItem.cachedDimensions.konsti[0];
+  if (programType === undefined) {
+    // eslint-disable-next-line no-restricted-syntax -- Filtered out before mapping
+    throw new Error(
+      `Program item ${kompassiProgramItem.slug} has no program type`,
+    );
+  }
 
   switch (programType) {
     case KompassiKonstiProgramType.TABLETOP_RPG:

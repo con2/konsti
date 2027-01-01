@@ -27,9 +27,10 @@ import { logger } from "server/utils/logger";
 import { sleep } from "server/utils/sleep";
 
 // Retry delays start short, since a failure worth retrying is usually a blip of seconds
-const ASSIGNMENT_RETRY_DELAYS_MS = [5, 15, 30, 60].map((seconds) => {
+const ASSIGNMENT_FIRST_RETRY_DELAYS_MS = [5, 15, 30].map((seconds) => {
   return seconds * 1000;
 });
+const ASSIGNMENT_RETRY_DELAY_MS = 60 * 1000;
 const ASSIGNMENT_RUN_MARGIN_MINUTES = 5;
 const SHUTDOWN_TICK_WAIT_MS = 15 * 1000;
 // Room for the last start attempt to reach the lock before the update checks it
@@ -137,9 +138,7 @@ const waitBeforeRetry = async (
     return false;
   }
   const delayMs =
-    ASSIGNMENT_RETRY_DELAYS_MS[
-      Math.min(attempt, ASSIGNMENT_RETRY_DELAYS_MS.length - 1)
-    ];
+    ASSIGNMENT_FIRST_RETRY_DELAYS_MS[attempt] ?? ASSIGNMENT_RETRY_DELAY_MS;
   if (isAfter(addMilliseconds(new Date(), delayMs), lastRetryTime)) {
     logger.error(
       new Error(
