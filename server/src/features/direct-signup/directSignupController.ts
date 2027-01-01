@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import {
   DeleteDirectSignupRequest,
+  DeleteDirectSignupResponse,
   PostDirectSignupRequest,
+  PostDirectSignupResponse,
 } from "shared/types/api/myProgramItems";
 import {
   removeDirectSignup,
@@ -11,7 +13,7 @@ import { getAuthUserId } from "server/middleware/requireAuth";
 
 export const postDirectSignup = async (
   req: Request<unknown, unknown, PostDirectSignupRequest>,
-  res: Response,
+  res: Response<PostDirectSignupResponse>,
 ): Promise<Response> => {
   const response = await storeDirectSignup(req.body, getAuthUserId(req));
   return res.json(response);
@@ -19,7 +21,7 @@ export const postDirectSignup = async (
 
 export const deleteDirectSignup = async (
   req: Request<unknown, unknown, DeleteDirectSignupRequest>,
-  res: Response,
+  res: Response<DeleteDirectSignupResponse>,
 ): Promise<Response> => {
   const response = await removeDirectSignup(req.body, getAuthUserId(req));
   return res.json(response);
