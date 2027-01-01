@@ -1,13 +1,13 @@
 import { Locator, Page } from "@playwright/test";
 
-// The app-wide error toast bar; a toast is dismissed with its close button
-export class ErrorBar {
+// The app-wide message bar; a message is dismissed with its close button
+export class AppMessageBar {
   static readonly testId = "app-message";
 
   constructor(private readonly page: Page) {}
 
   get items(): Locator {
-    return this.page.getByTestId(ErrorBar.testId);
+    return this.page.getByTestId(AppMessageBar.testId);
   }
 
   get networkError(): Locator {

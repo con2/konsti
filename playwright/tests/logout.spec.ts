@@ -3,7 +3,7 @@ import { LoginProvider } from "shared/config/eventConfigTypes";
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
 import { localStorageStateKey } from "shared/constants/browserStorage";
 import { PAST_POLL_TICK } from "playwright/clockTestUtils";
-import { ErrorBar } from "playwright/pages/ErrorBar";
+import { AppMessageBar } from "playwright/pages/AppMessageBar";
 import { LoginPage } from "playwright/pages/LoginPage";
 import { Navigation } from "playwright/pages/Navigation";
 import { login, populateDb, postSettings } from "playwright/playwrightUtils";
@@ -120,8 +120,8 @@ test("A rejected session is given up on rather than retried every poll", async (
   expect(recoveryAttempts).toBe(1);
 
   // Being signed out mid-session is explained rather than just happening
-  const errorBar = new ErrorBar(page);
-  await expect(errorBar.sessionExpired).toBeVisible();
+  const appMessageBar = new AppMessageBar(page);
+  await expect(appMessageBar.sessionExpired).toBeVisible();
 });
 
 test("Signing back in clears the session expired notice", async ({
@@ -143,8 +143,8 @@ test("Signing back in clears the session expired notice", async ({
 
   await page.goto("/");
 
-  const errorBar = new ErrorBar(page);
-  await expect(errorBar.sessionExpired).toBeVisible();
+  const appMessageBar = new AppMessageBar(page);
+  await expect(appMessageBar.sessionExpired).toBeVisible();
 
   // The notice describes a state the app is no longer in once there is a
   // session again, so it goes without the user having to dismiss it
@@ -152,5 +152,5 @@ test("Signing back in clears the session expired notice", async ({
   await loginPage.navigation.gotoLoginPage();
   await loginPage.fillAndSubmit("test1", "test");
 
-  await expect(errorBar.sessionExpired).toBeHidden();
+  await expect(appMessageBar.sessionExpired).toBeHidden();
 });
