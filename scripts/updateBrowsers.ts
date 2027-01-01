@@ -55,7 +55,9 @@ const browsers = browserslist(query);
 const oldest = new Map<string, string>();
 for (const browser of browsers) {
   const [id, version] = browser.split(" ", 2);
-  oldest.set(id, version);
+  if (id !== undefined && version !== undefined) {
+    oldest.set(id, version);
+  }
 }
 
 interface Pin {
@@ -71,7 +73,7 @@ const pin = (id: string, version: string): Pin => {
   if (!isRange(version)) {
     return { id, floor: version, steppedDownFrom: undefined };
   }
-  const lowerEnd = version.split("-", 1)[0];
+  const lowerEnd = version.split("-", 1)[0] ?? version;
   const below = browserslist([`${id} < ${lowerEnd}`])
     .at(0)
     ?.split(" ", 2)[1];
@@ -124,7 +126,7 @@ if (JSON.stringify(resolved) === JSON.stringify(expected)) {
       ? fs
           .readFileSync(file, "utf8")
           .split("\n")
-          .map((line) => line.split("#", 1)[0].trim())
+          .map((line) => line.replace(/#.*$/u, "").trim())
           .filter((line) => line !== "")
           .map((line) => line.split(" >= ", 2) as [string, string])
       : [],

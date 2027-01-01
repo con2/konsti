@@ -165,8 +165,8 @@ const firstOnLine = (
   index: PositionIndex,
   line: number,
 ): string[] | undefined => {
-  const entries = index.byLine.get(line);
-  return entries ? [entries[0].id] : undefined;
+  const firstEntry = index.byLine.get(line)?.[0];
+  return firstEntry ? [firstEntry.id] : undefined;
 };
 
 const rangesEqual = (a: Range, b: Range): boolean =>
@@ -205,7 +205,7 @@ const creditModuleScopeStatements = (
   const functionBodies = Object.values(canonical.fnMap).map((fn) => fn.loc);
   const statements = Object.entries(canonical.statementMap);
   for (const [id, range] of statements) {
-    if (canonical.s[id] > 0) {
+    if (canonical.s[id]) {
       continue;
     }
     const insideFunction = functionBodies.some(
@@ -251,7 +251,7 @@ const projectHits = (
       firstOnLine(statements, range.start.line) ??
       [];
     for (const target of targets) {
-      canonical.s[target] += hits;
+      canonical.s[target] = (canonical.s[target] ?? 0) + hits;
     }
   }
 
@@ -279,7 +279,7 @@ const projectHits = (
       functions.byStart.get(startKey(fn.decl)) ??
       [];
     for (const target of targets) {
-      canonical.f[target] += hits;
+      canonical.f[target] = (canonical.f[target] ?? 0) + hits;
     }
   }
 
@@ -294,12 +294,12 @@ const projectHits = (
     }
   }
   for (const [id, fn] of Object.entries(canonical.fnMap)) {
-    if (canonical.f[id] > 0) {
+    if (canonical.f[id]) {
       continue;
     }
     for (let line = fn.decl.start.line; line <= fn.loc.end.line; line++) {
       if (coveredLines.has(line)) {
-        canonical.f[id] += 1;
+        canonical.f[id] = 1;
         break;
       }
     }
@@ -307,20 +307,25 @@ const projectHits = (
 
   const canonicalBranchIdsByStart = new Map<string, string>();
   for (const [id, branch] of Object.entries(canonical.branchMap)) {
-    canonicalBranchIdsByStart.set(startKey(branch.locations[0]), id);
+    const location = branch.locations[0];
+    if (location) {
+      canonicalBranchIdsByStart.set(startKey(location), id);
+    }
   }
   for (const [id, branch] of Object.entries(foreign.branchMap)) {
-    const target = canonicalBranchIdsByStart.get(startKey(branch.locations[0]));
+    const location = branch.locations[0];
+    const target =
+      location && canonicalBranchIdsByStart.get(startKey(location));
     if (target === undefined) {
       continue;
     }
     const targetHits = canonical.b[target];
     const foreignHits = foreign.b[id];
-    if (targetHits.length !== foreignHits.length) {
+    if (!targetHits || targetHits.length !== foreignHits?.length) {
       continue;
     }
     for (const [index, hits] of foreignHits.entries()) {
-      targetHits[index] += hits;
+      targetHits[index] = (targetHits[index] ?? 0) + hits;
     }
   }
 

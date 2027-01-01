@@ -194,7 +194,7 @@ if (lintTargets.length > 0) {
     lintTargets.length > MAX_ARGV_ENTRIES ||
     lintTargets.join(" ").length > MAX_ARGV_CHARS;
   const eslintTargets = argvTooLong
-    ? [...new Set(lintTargets.map((p) => p.split("/", 1)[0]))]
+    ? [...new Set(lintTargets.flatMap((p) => p.split("/", 1)))]
     : lintTargets;
 
   results.push(

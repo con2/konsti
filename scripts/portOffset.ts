@@ -51,6 +51,9 @@ export const resolvePortOffset = (explicitValue?: string): number => {
     )
       .trim()
       .split("\n", 2);
+    if (toplevelRaw === undefined || commonDirRaw === undefined) {
+      return 0;
+    }
     const toplevel = path.resolve(toplevelRaw.trim());
     const commonDir = path.resolve(commonDirRaw.trim());
 
@@ -67,8 +70,9 @@ export const resolvePortOffset = (explicitValue?: string): number => {
       ),
     );
 
-    if (Object.hasOwn(registry, toplevel)) {
-      return registry[toplevel];
+    const assignedOffset = registry[toplevel];
+    if (assignedOffset !== undefined) {
+      return assignedOffset;
     }
 
     const taken = new Set(Object.values(registry));
