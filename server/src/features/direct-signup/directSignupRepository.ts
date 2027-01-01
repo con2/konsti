@@ -1,4 +1,4 @@
-import { AnyBulkWriteOperation } from "mongoose";
+import { AnyBulkWriteOperation, PipelineStage } from "mongoose";
 import { countBy, first, groupBy } from "remeda";
 import { MongoDbError } from "shared/types/api/errors";
 import { ProgramItem } from "shared/types/models/programItem";
@@ -386,7 +386,7 @@ const findSignupsNotSaved = async (
 const appendSignupsPipeline = (
   directSignups: readonly SignupRepositoryAddSignup[],
   maxAttendance: number,
-): object[] => {
+): PipelineStage[] => {
   // $literal: the ids are data, and must never be read as an expression
   const appendedUserIds = {
     $literal: directSignups.map((signup) => signup.userId),
@@ -502,7 +502,7 @@ interface DelDirectSignupParams {
 // Drop the user's sign-ups and recompute count from what is left, rather than decrementing it.
 // count gates the sign-up endpoint's capacity check, and a decrement drifts from the array
 // whenever it removes more than one entry
-const removeUserIdPipeline = (userId: string): object[] => {
+const removeUserIdPipeline = (userId: string): PipelineStage[] => {
   return [
     {
       $set: {
