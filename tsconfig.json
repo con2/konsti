@@ -3,6 +3,7 @@
     "module": "preserve",
     "skipLibCheck": true,
     "strict": true,
+    "noImplicitOverride": true,
     "noUncheckedSideEffectImports": true,
     "moduleResolution": "bundler",
     // Scripts run with plain node, which resolves imports of local .ts files
