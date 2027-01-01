@@ -120,7 +120,11 @@ export const getJwtResponse = (
 
     return (
       responses.find((response) => response.status === "success") ??
-      responses[0]
+      responses[0] ?? {
+        status: "error",
+        message: "No user group allowed",
+        body: { userId: "", userGroup: UserGroup.USER, iat: 0, exp: 0 },
+      }
     );
   }
 

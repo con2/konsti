@@ -4,8 +4,8 @@ export const shuffleArray = <T>(array: readonly T[]): readonly T[] => {
 
   for (let i = shuffledArray.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    const temp = shuffledArray[i];
-    shuffledArray[i] = shuffledArray[j];
+    const temp = shuffledArray[i] as T;
+    shuffledArray[i] = shuffledArray[j] as T;
     shuffledArray[j] = temp;
   }
   return shuffledArray;
