@@ -1,5 +1,12 @@
 import { getProgramTypePluralNames } from "shared/constants/programTypeNames";
 import { Locale } from "shared/types/locale";
+import { translationEN } from "client/locales/en";
+
+type LocaleShape<T> = {
+  readonly [Key in keyof T]: T[Key] extends string
+    ? string
+    : LocaleShape<T[Key]>;
+};
 
 export const translationFI = {
   appDescription: "{{EVENT_NAME}} {{EVENT_YEAR}}",
@@ -708,4 +715,4 @@ export const translationFI = {
       changingEmailSuccess: "Sähköpostiosoite päivitetty onnistuneesti",
     },
   },
-} as const;
+} as const satisfies LocaleShape<typeof translationEN>;
