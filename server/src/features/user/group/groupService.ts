@@ -1,12 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { isBefore } from "date-fns";
-import { MongoDbError } from "shared/types/api/errors";
+import { ApiError, MongoDbError } from "shared/types/api/errors";
 import {
   GetGroupResponse,
   PostCloseGroupResponse,
-  PostCreateGroupError,
   PostCreateGroupResponse,
-  PostJoinGroupError,
   PostJoinGroupResponse,
   PostLeaveGroupResponse,
 } from "shared/types/api/groups";
@@ -39,11 +37,15 @@ export const generateGroupCode = (): string => {
   ].join("-");
 };
 
+interface UpcomingDirectSignupsError extends ApiError {
+  errorId: "unknown" | "upcomingDirectSignups";
+}
+
 const checkUpcomingDirectSignups = async (
   userId: string,
   programItems: ProgramItem[],
   timeNow: Date,
-): Promise<PostCreateGroupError | PostJoinGroupError | null> => {
+): Promise<UpcomingDirectSignupsError | null> => {
   const userDirectSignupsResult = await findUserDirectSignups(userId);
   if (!userDirectSignupsResult.ok) {
     return {
@@ -110,7 +112,7 @@ export const createGroup = async (
     timeNowResult.value,
   );
   if (hasUpcomingDirectSignups) {
-    return hasUpcomingDirectSignups as PostCreateGroupError;
+    return hasUpcomingDirectSignups;
   }
 
   // Check if group exists or user is already in a group
@@ -194,7 +196,7 @@ export const joinGroup = async (
     timeNow,
   );
   if (hasUpcomingDirectSignups) {
-    return hasUpcomingDirectSignups as PostJoinGroupError;
+    return hasUpcomingDirectSignups;
   }
 
   // Check if user is already in a group (or has created a group)
