@@ -2,7 +2,7 @@ import { Locator, Page } from "@playwright/test";
 
 // The app-wide error toast bar; a toast is dismissed with its close button
 export class ErrorBar {
-  static readonly testId = "error-bar-item";
+  static readonly testId = "app-message";
 
   constructor(private readonly page: Page) {}
 
