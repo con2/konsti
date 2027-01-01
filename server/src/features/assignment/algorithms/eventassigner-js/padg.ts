@@ -1,4 +1,4 @@
-import { getById } from "server/features/assignment/utils/getById";
+import { getById } from "server/features/assignment/algorithms/getById";
 import {
   ListItem,
   PadgInput,

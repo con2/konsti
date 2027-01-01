@@ -8,7 +8,7 @@ import {
   makeSuccessResult,
 } from "shared/utils/result";
 import { serverConfig } from "server/config/serverConfig";
-import { eventAssignment } from "server/features/assignment/eventassigner-js/eventAssignment";
+import { eventAssignment } from "server/features/assignment/algorithms/eventassigner-js/eventAssignment";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { formatResults } from "server/features/assignment/utils/formatResults";
 import { getEvents } from "server/features/assignment/utils/getEvents";

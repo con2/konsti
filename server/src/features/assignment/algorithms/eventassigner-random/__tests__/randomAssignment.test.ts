@@ -1,8 +1,8 @@
 import { countBy } from "remeda";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mockData } from "server/features/assignment/eventassigner-random/__data__/mockData";
-import { randomAssignment } from "server/features/assignment/eventassigner-random/randomAssignment";
-import { Input } from "server/features/assignment/eventassigner-random/typings/input";
+import { mockData } from "server/features/assignment/algorithms/eventassigner-random/__data__/mockData";
+import { randomAssignment } from "server/features/assignment/algorithms/eventassigner-random/randomAssignment";
+import { Input } from "server/features/assignment/algorithms/eventassigner-random/typings/input";
 
 afterEach(() => {
   vi.restoreAllMocks();

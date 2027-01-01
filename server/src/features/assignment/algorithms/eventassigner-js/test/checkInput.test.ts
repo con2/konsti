@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkInput } from "server/features/assignment/eventassigner-js/checkInput";
+import { checkInput } from "server/features/assignment/algorithms/eventassigner-js/checkInput";
 import { PadgInput } from "server/types/assignmentTypes";
 import {
   correctInput,

@@ -1,8 +1,8 @@
 import { omit } from "remeda";
 import { describe, expect, it } from "vitest";
-import { mockData } from "server/features/assignment/eventassigner-random/__data__/mockData";
-import { checkInput } from "server/features/assignment/eventassigner-random/checkInput";
-import { Input } from "server/features/assignment/eventassigner-random/typings/input";
+import { mockData } from "server/features/assignment/algorithms/eventassigner-random/__data__/mockData";
+import { checkInput } from "server/features/assignment/algorithms/eventassigner-random/checkInput";
+import { Input } from "server/features/assignment/algorithms/eventassigner-random/typings/input";
 
 const getTestData = (): Input => {
   // updateL is copied separately because a function cannot be cloned
