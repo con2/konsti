@@ -5,7 +5,7 @@ import { readJson, writeJson } from "server/features/statistics/statsUtil";
 
 export const anonymizeData = async (
   event: string,
-  year: number,
+  year: string,
 ): Promise<void> => {
   const users = readJson<User>(event, year, "users");
   const directSignups = readJson<DirectSignupsForProgramItem>(

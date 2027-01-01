@@ -123,11 +123,10 @@ export const readPastEventDump = (
   pastEvent: PastEvent,
 ): Result<PastEventDump, string> => {
   const { datafileDir, year } = pastEvent;
-  const yearNumber = Number(year);
 
   const dumpProgramItems = readJson<unknown>(
     datafileDir,
-    yearNumber,
+    year,
     "program-items",
   );
   const retiredProgramTypes = findRetiredProgramTypes(dumpProgramItems);
@@ -139,15 +138,15 @@ export const readPastEventDump = (
 
   return makeSuccessResult({
     programItems: dumpProgramItems.map(toProgramItem),
-    users: readJson<DumpUser>(datafileDir, yearNumber, "users"),
+    users: readJson<DumpUser>(datafileDir, year, "users"),
     directSignups: readJson<DumpDirectSignup>(
       datafileDir,
-      yearNumber,
+      year,
       "direct-signups",
     ),
     // Ropecon 2021 ran no lottery at all, so it has no results file and nothing to replay
-    recordedRuns: jsonFileExists(datafileDir, yearNumber, "results")
-      ? readJson<DumpResult>(datafileDir, yearNumber, "results")
+    recordedRuns: jsonFileExists(datafileDir, year, "results")
+      ? readJson<DumpResult>(datafileDir, year, "results")
       : [],
   });
 };

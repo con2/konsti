@@ -7,7 +7,7 @@ import { logger } from "server/utils/logger";
 // results.json and the oldest dumps lack settings.json and serials.json
 export const jsonFileExists = (
   event: string,
-  year: number,
+  year: string,
   datatype: string,
 ): boolean =>
   fs.existsSync(
@@ -16,7 +16,7 @@ export const jsonFileExists = (
 
 export const readJson = <T>(
   event: string,
-  year: number,
+  year: string,
   datatype: string,
 ): T[] => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -35,7 +35,7 @@ export const readJson = <T>(
 
 export const writeJson = async (
   event: string,
-  year: number,
+  year: string,
   datatype: string,
   data: unknown[],
 ): Promise<void> => {

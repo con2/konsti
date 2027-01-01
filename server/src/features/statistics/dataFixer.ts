@@ -12,7 +12,7 @@ const fixData = (): void => {
   commander
     .command("format <event> <year>")
     .description("Format json files with prettier")
-    .action(async (event: string, year: number) => {
+    .action(async (event: string, year: string) => {
       await formatDatafiles(event, year);
     });
 
@@ -21,35 +21,35 @@ const fixData = (): void => {
     .description(
       "Remove _id, __v and singleton fields and unwrap $date timestamps",
     )
-    .action(async (event: string, year: number) => {
+    .action(async (event: string, year: string) => {
       await formatFields(event, year);
     });
 
   commander
     .command("similar-usernames <event> <year>")
     .description("Find similar usernames")
-    .action((event: string, year: number) => {
+    .action((event: string, year: string) => {
       getSimilarUsernames(event, year);
     });
 
   commander
     .command("matching-emails <event> <year>")
     .description("Find users with same email address")
-    .action((event: string, year: number) => {
+    .action((event: string, year: string) => {
       getMatchingEmails(event, year);
     });
 
   commander
     .command("anonymize <event> <year>")
     .description("Anonymize users and results")
-    .action(async (event: string, year: number) => {
+    .action(async (event: string, year: string) => {
       await anonymizeData(event, year);
     });
 
   commander
     .command("wild <event> <year> <datatype>")
     .description("Implement new fix logic")
-    .action(async (event: string, year: number, datatype: string) => {
+    .action(async (event: string, year: string, datatype: string) => {
       await wildFix(event, year, datatype);
     });
 

@@ -9,7 +9,7 @@ import {
   getProgramItemsByStartTime,
 } from "./programItemDataHelpers";
 
-export const getProgramItemStats = (event: string, year: number): void => {
+export const getProgramItemStats = (event: string, year: string): void => {
   const programItems = JSON.parse(
     fs.readFileSync(
       `${serverConfig.get().statsDataDir}/${event}/${year}/program-items.json`,
