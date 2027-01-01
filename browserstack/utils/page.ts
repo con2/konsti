@@ -99,7 +99,9 @@ export const bootApp = async (browser: Browser, jwt: string): Promise<void> => {
   // A session's first load through the tunnel can fail and leave Safari on
   // an error page, where the localStorage write below is refused as insecure
   for (let attempt = 0; attempt < 3; attempt++) {
-    await browser.url(`${frontOrigin}/`);
+    // A static file, since the app itself could start with the token already
+    // written and redirect over the navigation below
+    await browser.url(`${frontOrigin}/robots.txt`);
     const origin: unknown = await browser.execute(() => location.origin);
     if (origin === frontOrigin) {
       break;
