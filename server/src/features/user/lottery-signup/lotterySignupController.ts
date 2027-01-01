@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import {
   DeleteLotterySignupRequest,
+  DeleteLotterySignupResponse,
   PostLotterySignupRequest,
+  PostLotterySignupResponse,
 } from "shared/types/api/myProgramItems";
 import {
   removeLotterySignup,
@@ -11,7 +13,7 @@ import { getAuthUserId } from "server/middleware/requireAuth";
 
 export const postLotterySignup = async (
   req: Request<unknown, unknown, PostLotterySignupRequest>,
-  res: Response,
+  res: Response<PostLotterySignupResponse>,
 ): Promise<Response> => {
   const response = await storeLotterySignup({
     programItemId: req.body.programItemId,
@@ -24,7 +26,7 @@ export const postLotterySignup = async (
 
 export const deleteLotterySignup = async (
   req: Request<unknown, unknown, DeleteLotterySignupRequest>,
-  res: Response,
+  res: Response<DeleteLotterySignupResponse>,
 ): Promise<Response> => {
   const response = await removeLotterySignup(
     req.body.lotterySignupProgramItemId,
