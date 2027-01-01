@@ -133,7 +133,6 @@ export const PrivateSignupMessages = (): ReactElement => {
                       <BoldText>{t("helperView.question")}: </BoldText>{" "}
                       {signupQuestionWitProgramItem.questionFi} /{" "}
                       {signupQuestionWitProgramItem.questionEn}
-                      {/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition */}
                       {matchingSignupMessages ? (
                         <SignupAnswersContainer>
                           {matchingSignupMessages.map((answer) => (
