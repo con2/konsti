@@ -3,8 +3,8 @@
 import { registerHooks } from "node:module";
 import { createInstrumenter } from "istanbul-lib-instrument";
 import { sumBy } from "remeda";
-import { eventAssignment as padgEventAssignment } from "server/features/assignment/eventassigner-js/eventAssignment";
-import { eventAssignment as randomEventAssignment } from "server/features/assignment/eventassigner-random/eventAssignment";
+import { eventAssignment as padgEventAssignment } from "server/features/assignment/algorithms/eventassigner-js/eventAssignment";
+import { eventAssignment as randomEventAssignment } from "server/features/assignment/algorithms/eventassigner-random/eventAssignment";
 
 export interface Algorithms {
   padg: typeof padgEventAssignment;
@@ -22,8 +22,10 @@ const countersName = "__countedSteps__";
 
 // Only these get counters. A module further away may hold state, such as the event config, that a
 // second copy would not share.
-const assignmentDir = new URL("../../../features/assignment/", import.meta.url)
-  .href;
+const algorithmsDir = new URL(
+  "../../../features/assignment/algorithms/",
+  import.meta.url,
+).href;
 
 const isCounted = (url: string | undefined): boolean =>
   url?.includes(countedMark) ?? false;
@@ -42,7 +44,7 @@ const registerCounting = (): void => {
       const resolved = nextResolve(specifier, context);
       const needsMark =
         isCounted(context.parentURL) &&
-        resolved.url.startsWith(assignmentDir) &&
+        resolved.url.startsWith(algorithmsDir) &&
         !isCounted(resolved.url);
       return needsMark
         ? { ...resolved, url: markCounted(resolved.url) }
@@ -65,10 +67,10 @@ const registerCounting = (): void => {
 export const loadCountedAlgorithms = async (): Promise<Algorithms> => {
   registerCounting();
   const padg = (await import(
-    markCounted(`${assignmentDir}eventassigner-js/eventAssignment.ts`)
+    markCounted(`${algorithmsDir}eventassigner-js/eventAssignment.ts`)
   )) as { eventAssignment: Algorithms["padg"] };
   const random = (await import(
-    markCounted(`${assignmentDir}eventassigner-random/eventAssignment.ts`)
+    markCounted(`${algorithmsDir}eventassigner-random/eventAssignment.ts`)
   )) as { eventAssignment: Algorithms["random"] };
   return { padg: padg.eventAssignment, random: random.eventAssignment };
 };

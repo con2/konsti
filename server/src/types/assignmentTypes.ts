@@ -1,4 +1,4 @@
-import { ListElement } from "server/features/assignment/eventassigner-random/typings/list";
+import { ListElement } from "server/features/assignment/algorithms/eventassigner-random/typings/list";
 
 export interface Group {
   id: id; // Group id

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventAssignment } from "server/features/assignment/eventassigner-js/eventAssignment";
+import { eventAssignment } from "server/features/assignment/algorithms/eventassigner-js/eventAssignment";
 import { PadgRandomAssignResult } from "server/types/assignmentTypes";
 import { input } from "./padgInput";
 

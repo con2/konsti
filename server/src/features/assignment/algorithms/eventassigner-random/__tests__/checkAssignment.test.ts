@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   realAssignment,
   realData,
-} from "server/features/assignment/eventassigner-random/__data__/realData";
-import { checkAssignment } from "server/features/assignment/eventassigner-random/checkAssignment";
+} from "server/features/assignment/algorithms/eventassigner-random/__data__/realData";
+import { checkAssignment } from "server/features/assignment/algorithms/eventassigner-random/checkAssignment";
 
 describe("checkAssignment", () => {
   it("should return 1", () => {

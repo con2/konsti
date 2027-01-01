@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   PhantomEvents,
   UnassignedGroups,
-} from "server/features/assignment/eventassigner-js/typings";
-import { updateGroupsAfterAssignment } from "server/features/assignment/eventassigner-js/updateGroupsAfterAssignment";
+} from "server/features/assignment/algorithms/eventassigner-js/typings";
+import { updateGroupsAfterAssignment } from "server/features/assignment/algorithms/eventassigner-js/updateGroupsAfterAssignment";
 import { Event, Group, id } from "server/types/assignmentTypes";
 import { assignment, eventWithGroups, groups } from "./groupAndEventInputs";
 

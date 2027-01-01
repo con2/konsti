@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countPlayersInEvent } from "server/features/assignment/eventassigner-js/countPlayersInEvent";
+import { countPlayersInEvent } from "server/features/assignment/algorithms/eventassigner-js/countPlayersInEvent";
 import { eventWithGroups, groups } from "./groupAndEventInputs";
 
 describe("With groups and events with assigned groups", () => {

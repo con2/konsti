@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mockData } from "server/features/assignment/eventassigner-random/__data__/mockData";
-import { eventAssignment } from "server/features/assignment/eventassigner-random/eventAssignment";
+import { mockData } from "server/features/assignment/algorithms/eventassigner-random/__data__/mockData";
+import { eventAssignment } from "server/features/assignment/algorithms/eventassigner-random/eventAssignment";
 
 describe("eventAssignment", () => {
   it("should return best assignment", () => {

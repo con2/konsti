@@ -1,5 +1,5 @@
 import { shuffle } from "remeda";
-import { getById } from "server/features/assignment/utils/getById";
+import { getById } from "server/features/assignment/algorithms/getById";
 import { AssignmentElement } from "./typings/assignment";
 import { Event } from "./typings/event";
 import { Group } from "./typings/group";

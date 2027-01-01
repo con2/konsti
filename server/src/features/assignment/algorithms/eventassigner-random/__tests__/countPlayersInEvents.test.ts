@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mockData } from "server/features/assignment/eventassigner-random/__data__/mockData";
-import { countPlayersInEvent } from "server/features/assignment/eventassigner-random/countPlayersInEvent";
-import { Event } from "server/features/assignment/eventassigner-random/typings/event";
-import { Group } from "server/features/assignment/eventassigner-random/typings/group";
+import { mockData } from "server/features/assignment/algorithms/eventassigner-random/__data__/mockData";
+import { countPlayersInEvent } from "server/features/assignment/algorithms/eventassigner-random/countPlayersInEvent";
+import { Event } from "server/features/assignment/algorithms/eventassigner-random/typings/event";
+import { Group } from "server/features/assignment/algorithms/eventassigner-random/typings/group";
 
 const groups: Group[] = mockData.groups;
 const events: Event[] = mockData.events;

@@ -7,9 +7,9 @@ import {
   makeSuccessResult,
 } from "shared/utils/result";
 import { serverConfig } from "server/config/serverConfig";
-import { eventAssignment } from "server/features/assignment/eventassigner-random/eventAssignment";
-import { AssignmentElement } from "server/features/assignment/eventassigner-random/typings/assignment";
-import { CheckResult } from "server/features/assignment/eventassigner-random/typings/checkResult";
+import { eventAssignment } from "server/features/assignment/algorithms/eventassigner-random/eventAssignment";
+import { AssignmentElement } from "server/features/assignment/algorithms/eventassigner-random/typings/assignment";
+import { CheckResult } from "server/features/assignment/algorithms/eventassigner-random/typings/checkResult";
 import { calculateHappiness } from "server/features/assignment/padg/utils/calculateHappiness";
 import { formatResults } from "server/features/assignment/utils/formatResults";
 import { getEvents } from "server/features/assignment/utils/getEvents";
