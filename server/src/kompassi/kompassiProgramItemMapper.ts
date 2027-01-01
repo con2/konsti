@@ -41,8 +41,7 @@ export const kompassiProgramItemMapper = (
         description: programItem.description,
         location:
           scheduleItem.location ||
-          capitalize(programItem.cachedDimensions.room[0]) ||
-          "",
+          capitalize(programItem.cachedDimensions.room[0] ?? ""),
         startTime: new Date(scheduleItem.startTime).toISOString(),
         mins:
           scheduleItem.lengthMinutes ||
