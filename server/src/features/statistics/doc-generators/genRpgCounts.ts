@@ -17,11 +17,11 @@ export const genRpgCounts = (): void => {
   const rows: { event: string; year: string; rpgs: number }[] = [];
   for (const event of EVENT_ORDER) {
     for (const year of eventYears(event)) {
-      const items = readDataFile(
+      const items = readDataFile<ProgramItem>(
         event,
         year,
         "program-items.json",
-      ) as ProgramItem[];
+      );
       const rpgs = items.filter(
         (i) =>
           i.programType === ProgramType.TABLETOP_RPG &&

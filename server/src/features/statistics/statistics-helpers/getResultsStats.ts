@@ -1,8 +1,6 @@
-import fs from "node:fs";
 import { ProgramItem } from "shared/types/models/programItem";
-import { serverConfig } from "server/config/serverConfig";
+import { readJson } from "server/features/statistics/statsUtil";
 import { ResultsCollectionEntry } from "server/types/resultTypes";
-import { logger } from "server/utils/logger";
 import {
   getDemandByTime,
   getMaximumNumberOfAttendeesByTime,
@@ -10,24 +8,9 @@ import {
 } from "./resultDataHelpers";
 
 export const getResultsStats = (event: string, year: string): void => {
-  const results = JSON.parse(
-    fs.readFileSync(
-      `${serverConfig.get().statsDataDir}/${event}/${year}/results.json`,
-      "utf8",
-    ),
-  ) as ResultsCollectionEntry[];
+  const results = readJson<ResultsCollectionEntry>(event, year, "results");
 
-  logger.info(`Loaded ${results.length} results`);
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  const programItems: ProgramItem[] = JSON.parse(
-    fs.readFileSync(
-      `${serverConfig.get().statsDataDir}/${event}/${year}/program-items.json`,
-      "utf8",
-    ),
-  );
-
-  logger.info(`Loaded ${programItems.length} program items`);
+  const programItems = readJson<ProgramItem>(event, year, "program-items");
 
   const signupsByTime = getSignupsByTime(results);
   const maximumNumberOfAttendeesByTime =

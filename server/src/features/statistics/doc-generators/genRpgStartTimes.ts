@@ -30,11 +30,11 @@ export const genRpgStartTimes = (): void => {
     out.push(`## ${EVENT_LABELS[event] ?? event}`, "");
 
     for (const year of years) {
-      const items = readDataFile(
+      const items = readDataFile<ProgramItem>(
         event,
         year,
         "program-items.json",
-      ) as ProgramItem[];
+      );
       const rpgs = items.filter(
         (i) =>
           i.programType === ProgramType.TABLETOP_RPG &&
