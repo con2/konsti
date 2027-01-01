@@ -67,7 +67,7 @@ styled-components only (no CSS modules, no component library). Pull tokens from 
 
 ## Internationalization
 
-i18next, English + Finnish. Locale files: `client/src/locales/{en,fi}.ts` (deeply nested `as const` objects). `fi.ts` ends with `satisfies LocaleShape<typeof translationEN>`, so a key missing from or extra in FI is a type error naming the key. `t("...")` calls are type-checked through the `CustomTypeOptions` augmentation in `types/declarations/i18next.d.ts`: unknown keys and missing interpolation params are TS errors.
+i18next, English + Finnish. Locale files: `client/src/locales/{en,fi}.ts` (deeply nested `as const` objects). `fi.ts` ends with `satisfies LocaleShape<typeof translationEN>`, so a key missing from or extra in FI is a type error naming the key. `t("...")` calls are type-checked through the `CustomTypeOptions` augmentation in `types/declarations/i18next.d.ts`: unknown keys and missing interpolation params are TS errors. Its `resources` type merges both locales, so a call must pass every param that **either** language uses; the placeholders may legitimately differ between EN and FI (`PROGRAM_TYPE2` in `revolvingDoorInstruction` is Finnish-only).
 
 **Translation keys are client-only.** Server/shared/playwright code must never reference translation keys (the i18next instance only exists in the client). The unused-keys detector only scans `client/src` and treats any apparent reference outside as a bug to investigate, not a use.
 
