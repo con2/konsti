@@ -6,7 +6,7 @@ import { serverConfig } from "server/config/serverConfig";
 import { formatJson } from "server/utils/formatJson";
 import { logger } from "server/utils/logger";
 
-export const getSimilarUsernames = (event: string, year: number): void => {
+export const getSimilarUsernames = (event: string, year: string): void => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const users: User[] = JSON.parse(
     fs.readFileSync(

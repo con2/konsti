@@ -15,7 +15,7 @@ const datatypes = [
 
 export const formatDatafiles = async (
   event: string,
-  year: number,
+  year: string,
 ): Promise<void> => {
   for (const datatype of datatypes) {
     if (!jsonFileExists(event, year, datatype)) continue;

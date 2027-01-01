@@ -3,7 +3,7 @@ import { logger } from "server/utils/logger";
 
 export const wildFix = async (
   event: string,
-  year: number,
+  year: string,
   type: string,
 ): Promise<void> => {
   let data;

@@ -42,7 +42,7 @@ const cleanValue = (value: unknown): unknown => {
 
 export const formatFields = async (
   event: string,
-  year: number,
+  year: string,
 ): Promise<void> => {
   for (const datatype of datatypes) {
     if (!jsonFileExists(event, year, datatype)) continue;

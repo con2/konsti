@@ -9,7 +9,7 @@ import {
   getSignupsByTime,
 } from "./resultDataHelpers";
 
-export const getResultsStats = (event: string, year: number): void => {
+export const getResultsStats = (event: string, year: string): void => {
   const results = JSON.parse(
     fs.readFileSync(
       `${serverConfig.get().statsDataDir}/${event}/${year}/results.json`,
