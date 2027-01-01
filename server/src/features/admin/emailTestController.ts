@@ -84,9 +84,9 @@ const getBatchedRejectionEmail = async ({
 };
 
 export const postEmailTest = async (
-  req: Request<unknown, PostEmailTestResponse, PostEmailTestRequest>,
+  req: Request<unknown, unknown, PostEmailTestRequest>,
   res: Response<PostEmailTestResponse>,
-): Promise<Response<PostEmailTestResponse>> => {
+): Promise<Response> => {
   const { email, notificationType, programId } = req.body;
 
   try {
