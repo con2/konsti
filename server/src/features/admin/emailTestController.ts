@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import { eventConfig } from "shared/config/eventConfig";
-import { PostEmailTestRequest } from "shared/test-types/api/testData";
+import {
+  PostEmailTestRequest,
+  PostEmailTestResponse,
+} from "shared/test-types/api/testData";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import {
   Result,
@@ -81,9 +84,9 @@ const getBatchedRejectionEmail = async ({
 };
 
 export const postEmailTest = async (
-  req: Request<unknown, unknown, PostEmailTestRequest>,
-  res: Response,
-): Promise<Response> => {
+  req: Request<unknown, PostEmailTestResponse, PostEmailTestRequest>,
+  res: Response<PostEmailTestResponse>,
+): Promise<Response<PostEmailTestResponse>> => {
   const { email, notificationType, programId } = req.body;
 
   try {
@@ -104,11 +107,17 @@ export const postEmailTest = async (
         fromAddress,
       });
       if (!batchMessageResult.ok) {
-        return res.status(400).json({ message: batchMessageResult.error });
+        return res.status(400).json({
+          status: "error",
+          errorId: "unknown",
+          message: batchMessageResult.error,
+        });
       }
       await new EmailSender().sendEmail(batchMessageResult.value);
       logger.info(`Test email sent to ${email} for batch ${programId}`);
-      return res.status(200).json({ message: "Test email sent successfully" });
+      return res
+        .status(200)
+        .json({ status: "success", message: "Test email sent successfully" });
     }
 
     const programItemResult = await findProgramItemById(programId);
@@ -116,7 +125,11 @@ export const postEmailTest = async (
       logger.error(
         new Error(`Failed to find program for programItemId ${programId}`),
       );
-      return res.status(500).json({ message: "Failed to send test email" });
+      return res.status(500).json({
+        status: "error",
+        errorId: "unknown",
+        message: "Failed to send test email",
+      });
     }
 
     const baseMockNotification = {
@@ -220,7 +233,11 @@ export const postEmailTest = async (
         break;
       }
       default:
-        return res.status(400).json({ message: "Invalid notification type" });
+        return res.status(400).json({
+          status: "error",
+          errorId: "unknown",
+          message: "Invalid notification type",
+        });
     }
 
     const emailSender = new EmailSender();
@@ -229,9 +246,15 @@ export const postEmailTest = async (
     logger.info(
       `Test email sent to ${email} for notification type ${notificationType}`,
     );
-    return res.status(200).json({ message: "Test email sent successfully" });
+    return res
+      .status(200)
+      .json({ status: "success", message: "Test email sent successfully" });
   } catch (error) {
     logger.error(new Error("Failed to send test email", { cause: error }));
-    return res.status(500).json({ message: "Failed to send test email" });
+    return res.status(500).json({
+      status: "error",
+      errorId: "unknown",
+      message: "Failed to send test email",
+    });
   }
 };

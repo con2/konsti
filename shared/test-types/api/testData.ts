@@ -46,3 +46,9 @@ export const PostEmailTestRequestSchema = z.object({
 });
 
 export type PostEmailTestRequest = z.infer<typeof PostEmailTestRequestSchema>;
+
+interface PostEmailTestError extends ApiError {
+  errorId: "unknown";
+}
+
+export type PostEmailTestResponse = ApiResult | PostEmailTestError;
