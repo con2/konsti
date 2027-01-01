@@ -1,15 +1,9 @@
 import { ApiEndpoint, AuthEndpoint } from "shared/constants/apiEndpoints";
 import {
-  PostKompassiLoginRedirectRequest,
-  PostKompassiLoginRequest,
   PostKompassiLoginResponse,
-  PostLoginRequest,
   PostLoginResponse,
-  PostSessionRecoveryRequest,
   PostSessionRecoveryResponse,
-  PostUpdateUserEmailAddressRequest,
   PostUpdateUserEmailAddressResponse,
-  PostVerifyKompassiLoginRequest,
   PostVerifyKompassiLoginResponse,
 } from "shared/types/api/login";
 import { api } from "client/utils/api";
@@ -21,23 +15,17 @@ export const postLogin = async (
 ): Promise<PostLoginResponse> => {
   const { username, password } = loginFormFields;
 
-  const response = await api.post<PostLoginResponse, PostLoginRequest>(
-    ApiEndpoint.LOGIN,
-    {
-      username,
-      password,
-    },
-  );
+  const response = await api.post(ApiEndpoint.LOGIN, {
+    username,
+    password,
+  });
   return response.data;
 };
 
 export const postSessionRecovery = async (
   jwt: string,
 ): Promise<PostSessionRecoveryResponse> => {
-  const response = await api.post<
-    PostSessionRecoveryResponse,
-    PostSessionRecoveryRequest
-  >(ApiEndpoint.SESSION_RESTORE, {
+  const response = await api.post(ApiEndpoint.SESSION_RESTORE, {
     jwt,
   });
   return response.data;
@@ -59,10 +47,7 @@ const generateLoginState = (): string => {
 export const postKompassiLoginRedirect = async (): Promise<void> => {
   const state = generateLoginState();
   saveKompassiLoginState(state);
-  await api.post<unknown, PostKompassiLoginRedirectRequest>(
-    AuthEndpoint.KOMPASSI_LOGIN,
-    { state },
-  );
+  await api.post(AuthEndpoint.KOMPASSI_LOGIN, { state });
 };
 
 export const postKompassiLogoutRedirect = async (): Promise<void> => {
@@ -72,10 +57,7 @@ export const postKompassiLogoutRedirect = async (): Promise<void> => {
 export const postKompassiLoginCallback = async (
   code: string,
 ): Promise<PostKompassiLoginResponse> => {
-  const response = await api.post<
-    PostKompassiLoginResponse,
-    PostKompassiLoginRequest
-  >(AuthEndpoint.KOMPASSI_LOGIN_CALLBACK, {
+  const response = await api.post(AuthEndpoint.KOMPASSI_LOGIN_CALLBACK, {
     code,
   });
   return response.data;
@@ -84,10 +66,7 @@ export const postKompassiLoginCallback = async (
 export const postVerifyKompassiLogin = async (
   username: string,
 ): Promise<PostVerifyKompassiLoginResponse> => {
-  const response = await api.post<
-    PostVerifyKompassiLoginResponse,
-    PostVerifyKompassiLoginRequest
-  >(ApiEndpoint.VERIFY_KOMPASSI_LOGIN, {
+  const response = await api.post(ApiEndpoint.VERIFY_KOMPASSI_LOGIN, {
     username,
   });
   return response.data;
@@ -96,10 +75,7 @@ export const postVerifyKompassiLogin = async (
 export const postUpdateUserEmailAddress = async (
   email: string,
 ): Promise<PostUpdateUserEmailAddressResponse> => {
-  const response = await api.post<
-    PostUpdateUserEmailAddressResponse,
-    PostUpdateUserEmailAddressRequest
-  >(ApiEndpoint.UPDATE_USER_EMAIL_ADDRESS, {
+  const response = await api.post(ApiEndpoint.UPDATE_USER_EMAIL_ADDRESS, {
     email,
   });
   return response.data;
