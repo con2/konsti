@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { zip } from "remeda";
 import { SignupQuestionType } from "shared/types/models/settings";
 import { findProgramItems } from "server/features/program-item/programItemRepository";
 import {
@@ -27,24 +28,24 @@ export const createSettings = async (): Promise<void> => {
   const programItems = unsafelyUnwrap(await findProgramItems());
   const shuffledProgramItems = shuffleArray(programItems);
 
-  const promises = testQuestions().map(async (testQuestion, index) => {
-    const randomProgramItem = shuffledProgramItems[index];
+  const promises = zip(testQuestions(), shuffledProgramItems).map(
+    async ([testQuestion, randomProgramItem]) => {
+      logger.info(
+        `Add test question ${testQuestion} to program item ${randomProgramItem.title}`,
+      );
 
-    logger.info(
-      `Add test question ${testQuestion} to program item ${randomProgramItem.title}`,
-    );
-
-    unsafelyUnwrap(
-      await saveSignupQuestion({
-        programItemId: randomProgramItem.programItemId,
-        questionFi: testQuestion,
-        questionEn: testQuestion,
-        private: Math.random() < 0.5,
-        type: SignupQuestionType.TEXT,
-        selectOptions: [],
-      }),
-    );
-  });
+      unsafelyUnwrap(
+        await saveSignupQuestion({
+          programItemId: randomProgramItem.programItemId,
+          questionFi: testQuestion,
+          questionEn: testQuestion,
+          private: Math.random() < 0.5,
+          type: SignupQuestionType.TEXT,
+          selectOptions: [],
+        }),
+      );
+    },
+  );
 
   await Promise.all(promises);
 };

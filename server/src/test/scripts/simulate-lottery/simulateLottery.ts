@@ -390,7 +390,7 @@ const runInChildProcess = (
     process.execPath,
     [
       ...process.execArgv,
-      process.argv[1],
+      ...process.argv.slice(1, 2),
       "--event",
       event,
       "--algorithm",
