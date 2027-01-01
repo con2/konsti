@@ -9,7 +9,7 @@ import {
   postVerifyKompassiLogin,
 } from "client/services/loginServices";
 import { postEventLogItemIsSeen } from "client/services/userServices";
-import { BackendErrorType } from "client/types/errorTypes";
+import { BackendErrorType } from "client/types/appMessageTypes";
 import { AppThunk } from "client/types/reduxTypes";
 import {
   loadGroupMembers,
@@ -17,7 +17,7 @@ import {
   loadUser,
 } from "client/utils/loadData";
 import { saveSession } from "client/utils/localStorage";
-import { addError, removeError } from "client/views/admin/adminSlice";
+import { addAppMessage, removeAppMessage } from "client/views/admin/adminSlice";
 import { submitUpdateGroupCodeAsync } from "client/views/group/groupSlice";
 import { LoginFormFields } from "client/views/login/components/LocalLoginForm";
 import {
@@ -38,10 +38,12 @@ export enum LoginErrorMessage {
 
 // Signing back in makes a sign-out notice stale, so clear both rather than
 // leaving the bar contradicting the app behind it
-const clearSignedOutErrors = (): AppThunk<void> => {
+const clearSignedOutMessages = (): AppThunk<void> => {
   return (dispatch): void => {
-    dispatch(removeError({ errorKey: BackendErrorType.SESSION_EXPIRED }));
-    dispatch(removeError({ errorKey: BackendErrorType.LOGIN_DISABLED }));
+    dispatch(
+      removeAppMessage({ messageKey: BackendErrorType.SESSION_EXPIRED }),
+    );
+    dispatch(removeAppMessage({ messageKey: BackendErrorType.LOGIN_DISABLED }));
   };
 };
 
@@ -64,7 +66,7 @@ export const submitLogin = (
       }
     }
 
-    dispatch(clearSignedOutErrors());
+    dispatch(clearSignedOutMessages());
 
     saveSession({
       login: { jwt: loginResponse.jwt },
@@ -127,20 +129,24 @@ export const submitSessionRecovery = (
       // and the caller decides whether to recover from it - so recovery would
       // be attempted again on every poll for as long as the tab stayed open.
       switch (loginResponse.errorId) {
-        // Log out first so the error is raised against the state the reset
+        // Log out first so the message is raised against the state the reset
         // leaves behind, whatever the reset chooses to preserve
         case "sessionExpired":
         case "loginFailed":
           // Indistinguishable to the user: the stored session no longer works
           dispatch(submitLogout());
-          dispatch(addError({ errorKey: BackendErrorType.SESSION_EXPIRED }));
+          dispatch(
+            addAppMessage({ messageKey: BackendErrorType.SESSION_EXPIRED }),
+          );
           return loginResponse.errorId === "sessionExpired"
             ? SubmitSessionRecoveryErrorMessage.SESSION_EXPIRED
             : SubmitSessionRecoveryErrorMessage.LOGIN_FAILED;
         case "loginDisabled":
           // A different situation: logging in again won't help
           dispatch(submitLogout());
-          dispatch(addError({ errorKey: BackendErrorType.LOGIN_DISABLED }));
+          dispatch(
+            addAppMessage({ messageKey: BackendErrorType.LOGIN_DISABLED }),
+          );
           return SubmitSessionRecoveryErrorMessage.LOGIN_DISABLED;
         case "unknown":
           // Could be anything, including never having reached the server, so
@@ -151,7 +157,7 @@ export const submitSessionRecovery = (
       }
     }
 
-    dispatch(clearSignedOutErrors());
+    dispatch(clearSignedOutMessages());
 
     saveSession({
       login: { jwt: loginResponse.jwt },
@@ -230,7 +236,7 @@ export const submitKompassiLogin = (
       }
     }
 
-    dispatch(clearSignedOutErrors());
+    dispatch(clearSignedOutMessages());
 
     saveSession({
       login: { jwt: loginResponse.jwt },

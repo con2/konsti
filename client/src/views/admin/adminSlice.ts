@@ -11,7 +11,7 @@ import { SignupQuestion } from "shared/types/models/settings";
 import { SignupMessage } from "shared/types/models/signupMessage";
 import { clientConfig } from "client/config/clientConfig";
 import { ActiveProgramType } from "client/config/clientConfigTypes";
-import { BackendError } from "client/types/errorTypes";
+import { AppMessage } from "client/types/appMessageTypes";
 import { AdminState, RootState } from "client/types/reduxTypes";
 import { loadSession } from "client/utils/localStorage";
 
@@ -30,7 +30,7 @@ const initialState = (): AdminState => {
     assignmentResponseMessage: "",
     signupQuestions: [],
     signupStrategy: undefined,
-    errors: [],
+    appMessages: [],
     activeProgramTypes: getInitialActiveProgramTypes(),
     signupMessages: [],
     loginProvider: undefined,
@@ -151,20 +151,20 @@ const adminSlice = createSlice({
       return { ...state, signupQuestions: action.payload };
     },
 
-    addError(state, action: PayloadAction<BackendError>): AdminState {
-      const isDuplicate = state.errors.some((error) =>
-        isDeepEqual(error, action.payload),
+    addAppMessage(state, action: PayloadAction<AppMessage>): AdminState {
+      const isDuplicate = state.appMessages.some((appMessage) =>
+        isDeepEqual(appMessage, action.payload),
       );
       return isDuplicate
         ? state
-        : { ...state, errors: [...state.errors, action.payload] };
+        : { ...state, appMessages: [...state.appMessages, action.payload] };
     },
 
-    removeError(state, action: PayloadAction<BackendError>): AdminState {
+    removeAppMessage(state, action: PayloadAction<AppMessage>): AdminState {
       return {
         ...state,
-        errors: state.errors.filter(
-          (error) => !isDeepEqual(error, action.payload),
+        appMessages: state.appMessages.filter(
+          (appMessage) => !isDeepEqual(appMessage, action.payload),
         ),
       };
     },
@@ -195,8 +195,8 @@ export const {
   submitSetAdminMessageAsync,
   submitAssignmentResponseMessageAsync,
   updateSignupQuestions,
-  addError,
-  removeError,
+  addAppMessage,
+  removeAppMessage,
   setActiveProgramTypes,
   submitGetSignupMessagesAsync,
 } = adminSlice.actions;
