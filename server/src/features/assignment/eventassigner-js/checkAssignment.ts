@@ -1,3 +1,4 @@
+import { getById } from "server/features/assignment/utils/getById";
 import {
   Event,
   Group,
@@ -27,8 +28,7 @@ function checkAssignment(
     const groupsAttending = assignment
       .filter((a) => a.assignment === e.id)
       .map((gr): AttendingGroup => {
-        const groupdata = groups[groups.findIndex((g) => g.id === gr.id)]!;
-        return { id: gr.id, size: groupdata.size };
+        return { id: gr.id, size: getById(groups, gr.id).size };
       });
     if (groupsAttending.length > 0) {
       const numPlayers = groupsAttending.reduce(
@@ -55,12 +55,9 @@ function checkAssignment(
 
   for (const g of groups) {
     for (const gPref of g.pref) {
-      const eInd = events.findIndex((e) => e.id === gPref);
+      const event = getById(events, gPref);
       const numPlayers = countPlayersInEvent(groups, events, gPref);
-      if (
-        numPlayers + g.size < events[eInd]!.max &&
-        g.size >= events[eInd]!.min
-      ) {
+      if (numPlayers + g.size < event.max && g.size >= event.min) {
         flag = flag.concat(`Group ${g.id} could fit to pref ${gPref}`);
       }
     }

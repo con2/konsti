@@ -1,3 +1,4 @@
+import { getById } from "server/features/assignment/utils/getById";
 import { Event, Group } from "server/types/assignmentTypes";
 
 function countPlayersInEvent(
@@ -5,15 +6,14 @@ function countPlayersInEvent(
   events: readonly Event[],
   eventId: Event["id"],
 ): number {
-  const eInd = events.findIndex((e) => e.id === eventId);
+  const event = getById(events, eventId);
   // return 0 if there are no groups in the event
-  if (events[eInd]!.groups.length === 0) {
+  if (event.groups.length === 0) {
     return 0;
   }
   // sum up the individual group sizes
-  const playerCount = events[eInd]!.groups.reduce(
-    (total: number, id) =>
-      total + groups[groups.findIndex((g) => g.id === id)]!.size,
+  const playerCount = event.groups.reduce(
+    (total: number, id) => total + getById(groups, id).size,
     0,
   );
 
