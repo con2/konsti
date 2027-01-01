@@ -128,19 +128,17 @@ const renderYearSection = (event: string, year: string): string[] => {
     ...winnersByDayHour.keys(),
   ]);
   for (const day of [...allDays].toSorted((a, b) => a.localeCompare(b))) {
-    const pHours = participantsByDayHour.get(day) ?? new Map();
-    const wHours = winnersByDayHour.get(day) ?? new Map();
-    const allHours = new Set([
-      ...(pHours as Map<number, Set<string>>).keys(),
-      ...(wHours as Map<number, Set<string>>).keys(),
-    ]);
+    const pHours =
+      participantsByDayHour.get(day) ?? new Map<number, Set<string>>();
+    const wHours = winnersByDayHour.get(day) ?? new Map<number, Set<string>>();
+    const allHours = new Set([...pHours.keys(), ...wHours.keys()]);
 
     const dayPSet = new Set<string>();
     const dayWSet = new Set<string>();
-    for (const set of (pHours as Map<number, Set<string>>).values()) {
+    for (const set of pHours.values()) {
       for (const u of set) dayPSet.add(u);
     }
-    for (const set of (wHours as Map<number, Set<string>>).values()) {
+    for (const set of wHours.values()) {
       for (const u of set) dayWSet.add(u);
     }
     const dayP = dayPSet.size;
@@ -149,9 +147,7 @@ const renderYearSection = (event: string, year: string): string[] => {
 
     const maxHourP = Math.max(
       0,
-      ...[...allHours].map(
-        (h) => (pHours as Map<number, Set<string>>).get(h)?.size ?? 0,
-      ),
+      ...[...allHours].map((h) => pHours.get(h)?.size ?? 0),
     );
     const scale = Math.max(1, Math.ceil(maxHourP / 40));
 
@@ -165,8 +161,8 @@ const renderYearSection = (event: string, year: string): string[] => {
     block.push(dayHeader, "");
 
     for (const hour of [...allHours].toSorted((a, b) => a - b)) {
-      const p = (pHours as Map<number, Set<string>>).get(hour)?.size ?? 0;
-      const w = (wHours as Map<number, Set<string>>).get(hour)?.size ?? 0;
+      const p = pHours.get(hour)?.size ?? 0;
+      const w = wHours.get(hour)?.size ?? 0;
       const pBars = Math.round(p / scale);
       let wBars = Math.min(pBars, Math.round(w / scale));
       // Keep real winners visible when there is room for both glyphs; at a
