@@ -240,7 +240,7 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
     const updatedUser = await getSavedUser(mockUser2.userId);
     expect(updatedUser.groupCode).toEqual(groupCode);
     expect(updatedUser.lotterySignups.length).toEqual(1);
-    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
+    expect(updatedUser.lotterySignups[0]!.programItemId).toEqual(
       pastLotterySignup.programItemId,
     );
   });
@@ -280,7 +280,7 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
     const updatedUser = await getSavedUser(mockUser2.userId);
     expect(updatedUser.groupCode).toEqual(groupCode);
     expect(updatedUser.lotterySignups.length).toEqual(1);
-    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
+    expect(updatedUser.lotterySignups[0]!.programItemId).toEqual(
       pastLotterySignup.programItemId,
     );
   });
@@ -376,7 +376,7 @@ describe(`POST ${ApiEndpoint.JOIN_GROUP}`, () => {
     const updatedUser = await getSavedUser(mockUser2.userId);
     expect(updatedUser.groupCode).toEqual(groupCode);
     expect(updatedUser.lotterySignups.length).toEqual(1);
-    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
+    expect(updatedUser.lotterySignups[0]!.programItemId).toEqual(
       upcomingLotterySignup.programItemId,
     );
   });

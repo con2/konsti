@@ -116,7 +116,7 @@ test("should still tell the winners when every attempt to mark the program items
     mockUser.userId,
   ]);
   const [user] = unsafelyUnwrap(await findUsers());
-  expect(user.eventLogItems.map((item) => item.action)).toEqual([
+  expect(user!.eventLogItems.map((item) => item.action)).toEqual([
     EventLogAction.NEW_ASSIGNMENT,
   ]);
 });

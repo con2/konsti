@@ -34,6 +34,15 @@ const codeFiles = [filetypesGlob, "**/*.mdx"];
 
 const gitignorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
 
+const reactConfig = (name: string): Linter.Config => {
+  const config = eslintPluginReact.configs.flat[name];
+  if (!config) {
+    // eslint-disable-next-line no-restricted-syntax -- Fail the lint run
+    throw new Error(`eslint-plugin-react has no "${name}" config`);
+  }
+  return config;
+};
+
 const restrictedSyntax = [
   {
     selector: "ThrowStatement", // We don't throw errors!
@@ -348,9 +357,9 @@ export default defineConfig([
 
     extends: [
       // 'recommended' configuration is not recommended anymore, use 'all' and disable some rules
-      ...fixupConfigRules([eslintPluginReact.configs.flat.all]),
+      ...fixupConfigRules([reactConfig("all")]),
       // Disable some rules conflicting with new JSX transform from React 17
-      ...fixupConfigRules([eslintPluginReact.configs.flat["jsx-runtime"]]),
+      ...fixupConfigRules([reactConfig("jsx-runtime")]),
       eslintPluginReactHooksAddon.configs.recommended,
       ...fixupConfigRules(eslintPluginJsxA11y.flatConfigs.recommended),
       eslintPluginCompat.configs["flat/recommended"],
@@ -529,6 +538,16 @@ export default defineConfig([
     },
   },
 
+  // ** Tests **
+  {
+    files: ["**/*.{test,spec}.{ts,tsx}"],
+
+    rules: {
+      // A missing array element fails the test by itself, so a guard would add nothing
+      "@typescript-eslint/no-non-null-assertion": "off",
+    },
+  },
+
   // ** Lottery algorithms **
   {
     files: [
@@ -618,8 +637,8 @@ export default defineConfig([
     files: ["**/*.mdx"],
 
     extends: [
-      ...fixupConfigRules([eslintPluginReact.configs.flat.all]),
-      ...fixupConfigRules([eslintPluginReact.configs.flat["jsx-runtime"]]),
+      ...fixupConfigRules([reactConfig("all")]),
+      ...fixupConfigRules([reactConfig("jsx-runtime")]),
       typescriptEslint.configs.disableTypeChecked,
     ],
 

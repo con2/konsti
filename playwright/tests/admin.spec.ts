@@ -210,7 +210,7 @@ test("Preselect the next starting time whose lottery can still be run", async ({
       programItemId: `lottery-time-item-${index}`,
       parentId: `lottery-time-item-${index}`,
       title: `Lottery time item ${index}`,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
       startTime,
     })),
   );
@@ -248,7 +248,7 @@ test("Refuse an assignment run outside the starting time's own window", async ({
       programItemId: `run-window-item-${index}`,
       parentId: `run-window-item-${index}`,
       title: `Run window item ${index}`,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
       startTime,
     })),
   );
@@ -285,7 +285,7 @@ test("Admin can trigger an assignment run", async ({ page, request }) => {
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
       startTime,
       minAttendance: 1,
       maxAttendance: 1,

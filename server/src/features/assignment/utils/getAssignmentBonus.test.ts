@@ -24,7 +24,7 @@ test("should give the first-time bonus to a member with no previous direct sign-
   const [user] = getUsers({ count: 1 });
 
   const bonus = getAssignmentBonus(
-    [user],
+    [user!],
     [],
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
@@ -39,7 +39,7 @@ test("should still give the first-time bonus when a member's only direct sign-up
   // result on a re-run - it must not strip the first-time bonus
   const directSignups = [
     getPreviousDirectSignup({
-      userId: user.userId,
+      userId: user!.userId,
       priority: 1,
       signedToStartTime: assignmentTime,
       signupTime: assignmentTime,
@@ -47,7 +47,7 @@ test("should still give the first-time bonus when a member's only direct sign-up
   ];
 
   const bonus = getAssignmentBonus(
-    [user],
+    [user!],
     directSignups,
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
@@ -62,7 +62,7 @@ test("should strip the first-time bonus for a first-come-first-served direct sig
   // this lottery's output, so it should still count as "previous" even at the current time
   const directSignups = [
     getPreviousDirectSignup({
-      userId: user.userId,
+      userId: user!.userId,
       priority: DIRECT_SIGNUP_PRIORITY,
       signedToStartTime: assignmentTime,
       signupTime: assignmentTime,
@@ -70,7 +70,7 @@ test("should strip the first-time bonus for a first-come-first-served direct sig
   ];
 
   const bonus = getAssignmentBonus(
-    [user],
+    [user!],
     directSignups,
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
@@ -81,7 +81,7 @@ test("should strip the first-time bonus for a first-come-first-served direct sig
 test("should still give the first-time bonus when a member's only NEW_ASSIGNMENT is from this assignment's own run", () => {
   const [baseUser] = getUsers({ count: 1 });
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [getEventLogItem({ action: EventLogAction.NEW_ASSIGNMENT })],
   };
 
@@ -100,14 +100,14 @@ test("should strip the first-time bonus for a genuine previous direct sign-up at
 
   const directSignups = [
     getPreviousDirectSignup({
-      userId: user.userId,
+      userId: user!.userId,
       priority: DIRECT_SIGNUP_PRIORITY,
       signedToStartTime: earlierStartTime,
     }),
   ];
 
   const bonus = getAssignmentBonus(
-    [user],
+    [user!],
     directSignups,
     getAssignmentBonusContext([testProgramItem], assignmentTime),
   );
@@ -119,7 +119,7 @@ test("should add the additional first-time bonus for a member with a previous fa
   const [baseUser] = getUsers({ count: 1 });
   const earlierStartTime = subHours(new Date(assignmentTime), 2).toISOString();
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [
       getEventLogItem({
         action: EventLogAction.NO_ASSIGNMENT,
@@ -147,7 +147,7 @@ test("should still give the first-time bonus when exactly half of the group has 
   const earlierStartTime = subHours(new Date(assignmentTime), 2).toISOString();
   const directSignups = [
     getPreviousDirectSignup({
-      userId: users[0].userId,
+      userId: users[0]!.userId,
       priority: DIRECT_SIGNUP_PRIORITY,
       signedToStartTime: earlierStartTime,
     }),
@@ -191,7 +191,7 @@ test("should give no bonus when more than half of the group has a previous direc
 test("should not add the additional first-time bonus for a NO_ASSIGNMENT from this assignment's own run", () => {
   const [baseUser] = getUsers({ count: 1 });
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [
       getEventLogItem({
         action: EventLogAction.NO_ASSIGNMENT,
@@ -214,7 +214,7 @@ test("should strip the first-time bonus for a member previously assigned to a mo
   const [baseUser] = getUsers({ count: 1 });
   const earlierStartTime = subHours(new Date(assignmentTime), 2).toISOString();
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [
       getEventLogItem({
         action: EventLogAction.NEW_ASSIGNMENT,
@@ -236,7 +236,7 @@ test("should strip the first-time bonus for a previous assignment to a program i
   const [baseUser] = getUsers({ count: 1 });
   const earlierStartTime = subHours(new Date(assignmentTime), 2).toISOString();
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [
       getEventLogItem({
         action: EventLogAction.NEW_ASSIGNMENT,
@@ -263,7 +263,7 @@ test("should keep the first-time bonus when the previously assigned program item
   const [baseUser] = getUsers({ count: 1 });
   const earlierStartTime = subHours(new Date(assignmentTime), 2).toISOString();
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [
       getEventLogItem({
         action: EventLogAction.NEW_ASSIGNMENT,
@@ -290,7 +290,7 @@ test("should keep the first-time bonus when the previously assigned program item
   const [baseUser] = getUsers({ count: 1 });
   const earlierStartTime = subHours(new Date(assignmentTime), 2).toISOString();
   const user = {
-    ...baseUser,
+    ...baseUser!,
     eventLogItems: [
       getEventLogItem({
         action: EventLogAction.NEW_ASSIGNMENT,
@@ -318,7 +318,7 @@ test("should strip the first-time bonus for another lottery's win at one of this
   // can cover one hour, so the hour alone cannot say whose result this was.
   const directSignups = [
     getPreviousDirectSignup({
-      userId: user.userId,
+      userId: user!.userId,
       programItemId: testProgramItem2.programItemId,
       priority: 1,
       signedToStartTime: assignmentTime,
@@ -327,7 +327,7 @@ test("should strip the first-time bonus for another lottery's win at one of this
   ];
 
   const bonus = getAssignmentBonus(
-    [user],
+    [user!],
     directSignups,
     getAssignmentBonusContext(
       [testProgramItem, testProgramItem2],

@@ -34,14 +34,14 @@ describe("checkInputs", () => {
   });
   it("should return 0 if event field in list does not map to an actual event", () => {
     const testData = getTestData();
-    testData.L[0].event = 9;
+    testData.L[0]!.event = 9;
     const result = checkInput(testData);
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);
   });
   it("should return 0 if event field in a list is not the groups preference", () => {
     const testData = getTestData();
-    testData.L[3].event = 1;
+    testData.L[3]!.event = 1;
     const result = checkInput(testData);
     expect(result.value).toEqual(0);
     expect(result.msg.length).not.toEqual(0);

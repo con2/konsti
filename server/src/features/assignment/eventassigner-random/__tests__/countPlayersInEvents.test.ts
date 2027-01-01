@@ -14,7 +14,7 @@ describe("countPlayersInEvents", () => {
   });
   it("should return the number of players in an event", () => {
     // place group 1 to event 1
-    events[0].groups.push(groups[0].id);
+    events[0]!.groups.push(groups[0]!.id);
     const result = countPlayersInEvent(groups, events, 1);
     expect(result).toEqual(2);
   });

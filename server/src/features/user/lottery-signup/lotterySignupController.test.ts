@@ -514,10 +514,10 @@ describe(`POST ${ApiEndpoint.LOTTERY_SIGNUP}`, () => {
 
     const modifiedUser = await getSavedUser(mockUser.userId);
     expect(modifiedUser.lotterySignups).toHaveLength(1);
-    expect(modifiedUser.lotterySignups[0].programItemId).toEqual(
+    expect(modifiedUser.lotterySignups[0]!.programItemId).toEqual(
       testProgramItem.programItemId,
     );
-    expect(modifiedUser.lotterySignups[0].priority).toEqual(1);
+    expect(modifiedUser.lotterySignups[0]!.priority).toEqual(1);
   });
 });
 

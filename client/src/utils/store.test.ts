@@ -45,14 +45,14 @@ test("should send Sentry the Redux action types and the account, not the state",
 
   const events = getCapturedEvents();
   expect(events).toHaveLength(1);
-  const reduxBreadcrumbs = events[0].breadcrumbs?.filter((breadcrumb) => {
+  const reduxBreadcrumbs = events[0]!.breadcrumbs?.filter((breadcrumb) => {
     return breadcrumb.category === "redux.action";
   });
   expect(reduxBreadcrumbs?.map((breadcrumb) => breadcrumb.data)).toEqual([
     { type: submitLoginAsync.type },
   ]);
-  expect(events[0].contexts?.state).toBeUndefined();
-  expect(events[0].user).toEqual({ id: userId, username: "test1" });
+  expect(events[0]!.contexts?.state).toBeUndefined();
+  expect(events[0]!.user).toEqual({ id: userId, username: "test1" });
   const sent = JSON.stringify(events[0]);
   for (const privateValue of [jwt, email]) {
     expect(sent).not.toContain(privateValue);
@@ -68,7 +68,7 @@ test("should clear the Sentry user on logout", async () => {
   await flush(2000);
 
   // A cleared user is kept as an object whose fields are all unset
-  const { user } = getCapturedEvents()[0];
+  const { user } = getCapturedEvents()[0]!;
   expect(user?.id).toBeUndefined();
   expect(user?.username).toBeUndefined();
 });

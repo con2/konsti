@@ -136,7 +136,7 @@ const testBonusCases = (cases: BonusCase[]): void => {
           (holder) =>
             getPreviousDirectSignup({
               userId:
-                holder === "outsider" ? "outsider-id" : users[holder].userId,
+                holder === "outsider" ? "outsider-id" : users[holder]!.userId,
             }),
         ),
       });
@@ -228,7 +228,7 @@ describe("should give first time bonus", () => {
       lotteryParticipantDirectSignups: getLotteryParticipantDirectSignups(
         [
           getPreviousDirectSignup({
-            userId: users[0].userId,
+            userId: users[0]!.userId,
             programItemId: testProgramItem2.programItemId,
             priority: DIRECT_SIGNUP_PRIORITY,
           }),
@@ -252,7 +252,7 @@ describe("should give first time bonus", () => {
       lotteryParticipantDirectSignups: getLotteryParticipantDirectSignups(
         [
           getPreviousDirectSignup({
-            userId: users[0].userId,
+            userId: users[0]!.userId,
             programItemId: preConventionWeekProgramItem.programItemId,
             priority: DIRECT_SIGNUP_PRIORITY,
           }),
@@ -379,7 +379,7 @@ test("treats this run's own win as current for a batched program item", () => {
           count: 1,
           userSignups: [
             {
-              userId: users[0].userId,
+              userId: users[0]!.userId,
               priority: 1,
               signedToStartTime: testProgramItem.startTime,
               signupTime: testProgramItem.startTime,

@@ -149,7 +149,7 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items and email noti
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(mockUser.userId);
+  expect(usersWithAssignEventLogItem[0]!.userId).toEqual(mockUser.userId);
 
   const usersWithNoAssignEventLogItem = usersWithEventLogAction(
     usersAfterSave,
@@ -157,7 +157,7 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items and email noti
   );
 
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(mockUser2.userId);
+  expect(usersWithNoAssignEventLogItem[0]!.userId).toEqual(mockUser2.userId);
 });
 
 test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTimesByParentIds' program item", async () => {
@@ -203,15 +203,15 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTime
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(mockUser.userId);
+  expect(usersWithAssignEventLogItem[0]!.userId).toEqual(mockUser.userId);
 
   // The hour the attendee turns up, not the parent hour the run was scheduled at
   const newAssignmentItems =
-    usersWithAssignEventLogItem[0].eventLogItems.filter(
+    usersWithAssignEventLogItem[0]!.eventLogItems.filter(
       (eventLogItem) => eventLogItem.action === EventLogAction.NEW_ASSIGNMENT,
     );
   expect(newAssignmentItems).toHaveLength(1);
-  expect(newAssignmentItems[0].programItemStartTime).toEqual(
+  expect(newAssignmentItems[0]!.programItemStartTime).toEqual(
     testProgramItem.startTime,
   );
 
@@ -221,28 +221,28 @@ test("should add NEW_ASSIGNMENT and NO_ASSIGNMENT event log items for 'startTime
   );
 
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(mockUser2.userId);
+  expect(usersWithNoAssignEventLogItem[0]!.userId).toEqual(mockUser2.userId);
 
   // One starting time in the batch, so the rejection names that hour and records no span
   const noAssignmentItems =
-    usersWithNoAssignEventLogItem[0].eventLogItems.filter(
+    usersWithNoAssignEventLogItem[0]!.eventLogItems.filter(
       (eventLogItem) => eventLogItem.action === EventLogAction.NO_ASSIGNMENT,
     );
   expect(noAssignmentItems).toHaveLength(1);
-  expect(noAssignmentItems[0].programItemStartTime).toEqual(
+  expect(noAssignmentItems[0]!.programItemStartTime).toEqual(
     testProgramItem.startTime,
   );
-  expect(noAssignmentItems[0].lastProgramItemEndTime).toBeUndefined();
+  expect(noAssignmentItems[0]!.lastProgramItemEndTime).toBeUndefined();
 
   const queueAfterUserSignup = queueService.getItems();
 
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].userId).toEqual(mockUser.userId);
-  expect(queueAfterUserSignup[0].type).toEqual(
+  expect(queueAfterUserSignup[0]!.userId).toEqual(mockUser.userId);
+  expect(queueAfterUserSignup[0]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_ACCEPTED,
   );
-  expect(queueAfterUserSignup[1].userId).toEqual(mockUser2.userId);
-  expect(queueAfterUserSignup[1].type).toEqual(
+  expect(queueAfterUserSignup[1]!.userId).toEqual(mockUser2.userId);
+  expect(queueAfterUserSignup[1]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
 
@@ -274,12 +274,12 @@ Terveisin / Sincerely Konsti`;
     "Konsti-arvonnan tulos / Results for Konsti lottery sign-up";
 
   expect(messages).toHaveLength(2);
-  expect(messages[0].text).toEqual(expectedAcceptedBody);
-  expect(messages[0].subject).toEqual(expectedAcceptedSubject);
-  expect(messages[0].to).toEqual("user@example.com");
-  expect(messages[1].text).toEqual(expectedRejectedBody);
-  expect(messages[1].subject).toEqual(expectedRejectedSubject);
-  expect(messages[1].to).toEqual("user@example.com");
+  expect(messages[0]!.text).toEqual(expectedAcceptedBody);
+  expect(messages[0]!.subject).toEqual(expectedAcceptedSubject);
+  expect(messages[0]!.to).toEqual("user@example.com");
+  expect(messages[1]!.text).toEqual(expectedRejectedBody);
+  expect(messages[1]!.subject).toEqual(expectedRejectedSubject);
+  expect(messages[1]!.to).toEqual("user@example.com");
 });
 
 test("should add NO_ASSIGNMENT event log item to group members", async () => {
@@ -322,10 +322,10 @@ test("should add NO_ASSIGNMENT event log item to group members", async () => {
 
   const queueAfterUserSignup = queueService.getItems();
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].type).toEqual(
+  expect(queueAfterUserSignup[0]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
-  expect(queueAfterUserSignup[1].type).toEqual(
+  expect(queueAfterUserSignup[1]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
 });
@@ -385,9 +385,9 @@ test("should only add one event log item with multiple lottery sign-ups", async 
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(mockUser.userId);
-  expect(usersWithAssignEventLogItem[0].eventLogItems).lengthOf(1);
-  expect(usersWithAssignEventLogItem[0].eventLogItems[0].action).toEqual(
+  expect(usersWithAssignEventLogItem[0]!.userId).toEqual(mockUser.userId);
+  expect(usersWithAssignEventLogItem[0]!.eventLogItems).lengthOf(1);
+  expect(usersWithAssignEventLogItem[0]!.eventLogItems[0]!.action).toEqual(
     EventLogAction.NEW_ASSIGNMENT,
   );
 
@@ -397,20 +397,20 @@ test("should only add one event log item with multiple lottery sign-ups", async 
   );
 
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(mockUser2.userId);
-  expect(usersWithNoAssignEventLogItem[0].eventLogItems).lengthOf(1);
-  expect(usersWithNoAssignEventLogItem[0].eventLogItems[0].action).toEqual(
+  expect(usersWithNoAssignEventLogItem[0]!.userId).toEqual(mockUser2.userId);
+  expect(usersWithNoAssignEventLogItem[0]!.eventLogItems).lengthOf(1);
+  expect(usersWithNoAssignEventLogItem[0]!.eventLogItems[0]!.action).toEqual(
     EventLogAction.NO_ASSIGNMENT,
   );
 
   const queueAfterUserSignup = queueService.getItems();
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].userId).toEqual(mockUser.userId);
-  expect(queueAfterUserSignup[0].type).toEqual(
+  expect(queueAfterUserSignup[0]!.userId).toEqual(mockUser.userId);
+  expect(queueAfterUserSignup[0]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_ACCEPTED,
   );
-  expect(queueAfterUserSignup[1].userId).toEqual(mockUser2.userId);
-  expect(queueAfterUserSignup[1].type).toEqual(
+  expect(queueAfterUserSignup[1]!.userId).toEqual(mockUser2.userId);
+  expect(queueAfterUserSignup[1]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
 });
@@ -444,8 +444,8 @@ test("should not add event log items after assignment if a direct sign-up is dro
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
-  expect(signupsAfterSave[0].count).toEqual(3);
-  expect(signupsAfterSave[0].userSignups).toHaveLength(3);
+  expect(signupsAfterSave[0]!.count).toEqual(3);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(3);
 
   const usersAfterSave = unsafelyUnwrap(await findUsers());
   const usersWithoutEventLogItem = usersAfterSave.filter(
@@ -496,7 +496,7 @@ test("should give users a NO_ASSIGNMENT message when multiple direct sign-ups ar
   // Only two sign-ups fit, the other two are dropped
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
-  expect(signupsAfterSave[0].userSignups).toHaveLength(2);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(2);
 
   const usersAfterSave = unsafelyUnwrap(await findUsers());
 
@@ -635,21 +635,23 @@ test("should not send notifications to users without email addresses but still c
   );
 
   expect(usersWithAssignEventLogItem).toHaveLength(1);
-  expect(usersWithAssignEventLogItem[0].userId).toEqual(
+  expect(usersWithAssignEventLogItem[0]!.userId).toEqual(
     userWithoutEmail.userId,
   );
   expect(usersWithNoAssignEventLogItem).toHaveLength(1);
-  expect(usersWithNoAssignEventLogItem[0].userId).toEqual(userWithEmail.userId);
+  expect(usersWithNoAssignEventLogItem[0]!.userId).toEqual(
+    userWithEmail.userId,
+  );
 
   const queueAfterUserSignup = queueService.getItems();
 
   expect(queueAfterUserSignup).toHaveLength(2);
-  expect(queueAfterUserSignup[0].userId).toEqual(userWithoutEmail.userId);
-  expect(queueAfterUserSignup[0].type).toEqual(
+  expect(queueAfterUserSignup[0]!.userId).toEqual(userWithoutEmail.userId);
+  expect(queueAfterUserSignup[0]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_ACCEPTED,
   );
-  expect(queueAfterUserSignup[1].userId).toEqual(userWithEmail.userId);
-  expect(queueAfterUserSignup[1].type).toEqual(
+  expect(queueAfterUserSignup[1]!.userId).toEqual(userWithEmail.userId);
+  expect(queueAfterUserSignup[1]!.type).toEqual(
     NotificationTaskType.SEND_EMAIL_REJECTED,
   );
 
@@ -658,7 +660,7 @@ test("should not send notifications to users without email addresses but still c
 
   const messages = queueService.getSender().getSentEmails();
   expect(messages).toHaveLength(1);
-  expect(messages[0].to).toEqual(userWithEmail.email);
+  expect(messages[0]!.to).toEqual(userWithEmail.email);
 });
 
 test("should summarize sent and skipped emails once the queue drains", async () => {
@@ -751,8 +753,8 @@ test("should respect email notification permissions based on email field", async
 
   const messages = queueService.getSender().getSentEmails();
   expect(messages).toHaveLength(1);
-  expect(messages[0].to).toEqual(userWithEmail.email);
-  expect(messages[0].subject).toEqual(
+  expect(messages[0]!.to).toEqual(userWithEmail.email);
+  expect(messages[0]!.subject).toEqual(
     "Konsti-arvonnan tulos / Results for Konsti lottery sign-up",
   );
 });
@@ -811,8 +813,8 @@ test("should handle mixed email permissions in groups", async () => {
 
   const messages = queueService.getSender().getSentEmails();
   expect(messages).toHaveLength(1);
-  expect(messages[0].to).toEqual(userWithEmail.email);
-  expect(messages[0].subject).toEqual(
+  expect(messages[0]!.to).toEqual(userWithEmail.email);
+  expect(messages[0]!.subject).toEqual(
     "Konsti-arvonnan tulos / Results for Konsti lottery sign-up",
   );
 });
@@ -954,18 +956,18 @@ test("should replace a winner's own direct sign-up for the program item they win
   const [signup] = unsafelyUnwrap(await findDirectSignups());
 
   // The spot they already held is rewritten, not added beside itself
-  const mockUserSignups = signup.userSignups.filter(
+  const mockUserSignups = signup!.userSignups.filter(
     (userSignup) => userSignup.userId === mockUser.userId,
   );
   expect(mockUserSignups).toHaveLength(1);
-  expect(mockUserSignups[0].priority).toEqual(1);
+  expect(mockUserSignups[0]!.priority).toEqual(1);
 
   // The spot they held was theirs either way, so it never counted against the other winner
-  const usernames = signup.userSignups.map((userSignup) => userSignup.userId);
+  const usernames = signup!.userSignups.map((userSignup) => userSignup.userId);
   expect(usernames).toEqual(
     expect.arrayContaining([mockUser.userId, mockUser2.userId]),
   );
-  expect(signup.count).toEqual(2);
+  expect(signup!.count).toEqual(2);
 });
 
 // Two consecutive half hour slots lotteried as one batch, the way a fleamarket day is, with
@@ -1016,19 +1018,21 @@ test("should record the whole span a batched lottery covered on its rejections",
   });
 
   const [userAfterSave] = unsafelyUnwrap(await findUsers());
-  const noAssignmentItems = userAfterSave.eventLogItems.filter(
+  const noAssignmentItems = userAfterSave!.eventLogItems.filter(
     (item) => item.action === EventLogAction.NO_ASSIGNMENT,
   );
   expect(noAssignmentItems).toHaveLength(1);
 
   // First start to last end, which is the range the batch's titles show
-  expect(noAssignmentItems[0].programItemStartTime).toEqual(
+  expect(noAssignmentItems[0]!.programItemStartTime).toEqual(
     testProgramItem.startTime,
   );
-  expect(noAssignmentItems[0].lastProgramItemEndTime).toEqual(
+  expect(noAssignmentItems[0]!.lastProgramItemEndTime).toEqual(
     laterProgramItem.endTime,
   );
-  expect(noAssignmentItems[0].programType).toEqual(testProgramItem.programType);
+  expect(noAssignmentItems[0]!.programType).toEqual(
+    testProgramItem.programType,
+  );
 
   queueService.getQueue().resume();
   await queueService.getQueue().drained();
@@ -1038,7 +1042,7 @@ test("should record the whole span a batched lottery covered on its rejections",
 
   // The same span and program type the event log names, worded as a range because the far end
   // is an end time rather than a start
-  expect(rejectedMessage.text).toEqual(`Hei ${mockUser.username}!
+  expect(rejectedMessage!.text).toEqual(`Hei ${mockUser.username}!
 Roolipelit välillä pe 26.7.2019 17:00 - pe 26.7.2019 18:00 arvottiin.
 Et valitettavasti päässyt arvonnassa yhteenkään ohjelmaan johon ilmoittauduit.
 
@@ -1063,16 +1067,16 @@ test("should not record a span when the lottery covered a single starting time",
   });
 
   const [userAfterSave] = unsafelyUnwrap(await findUsers());
-  const noAssignmentItems = userAfterSave.eventLogItems.filter(
+  const noAssignmentItems = userAfterSave!.eventLogItems.filter(
     (item) => item.action === EventLogAction.NO_ASSIGNMENT,
   );
   expect(noAssignmentItems).toHaveLength(1);
 
-  expect(noAssignmentItems[0].programItemStartTime).toEqual(
+  expect(noAssignmentItems[0]!.programItemStartTime).toEqual(
     testProgramItem.startTime,
   );
-  expect(noAssignmentItems[0].lastProgramItemEndTime).toBeUndefined();
-  expect(noAssignmentItems[0].programType).toBeUndefined();
+  expect(noAssignmentItems[0]!.lastProgramItemEndTime).toBeUndefined();
+  expect(noAssignmentItems[0]!.programType).toBeUndefined();
 });
 
 test("should span a rejection over the batch, whichever slots were lotteried", async () => {
@@ -1087,19 +1091,19 @@ test("should span a rejection over the batch, whichever slots were lotteried", a
   });
 
   const [userAfterSave] = unsafelyUnwrap(await findUsers());
-  const noAssignmentItems = userAfterSave.eventLogItems.filter(
+  const noAssignmentItems = userAfterSave!.eventLogItems.filter(
     (item) => item.action === EventLogAction.NO_ASSIGNMENT,
   );
   expect(noAssignmentItems).toHaveLength(1);
 
   // The parent hour is when the run was scheduled, and no slot the attendee saw starts then
-  expect(noAssignmentItems[0].programItemStartTime).not.toEqual(
+  expect(noAssignmentItems[0]!.programItemStartTime).not.toEqual(
     parentStartTime,
   );
-  expect(noAssignmentItems[0].programItemStartTime).toEqual(
+  expect(noAssignmentItems[0]!.programItemStartTime).toEqual(
     firstProgramItem.startTime,
   );
-  expect(noAssignmentItems[0].lastProgramItemEndTime).toEqual(
+  expect(noAssignmentItems[0]!.lastProgramItemEndTime).toEqual(
     laterProgramItem.endTime,
   );
 });
@@ -1125,7 +1129,7 @@ test("should still tell the losers when the placed spots cannot be read", async 
 
   const [userAfterSave] = unsafelyUnwrap(await findUsers());
   expect(
-    userAfterSave.eventLogItems.map((eventLogItem) => eventLogItem.action),
+    userAfterSave!.eventLogItems.map((eventLogItem) => eventLogItem.action),
   ).toContain(EventLogAction.NO_ASSIGNMENT);
 });
 

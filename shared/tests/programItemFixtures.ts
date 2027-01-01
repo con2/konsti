@@ -55,7 +55,9 @@ export const twoPhaseProgramItem = (
 ): ProgramItem => {
   const lotteryProgramItem = {
     ...programItem,
-    programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+    programType:
+      eventConfig.get().twoPhaseSignupProgramTypes[0] ??
+      programItem.programType,
     startTime,
     ...overrides,
   };

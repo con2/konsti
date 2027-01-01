@@ -124,7 +124,7 @@ describe("importWithRetry", () => {
     // The loader names only the document in its stack, and that frame carries
     // no build stamp, so reporting its error would have the injected-script
     // filter discard it as third-party
-    const [reported] = vi.mocked(captureException).mock.calls[0];
+    const [reported] = vi.mocked(captureException).mock.calls[0]!;
     expect(reported).not.toBe(loaderError);
     expect(reported).toBeInstanceOf(Error);
     expect((reported as Error).message).toContain(

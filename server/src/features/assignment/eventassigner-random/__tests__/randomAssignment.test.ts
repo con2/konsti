@@ -31,7 +31,7 @@ describe("randomAssignment", () => {
     };
     const assignments = Array.from(
       { length: 100 },
-      () => randomAssignment(input)[0].assignment,
+      () => randomAssignment(input)[0]!.assignment,
     );
     expect(new Set(assignments)).toEqual(new Set(["first", "second"]));
   });

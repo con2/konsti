@@ -136,7 +136,7 @@ describe(`POST ${ApiEndpoint.ASSIGNMENT}`, () => {
 
     // Nothing was lotteried, so the program item can still take direct sign-ups
     const programItems = unsafelyUnwrap(await findProgramItems());
-    expect(programItems[0].lotteryRanForStartTime).toBeUndefined();
+    expect(programItems[0]!.lotteryRanForStartTime).toBeUndefined();
   });
 
   test("should refuse a manual assignment while lottery sign-up for that starting time is open", async () => {
@@ -157,8 +157,8 @@ describe(`POST ${ApiEndpoint.ASSIGNMENT}`, () => {
     expect(body.errorId).toEqual("lotterySignupStillOpen");
 
     const programItems = unsafelyUnwrap(await findProgramItems());
-    expect(programItems[0].lotteryRanForStartTime).toBeUndefined();
-    expect(programItems[0].passedOverForLottery).toBeUndefined();
+    expect(programItems[0]!.lotteryRanForStartTime).toBeUndefined();
+    expect(programItems[0]!.passedOverForLottery).toBeUndefined();
   });
 
   test("should allow a manual assignment while the lottery for that starting time is still due", async () => {

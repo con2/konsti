@@ -42,7 +42,7 @@ describe("#updateGroupsAfterAssignemnt", () => {
       groups,
       unassignedGroups,
       assignment,
-      groups[0],
+      groups[0]!,
       12,
       runMode,
     );
@@ -71,7 +71,7 @@ describe("#updateGroupsAfterAssignemnt", () => {
       groups,
       unassignedGroups,
       assignment,
-      groups[4],
+      groups[4]!,
       551,
       runMode,
     );

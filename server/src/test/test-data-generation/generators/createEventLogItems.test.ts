@@ -127,7 +127,7 @@ test("a full program item produces a noAssignment entry instead of an assignment
   // never produce a newAssignment message
   const { eventLogItems } = await getSavedUser(mockUser.userId);
   expect(eventLogItems).toHaveLength(1);
-  expect(eventLogItems[0].action).toEqual(EventLogAction.NO_ASSIGNMENT);
+  expect(eventLogItems[0]!.action).toEqual(EventLogAction.NO_ASSIGNMENT);
 });
 
 test("records the lottery it simulates, so a later programme import does not pass the program items over", async () => {
@@ -268,11 +268,11 @@ test("a rejection from a batched lottery names the span the lottery covered", as
 
   const { eventLogItems } = await getSavedUser(mockUser.userId);
   expect(eventLogItems).toHaveLength(1);
-  expect(eventLogItems[0].action).toEqual(EventLogAction.NO_ASSIGNMENT);
+  expect(eventLogItems[0]!.action).toEqual(EventLogAction.NO_ASSIGNMENT);
   // Both ends of the span, not the parent hour the batch was lotteried at
-  expect(eventLogItems[0].programItemStartTime).toEqual(firstStartTime);
-  expect(eventLogItems[0].lastProgramItemEndTime).toEqual(lastEndTime);
-  expect(eventLogItems[0].programType).toEqual(testProgramItem.programType);
+  expect(eventLogItems[0]!.programItemStartTime).toEqual(firstStartTime);
+  expect(eventLogItems[0]!.lastProgramItemEndTime).toEqual(lastEndTime);
+  expect(eventLogItems[0]!.programType).toEqual(testProgramItem.programType);
 });
 
 test("users without lottery sign-ups get no assignment event log entries", async () => {

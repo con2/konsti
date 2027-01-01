@@ -119,7 +119,7 @@ describe("mapping cancellation from Kompassi", () => {
 
     const programItems = unsafelyUnwrap(await getProgramItemsForEvent());
     expect(programItems.map((p) => [p.programItemId, p.state])).toEqual([
-      [scheduleItem.slug, State.ACCEPTED],
+      [scheduleItem!.slug, State.ACCEPTED],
       ["cancelled-run", State.CANCELLED],
     ]);
   });

@@ -54,7 +54,7 @@ const traconEventConfig = {
 // The batch under test is the event's own first one
 const [batchParentId, batchStartTime] = [
   ...traconEventConfig.startTimesByParentIds,
-][0];
+][0]!;
 
 const attendeeCount = 18;
 
@@ -140,7 +140,7 @@ const seedAttendees = async (slots: ProgramItem[]): Promise<void> => {
   const users = unsafelyUnwrap(await findUsers());
   for (const [index, user] of users.entries()) {
     const lotterySignups: LotterySignup[] = [0, 1, 2].map((offset) => {
-      const slot = slots[(index + offset) % slots.length];
+      const slot = slots[(index + offset) % slots.length]!;
       return {
         programItemId: slot.programItemId,
         priority: offset + 1,

@@ -68,7 +68,7 @@ describe("Sentry error reporting (client)", () => {
 
     const events = getCapturedEvents();
     expect(events).toHaveLength(1);
-    expect(events[0].exception?.values?.[0]).toMatchObject({
+    expect(events[0]!.exception?.values?.[0]).toMatchObject({
       type: "Error",
       value: "Client boom",
     });
@@ -87,7 +87,7 @@ describe("Sentry error reporting (client)", () => {
 
     const events = getCapturedEvents();
     expect(events).toHaveLength(1);
-    expect(events[0].user?.ip_address).toBeUndefined();
+    expect(events[0]!.user?.ip_address).toBeUndefined();
   });
 });
 
@@ -222,6 +222,6 @@ describe("Injected-script filter behaviour switch", () => {
 
     const events = getCapturedEvents();
     expect(events).toHaveLength(1);
-    expect(events[0].tags?.third_party_code).toBe(true);
+    expect(events[0]!.tags?.third_party_code).toBe(true);
   });
 });
