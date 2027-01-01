@@ -28,7 +28,7 @@ test("should report the logged Error with its cause", async () => {
 
   const events = getCapturedEvents();
   expect(events).toHaveLength(1);
-  expect(events[0].exception?.values?.map((value) => value.value)).toEqual([
+  expect(events[0]!.exception?.values?.map((value) => value.value)).toEqual([
     "Disk full",
     "Saving failed",
   ]);
@@ -47,7 +47,7 @@ test("should report an Error logged on its own through the app logger", async ()
 
   const events = getCapturedEvents();
   expect(events).toHaveLength(1);
-  expect(events[0].exception?.values?.map((value) => value.value)).toEqual([
+  expect(events[0]!.exception?.values?.map((value) => value.value)).toEqual([
     "Disk full",
     "Saving failed",
   ]);
@@ -66,7 +66,7 @@ test("should attach a cause that is not an Error as extra data", async () => {
 
   const events = getCapturedEvents();
   expect(events).toHaveLength(1);
-  expect(events[0].extra).toMatchObject({ cause: "[object Object]" });
+  expect(events[0]!.extra).toMatchObject({ cause: "[object Object]" });
 });
 
 test("should describe a cause object that has no prototype", async () => {
@@ -79,7 +79,7 @@ test("should describe a cause object that has no prototype", async () => {
   await flush(2000);
 
   const events = getCapturedEvents();
-  expect(events[0].extra).toMatchObject({ cause: "[object Object]" });
+  expect(events[0]!.extra).toMatchObject({ cause: "[object Object]" });
 });
 
 test("should send a primitive cause as its value", async () => {
@@ -92,7 +92,7 @@ test("should send a primitive cause as its value", async () => {
   await flush(2000);
 
   const events = getCapturedEvents();
-  expect(events[0].extra).toMatchObject({ cause: "Disk full" });
+  expect(events[0]!.extra).toMatchObject({ cause: "Disk full" });
 });
 
 test("should report an Error whose causes loop back on themselves", async () => {
@@ -122,7 +122,7 @@ test("should report an Error with an empty message through the app logger", asyn
 
   const events = getCapturedEvents();
   expect(events).toHaveLength(1);
-  expect(events[0].exception?.values?.map((value) => value.value)).toEqual([
+  expect(events[0]!.exception?.values?.map((value) => value.value)).toEqual([
     "Disk full",
     "",
   ]);
@@ -151,6 +151,6 @@ test("should not carry one log's extra data over to the next", async () => {
 
   const events = getCapturedEvents();
   expect(events).toHaveLength(2);
-  expect(events[0].extra).toMatchObject({ programItemId: "abc" });
-  expect(events[1].extra).not.toHaveProperty("programItemId");
+  expect(events[0]!.extra).toMatchObject({ programItemId: "abc" });
+  expect(events[1]!.extra).not.toHaveProperty("programItemId");
 });

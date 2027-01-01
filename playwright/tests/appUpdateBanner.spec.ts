@@ -184,7 +184,7 @@ test("A later build gets a transparent reload of its own", async ({
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
       startTime: programItemStartTime,
       endTime: addHours(new Date(programItemStartTime), 4).toISOString(),
     },
@@ -262,7 +262,7 @@ test("Update reloads transparently on the first navigation, but only once per bu
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+      programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
       startTime: programItemStartTime,
       endTime: addHours(new Date(programItemStartTime), 4).toISOString(),
     },

@@ -25,7 +25,7 @@ describe("Sentry error reporting (server)", () => {
 
     const events = getCapturedEvents();
     expect(events).toHaveLength(1);
-    expect(events[0].exception?.values?.[0]).toMatchObject({
+    expect(events[0]!.exception?.values?.[0]).toMatchObject({
       type: "Error",
       value: "Server boom",
     });
@@ -48,7 +48,7 @@ describe("Sentry error reporting (server)", () => {
 
     const events = getCapturedEvents();
     expect(events).toHaveLength(1);
-    expect(events[0].user?.id).toBe("user-1");
-    expect(events[0].user?.ip_address).toBeUndefined();
+    expect(events[0]!.user?.id).toBe("user-1");
+    expect(events[0]!.user?.ip_address).toBeUndefined();
   });
 });

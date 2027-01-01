@@ -79,7 +79,9 @@ test("should insert new program item into collection and add new direct sign-up 
   // Direct sign-up document
   const directSignups = unsafelyUnwrap(await findDirectSignups());
   expect(directSignups).toHaveLength(1);
-  expect(directSignups[0].programItemId).toEqual(testProgramItem.programItemId);
+  expect(directSignups[0]!.programItemId).toEqual(
+    testProgramItem.programItemId,
+  );
 });
 
 test("should remove program item document and direct sign-up document when program item is removed", async () => {
@@ -662,14 +664,14 @@ test("should remove lottery sign-up but keep favorites when programType is chang
   const user = await getSavedUser(mockUser.userId);
   expect(user.favoriteProgramItemIds).toHaveLength(2);
   expect(user.lotterySignups).toHaveLength(1);
-  expect(user.lotterySignups[0].programItemId).toEqual(
+  expect(user.lotterySignups[0]!.programItemId).toEqual(
     testProgramItem2.programItemId,
   );
   expect(user.eventLogItems).toHaveLength(1);
-  expect(user.eventLogItems[0].programItemId).toEqual(
+  expect(user.eventLogItems[0]!.programItemId).toEqual(
     testProgramItem.programItemId,
   );
-  expect(user.eventLogItems[0].action).toEqual(
+  expect(user.eventLogItems[0]!.action).toEqual(
     EventLogAction.PROGRAM_ITEM_NO_LOTTERY_ANYMORE,
   );
 

@@ -66,7 +66,7 @@ test("should remove lottery sign-ups for moved program items from users", async 
   const updatedUser = await getSavedUser(mockUser.userId);
 
   expect(updatedUser.lotterySignups.length).toEqual(1);
-  expect(updatedUser.lotterySignups[0].programItemId).toEqual(
+  expect(updatedUser.lotterySignups[0]!.programItemId).toEqual(
     testProgramItem2.programItemId,
   );
 });
@@ -159,8 +159,8 @@ test("should notify a user only once for a moved item they have both a lottery a
 
   // Same item via both sign-up types -> a single notification, not two
   expect(movedEvents).toHaveLength(1);
-  expect(movedEvents[0].programItemId).toEqual(testProgramItem.programItemId);
-  expect(movedEvents[0].programItemStartTime).toEqual(
+  expect(movedEvents[0]!.programItemId).toEqual(testProgramItem.programItemId);
+  expect(movedEvents[0]!.programItemStartTime).toEqual(
     addHours(new Date(testProgramItem.startTime), 1).toISOString(),
   );
 });

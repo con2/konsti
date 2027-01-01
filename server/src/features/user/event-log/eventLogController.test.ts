@@ -99,7 +99,7 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     const user = await getSavedUser(mockUser.userId);
 
     const data: PostEventLogIsSeenRequest = {
-      eventLogItemId: user.eventLogItems[0].eventLogItemId,
+      eventLogItemId: user.eventLogItems[0]!.eventLogItemId,
       isSeen: true,
     };
     const response = await request(server)
@@ -112,6 +112,6 @@ describe(`POST ${ApiEndpoint.EVENT_LOG_IS_SEEN}`, () => {
     expect(body.message).toEqual("Event saved");
 
     const updatedUser = await getSavedUser(mockUser.userId);
-    expect(updatedUser.eventLogItems[0].isSeen).toEqual(true);
+    expect(updatedUser.eventLogItems[0]!.isSeen).toEqual(true);
   });
 });

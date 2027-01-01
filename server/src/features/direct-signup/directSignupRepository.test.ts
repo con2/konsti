@@ -50,7 +50,7 @@ test("should add new direct sign-up for user", async () => {
   );
 
   expect(response.programItemId).toEqual(testProgramItem.programItemId);
-  expect(response.userSignups[0].userId).toEqual(mockUser.userId);
+  expect(response.userSignups[0]!.userId).toEqual(mockUser.userId);
 });
 
 test("should delete direct sign-up from user", async () => {
@@ -74,8 +74,8 @@ test("should fetch program item direct sign-ups", async () => {
     await findDirectSignupsByProgramItemIds([testProgramItem.programItemId]),
   );
 
-  expect(response[0].programItemId).toEqual(testProgramItem.programItemId);
-  expect(response[0].userSignups[0].userId).toEqual(mockUser.userId);
+  expect(response[0]!.programItemId).toEqual(testProgramItem.programItemId);
+  expect(response[0]!.userSignups[0]!.userId).toEqual(mockUser.userId);
 });
 
 test("should limit max attendees if too many passed to saveDirectSignups", async () => {
@@ -101,8 +101,8 @@ test("should limit max attendees if too many passed to saveDirectSignups", async
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
-  expect(signupsAfterSave[0].count).toEqual(2);
-  expect(signupsAfterSave[0].userSignups).toHaveLength(2);
+  expect(signupsAfterSave[0]!.count).toEqual(2);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(2);
 });
 
 test("should set count to total userSignups when appending to a program item that already has direct sign-ups", async () => {
@@ -123,9 +123,9 @@ test("should set count to total userSignups when appending to a program item tha
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
-  expect(signupsAfterSave[0].userSignups).toHaveLength(2);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(2);
   // count must reflect the total userSignups, not just the appended batch
-  expect(signupsAfterSave[0].count).toEqual(2);
+  expect(signupsAfterSave[0]!.count).toEqual(2);
 });
 
 test("should not add multiple duplicate direct sign-ups for same user", async () => {
@@ -141,8 +141,8 @@ test("should not add multiple duplicate direct sign-ups for same user", async ()
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
-  expect(signupsAfterSave[0].count).toEqual(1);
-  expect(signupsAfterSave[0].userSignups).toHaveLength(1);
+  expect(signupsAfterSave[0]!.count).toEqual(1);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(1);
 });
 
 test("should remove several users' direct sign-ups in one delDirectSignups call", async () => {
@@ -171,8 +171,8 @@ test("should remove several users' direct sign-ups in one delDirectSignups call"
 
   const signupsAfterDelete = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterDelete).toHaveLength(1);
-  expect(signupsAfterDelete[0].userSignups).toHaveLength(0);
-  expect(signupsAfterDelete[0].count).toEqual(0);
+  expect(signupsAfterDelete[0]!.userSignups).toHaveLength(0);
+  expect(signupsAfterDelete[0]!.count).toEqual(0);
 });
 
 test("should not delete multiple times if delete called multiple times", async () => {
@@ -189,8 +189,8 @@ test("should not delete multiple times if delete called multiple times", async (
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
   expect(signupsAfterSave).toHaveLength(1);
-  expect(signupsAfterSave[0].count).toEqual(0);
-  expect(signupsAfterSave[0].userSignups).toHaveLength(0);
+  expect(signupsAfterSave[0]!.count).toEqual(0);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(0);
 });
 
 test("should find a parent-batched item's direct sign-ups by its own start time", async () => {
@@ -224,8 +224,8 @@ test("should find a parent-batched item's direct sign-ups by its own start time"
   );
 
   expect(signups).toHaveLength(1);
-  expect(signups[0].programItemId).toEqual(testProgramItem.programItemId);
-  expect(signups[0].userId).toEqual(mockUser.userId);
+  expect(signups[0]!.programItemId).toEqual(testProgramItem.programItemId);
+  expect(signups[0]!.userId).toEqual(mockUser.userId);
 });
 
 test("should count existing attendees against maxAttendance when appending", async () => {
@@ -251,8 +251,8 @@ test("should count existing attendees against maxAttendance when appending", asy
   expect(response.droppedSignups).toHaveLength(1);
 
   const signupsAfterSave = unsafelyUnwrap(await findDirectSignups());
-  expect(signupsAfterSave[0].userSignups).toHaveLength(2);
-  expect(signupsAfterSave[0].count).toEqual(2);
+  expect(signupsAfterSave[0]!.userSignups).toHaveLength(2);
+  expect(signupsAfterSave[0]!.count).toEqual(2);
 });
 
 test("should report the assignment's direct sign-ups as dropped when the program item has no direct sign-up document", async () => {
@@ -315,8 +315,8 @@ test("should keep existing direct sign-ups when the empty sign-up document is cr
 
   const signups = unsafelyUnwrap(await findDirectSignups());
   expect(signups).toHaveLength(1);
-  expect(signups[0].userSignups).toHaveLength(1);
-  expect(signups[0].count).toEqual(1);
+  expect(signups[0]!.userSignups).toHaveLength(1);
+  expect(signups[0]!.count).toEqual(1);
 });
 
 test("should create the sign-up document once when two callers create it at the same time", async () => {
@@ -412,7 +412,7 @@ test("should report an assignment's direct sign-up the attendance cap cut from a
   expect(response.droppedSignups).toEqual([mockPostDirectSignupRequest]);
 
   const signups = unsafelyUnwrap(await findDirectSignups());
-  expect(signups[0].userSignups.map((userSignup) => userSignup.userId)).toEqual(
-    [mockUser2.userId],
-  );
+  expect(
+    signups[0]!.userSignups.map((userSignup) => userSignup.userId),
+  ).toEqual([mockUser2.userId]);
 });

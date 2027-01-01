@@ -22,7 +22,7 @@ test("excludes lottery sign-ups for items whose lottery already ran (different s
   const pastStartTime = subHours(new Date(assignmentTime), 2).toISOString();
 
   const user = {
-    ...getUsers({ count: 1 })[0],
+    ...getUsers({ count: 1 })[0]!,
     lotterySignups: [
       {
         programItemId: testProgramItem2.programItemId,
@@ -40,7 +40,7 @@ test("excludes lottery sign-ups for items whose lottery already ran (different s
   const groups = getGroups([[user]], assignmentTime, [testProgramItem]);
 
   expect(groups).toHaveLength(1);
-  expect(groups[0].pref).toEqual([testProgramItem.programItemId]);
+  expect(groups[0]!.pref).toEqual([testProgramItem.programItemId]);
 });
 
 test("should return as many groups as user groups", () => {

@@ -319,7 +319,7 @@ describe.each([
 
       const userAfterSave = await getSavedUser(mockUser.userId);
       expect(userAfterSave.eventLogItems).toHaveLength(1);
-      expect(userAfterSave.eventLogItems[0].action).toEqual(
+      expect(userAfterSave.eventLogItems[0]!.action).toEqual(
         EventLogAction.NEW_ASSIGNMENT,
       );
     });
@@ -374,13 +374,13 @@ describe.each([
 
       const user1AfterSave = await getSavedUser(mockUser.userId);
       expect(user1AfterSave.eventLogItems).toHaveLength(1);
-      expect(user1AfterSave.eventLogItems[0].action).toEqual(
+      expect(user1AfterSave.eventLogItems[0]!.action).toEqual(
         EventLogAction.NEW_ASSIGNMENT,
       );
 
       const user2AfterSave = await getSavedUser(mockUser2.userId);
       expect(user2AfterSave.eventLogItems).toHaveLength(1);
-      expect(user2AfterSave.eventLogItems[0].action).toEqual(
+      expect(user2AfterSave.eventLogItems[0]!.action).toEqual(
         EventLogAction.NEW_ASSIGNMENT,
       );
     });
@@ -429,7 +429,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       (signup) => signup.userSignups.length > 0,
     );
     expect(programItemsWithSignups).toHaveLength(1);
-    expect(programItemsWithSignups[0].programItemId).toEqual(
+    expect(programItemsWithSignups[0]!.programItemId).toEqual(
       testProgramItem.programItemId,
     );
 
@@ -453,7 +453,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       testProgramItem2.programItemId,
     );
     expect(assignmentSignup?.userSignups).toHaveLength(1);
-    expect(assignmentSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+    expect(assignmentSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
   });
 
   test("should not remove previous non-lottery sign-up if user doesn't have updated result", async () => {
@@ -525,7 +525,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
 
     expect(assignmentSignup?.userSignups.length).toEqual(1);
     expect(directSignupAlwaysOpenSignup?.userSignups.length).toEqual(1);
-    expect(directSignupAlwaysOpenSignup?.userSignups[0].userId).toEqual(
+    expect(directSignupAlwaysOpenSignup?.userSignups[0]!.userId).toEqual(
       mockUser2.userId,
     );
   });
@@ -692,7 +692,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
 
     expect(assignmentSignup?.userSignups.length).toEqual(1);
     expect(directSignupAlwaysOpenSignup?.userSignups.length).toEqual(1);
-    expect(directSignupAlwaysOpenSignup?.userSignups[0].userId).toEqual(
+    expect(directSignupAlwaysOpenSignup?.userSignups[0]!.userId).toEqual(
       mockUser2.userId,
     );
   });
@@ -764,7 +764,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       testProgramItem2.programItemId,
     );
     expect(assignmentSignup?.userSignups).toHaveLength(1);
-    expect(assignmentSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+    expect(assignmentSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
   });
 
   test("should not remove previous direct sign-up from moved program item if user doesn't have updated result", async () => {
@@ -830,7 +830,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       testProgramItem.programItemId,
     );
     expect(previousSignupFromMovedProgramItem?.userSignups).toHaveLength(1);
-    expect(previousSignupFromMovedProgramItem?.userSignups[0].userId).toEqual(
+    expect(previousSignupFromMovedProgramItem?.userSignups[0]!.userId).toEqual(
       mockUser.userId,
     );
 
@@ -838,7 +838,7 @@ describe("Assignment with multiple program types and directSignupAlwaysOpen", ()
       testProgramItem2.programItemId,
     );
     expect(assignmentSignup?.userSignups).toHaveLength(1);
-    expect(assignmentSignup?.userSignups[0].userId).toEqual(mockUser2.userId);
+    expect(assignmentSignup?.userSignups[0]!.userId).toEqual(mockUser2.userId);
   });
 });
 
@@ -1126,7 +1126,7 @@ describe("The lottery for a start time runs once", () => {
       }),
     );
     expect(firstRun.results).toHaveLength(1);
-    expect(firstRun.results[0].assignmentSignup.programItemId).toEqual(
+    expect(firstRun.results[0]!.assignmentSignup.programItemId).toEqual(
       testProgramItem.programItemId,
     );
 
@@ -1158,7 +1158,7 @@ describe("The lottery for a start time runs once", () => {
       testProgramItem.programItemId,
     );
     expect(firstItemSignup?.userSignups).toHaveLength(1);
-    expect(firstItemSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+    expect(firstItemSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
     const secondItemSignup = signupsByProgramItem.get(
       testProgramItem2.programItemId,
     );
@@ -1216,7 +1216,7 @@ describe("The lottery for a start time runs once", () => {
     // is acted on and the spot they held gives way to it
     expect(assignResults.status).toEqual(AssignmentResultStatus.SUCCESS);
     expect(assignResults.results).toHaveLength(1);
-    expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
+    expect(assignResults.results[0]!.assignmentSignup.programItemId).toEqual(
       testProgramItem2.programItemId,
     );
 
@@ -1230,7 +1230,7 @@ describe("The lottery for a start time runs once", () => {
       testProgramItem2.programItemId,
     );
     expect(preferenceSignup?.userSignups).toHaveLength(1);
-    expect(preferenceSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+    expect(preferenceSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
   });
 
   // A group has to land in one program item or none - splitting it is confusing, and a member
@@ -1349,7 +1349,7 @@ describe("The lottery for a start time runs once", () => {
     expect(assignResults.results.map((result) => result.userId)).toEqual([
       mockUser.userId,
     ]);
-    expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
+    expect(assignResults.results[0]!.assignmentSignup.programItemId).toEqual(
       testProgramItem.programItemId,
     );
   });
@@ -1817,7 +1817,7 @@ describe("The lottery for a start time runs once", () => {
 
     // The untouched program item is lotteried as normal
     expect(assignResults.results).toHaveLength(1);
-    expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
+    expect(assignResults.results[0]!.assignmentSignup.programItemId).toEqual(
       testProgramItem2.programItemId,
     );
 
@@ -1829,7 +1829,7 @@ describe("The lottery for a start time runs once", () => {
     expect(
       skippedSignup?.userSignups.map((userSignup) => userSignup.userId),
     ).toEqual([mockUser.userId]);
-    expect(skippedSignup?.userSignups[0].priority).toEqual(1);
+    expect(skippedSignup?.userSignups[0]!.priority).toEqual(1);
 
     // The hopeful took part and heard the outcome rather than being placed into it
     const user3 = await getSavedUser(mockUser3.userId);
@@ -2007,7 +2007,7 @@ describe("The lottery for a start time runs once", () => {
     expect(laterRun.results.map((result) => result.userId)).toEqual([
       mockUser.userId,
     ]);
-    expect(laterRun.results[0].assignmentSignup.programItemId).toEqual(
+    expect(laterRun.results[0]!.assignmentSignup.programItemId).toEqual(
       testProgramItem2.programItemId,
     );
 
@@ -2212,7 +2212,7 @@ test("Should write a results snapshot even when the lottery places nobody", asyn
 
   const savedResults = unsafelyUnwrap(await findResults());
   expect(savedResults).toHaveLength(1);
-  expect(savedResults[0].results).toHaveLength(0);
+  expect(savedResults[0]!.results).toHaveLength(0);
 });
 
 test("Should write a snapshot of the lottery groups to the results collection", async () => {
@@ -2244,7 +2244,7 @@ test("Should write a snapshot of the lottery groups to the results collection", 
 
   const savedResults = unsafelyUnwrap(await findResults());
   expect(savedResults).toHaveLength(1);
-  expect(savedResults[0].groups).toEqual([
+  expect(savedResults[0]!.groups).toEqual([
     {
       groupCode,
       groupCreatorId: mockUser.userId,
@@ -2393,7 +2393,7 @@ test("Should not fail assignment or skip overlap cleanup when notification queue
   const assignResults = unsafelyUnwrap(assignResultsResult);
   expect(assignResults.status).toEqual(AssignmentResultStatus.SUCCESS);
   expect(assignResults.results).toHaveLength(1);
-  expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
+  expect(assignResults.results[0]!.assignmentSignup.programItemId).toEqual(
     testProgramItem.programItemId,
   );
 
@@ -2401,7 +2401,7 @@ test("Should not fail assignment or skip overlap cleanup when notification queue
   const signupsByProgramItem = await findSignupsByProgramItem();
   const wonSignup = signupsByProgramItem.get(testProgramItem.programItemId);
   expect(wonSignup?.userSignups).toHaveLength(1);
-  expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+  expect(wonSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the queue failure
   const userAfterRun = await getSavedUser(mockUser.userId);
@@ -2473,8 +2473,8 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
   const assignResults = unsafelyUnwrap(assignResultsResult);
   expect(assignResults.status).toEqual(AssignmentResultStatus.SUCCESS);
   expect(assignResults.results).toHaveLength(1);
-  expect(assignResults.results[0].userId).toEqual(mockUser.userId);
-  expect(assignResults.results[0].assignmentSignup.programItemId).toEqual(
+  expect(assignResults.results[0]!.userId).toEqual(mockUser.userId);
+  expect(assignResults.results[0]!.assignmentSignup.programItemId).toEqual(
     testProgramItem.programItemId,
   );
 
@@ -2482,7 +2482,7 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
   const signupsByProgramItem = await findSignupsByProgramItem();
   const wonSignup = signupsByProgramItem.get(testProgramItem.programItemId);
   expect(wonSignup?.userSignups).toHaveLength(1);
-  expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+  expect(wonSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the event log failures
   const userAfterRun = await getSavedUser(mockUser.userId);
@@ -2500,9 +2500,9 @@ test("Should not fail assignment or skip overlap cleanup when event log writes f
     (task) => task.type === NotificationTaskType.SEND_EMAIL_REJECTED,
   );
   expect(acceptedNotifications).toHaveLength(1);
-  expect(acceptedNotifications[0].userId).toEqual(mockUser.userId);
+  expect(acceptedNotifications[0]!.userId).toEqual(mockUser.userId);
   expect(rejectedNotifications).toHaveLength(1);
-  expect(rejectedNotifications[0].userId).toEqual(mockUser2.userId);
+  expect(rejectedNotifications[0]!.userId).toEqual(mockUser2.userId);
 });
 
 test("Should not fail assignment or skip overlap cleanup when email queueing fails", async () => {
@@ -2554,7 +2554,7 @@ test("Should not fail assignment or skip overlap cleanup when email queueing fai
   const signupsByProgramItem = await findSignupsByProgramItem();
   const wonSignup = signupsByProgramItem.get(testProgramItem.programItemId);
   expect(wonSignup?.userSignups).toHaveLength(1);
-  expect(wonSignup?.userSignups[0].userId).toEqual(mockUser.userId);
+  expect(wonSignup?.userSignups[0]!.userId).toEqual(mockUser.userId);
 
   // The overlapping lottery sign-up was removed despite the queueing failure
   const userAfterRun = await getSavedUser(mockUser.userId);

@@ -116,7 +116,7 @@ test("should record a group that took part but was placed nowhere", async () => 
 
   const results = unsafelyUnwrap(await findResults());
   expect(
-    results[0].groups
+    results[0]!.groups
       .map((group) => group.groupCode)
       .toSorted((a, b) => a.localeCompare(b)),
   ).toEqual(["placed-group", "unplaced-group"]);
@@ -147,8 +147,8 @@ test("should keep one document per start time when the times differ only in seco
 
   const results = unsafelyUnwrap(await findResults());
   expect(results).toHaveLength(1);
-  expect(results[0].results).toHaveLength(2);
-  expect(results[0].results.map((result) => result.userId)).toEqual(
+  expect(results[0]!.results).toHaveLength(2);
+  expect(results[0]!.results.map((result) => result.userId)).toEqual(
     expect.arrayContaining([
       `${mockUser.username}-id`,
       `${mockUser2.username}-id`,
@@ -169,8 +169,8 @@ test("should store a document for a run that placed nobody", async () => {
 
   const savedResults = unsafelyUnwrap(await findResults());
   expect(savedResults).toHaveLength(1);
-  expect(savedResults[0].results).toHaveLength(0);
-  expect(savedResults[0].message).toEqual("Empty run");
+  expect(savedResults[0]!.results).toHaveLength(0);
+  expect(savedResults[0]!.message).toEqual("Empty run");
 });
 
 test("should keep an earlier attempt's placements when a start time is run again", async () => {
@@ -199,8 +199,8 @@ test("should keep an earlier attempt's placements when a start time is run again
   const results = unsafelyUnwrap(await findResults());
 
   expect(results).toHaveLength(1);
-  expect(results[0].results).toHaveLength(2);
-  expect(results[0].results.map((result) => result.userId)).toEqual(
+  expect(results[0]!.results).toHaveLength(2);
+  expect(results[0]!.results.map((result) => result.userId)).toEqual(
     expect.arrayContaining([
       `${mockUser.username}-id`,
       `${mockUser2.username}-id`,
@@ -234,5 +234,5 @@ test("should record a placement once when the same attendee is written again", a
   const results = unsafelyUnwrap(await findResults());
 
   // An attendee holds one spot per start time, so writing it again replaces the earlier record
-  expect(results[0].results).toHaveLength(1);
+  expect(results[0]!.results).toHaveLength(1);
 });

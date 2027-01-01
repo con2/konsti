@@ -77,7 +77,7 @@ describe(`POST ${ApiEndpoint.USERS}`, () => {
     const response = await request(server).post(ApiEndpoint.USERS).send({
       username: "testuser",
       password: "testpass",
-      serial: serials[0].serial,
+      serial: serials[0]!.serial,
     });
     expect(response.status).toEqual(200);
   });
@@ -90,7 +90,7 @@ describe(`POST ${ApiEndpoint.USERS}`, () => {
         return request(server).post(ApiEndpoint.USERS).send({
           username,
           password: "testpass",
-          serial: serials[0].serial,
+          serial: serials[0]!.serial,
         });
       }),
     );

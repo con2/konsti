@@ -26,7 +26,7 @@ test("Register a new account and finalize email notifications", async ({
 
   await registrationPage.usernameInput.fill("newuser");
   await registrationPage.passwordInput.fill("password");
-  await registrationPage.serialInput.fill(serial);
+  await registrationPage.serialInput.fill(serial!);
   await registrationPage.descriptionCheckbox.check();
   await registrationPage.createAccount();
 
@@ -82,7 +82,7 @@ test("Show error when username is already taken", async ({ page, request }) => {
   // Username test1 is already taken by an existing user
   await registrationPage.usernameInput.fill("test1");
   await registrationPage.passwordInput.fill("password");
-  await registrationPage.serialInput.fill(serial);
+  await registrationPage.serialInput.fill(serial!);
   await registrationPage.descriptionCheckbox.check();
   await registrationPage.createAccount();
 

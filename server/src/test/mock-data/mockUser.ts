@@ -66,7 +66,7 @@ export const mockUser5: MockUser = {
   groupCode: "0",
 };
 
-export const mockLotterySignups: readonly LotterySignup[] = [
+export const mockLotterySignups: readonly [LotterySignup, LotterySignup] = [
   {
     programItemId: testProgramItem.programItemId,
     priority: 1,

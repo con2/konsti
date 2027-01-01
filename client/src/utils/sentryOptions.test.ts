@@ -42,7 +42,7 @@ const recordBreadcrumbs = async (
   await run();
   captureException(new Error("Test error"));
   await flush(2000);
-  return getCapturedEvents()[0].breadcrumbs ?? [];
+  return getCapturedEvents()[0]!.breadcrumbs ?? [];
 };
 
 const fetchUrls = (breadcrumbs: Breadcrumb[]): unknown[] => {

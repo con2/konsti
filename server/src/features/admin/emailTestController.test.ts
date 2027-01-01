@@ -146,7 +146,7 @@ describe(`POST ${ApiEndpoint.EMAIL_TEST}`, () => {
     expect(sendEmailSpy).toHaveBeenCalledTimes(1);
 
     // Names both ends of the span, which is what tells it apart from the single-hour rejection
-    const [sentEmail] = sendEmailSpy.mock.calls[0];
+    const [sentEmail] = sendEmailSpy.mock.calls[0]!;
     expect(sentEmail.text).toContain(getDateAndTime(firstStartTime, Locale.EN));
     expect(sentEmail.text).toContain(getDateAndTime(lastEndTime, Locale.EN));
   });

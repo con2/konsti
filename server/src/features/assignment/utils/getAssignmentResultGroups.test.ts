@@ -34,7 +34,7 @@ test("should exclude individual users not in a group", () => {
   const users = getUsers({ count: 2 });
   // Individual user (groupCode "0") who also took part in the lottery
   const individualUser = {
-    ...users[0],
+    ...users[0]!,
     username: "individual-user",
     isGroupCreator: false,
     groupCode: "0",

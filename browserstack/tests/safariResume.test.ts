@@ -306,11 +306,11 @@ const inSession = (
       Promise.withResolvers();
     session.turn = promise;
     context.onTestFailed(() => {
-      session.failures.push(scenarios[number].title);
+      session.failures.push(scenarios[number]!.title);
     });
     context.onTestFinished(() => {
       if (context.task.result?.state === "skip") {
-        session.skipped.push(scenarios[number].title);
+        session.skipped.push(scenarios[number]!.title);
       }
     });
     try {
@@ -322,7 +322,7 @@ const inSession = (
       }
       const browser = await openSession(session);
       try {
-        await scenarios[number].run(context, browser, session.probe);
+        await scenarios[number]!.run(context, browser, session.probe);
       } finally {
         // A failing reset must not replace this scenario's own result, the
         // failed expectation or the skip; it breaks the next scenario instead
@@ -343,7 +343,7 @@ describe.concurrent("Safari page resume", () => {
   for (const session of sessions) {
     for (const number of session.scenarioNumbers) {
       it(
-        `${scenarios[number].title} on ${session.device.deviceName} iOS ${session.device.osVersion}`,
+        `${scenarios[number]!.title} on ${session.device.deviceName} iOS ${session.device.osVersion}`,
         inSession(session, number),
       );
     }

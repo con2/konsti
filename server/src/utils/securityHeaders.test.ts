@@ -30,7 +30,7 @@ const getCspFor = async (
   const response = await request(server).get(ApiEndpoint.HEALTH);
   expect(response.status).toEqual(200);
 
-  const csp = response.headers["content-security-policy"];
+  const csp = response.headers["content-security-policy"]!;
   expect(csp).toBeDefined();
   return csp;
 };

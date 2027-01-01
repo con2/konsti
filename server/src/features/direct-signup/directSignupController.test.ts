@@ -140,7 +140,9 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
     const signups = unsafelyUnwrap(
       await findUserDirectSignups(mockUser.userId),
     );
-    expect(signups[0].userSignups[0].priority).toEqual(DIRECT_SIGNUP_PRIORITY);
+    expect(signups[0]!.userSignups[0]!.priority).toEqual(
+      DIRECT_SIGNUP_PRIORITY,
+    );
   });
 
   test("should return error when program item is not found", async () => {
@@ -416,10 +418,10 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
       await findUserDirectSignups(mockUser.userId),
     );
 
-    expect(modifiedSignups[0].programItemId).toEqual(
+    expect(modifiedSignups[0]!.programItemId).toEqual(
       testProgramItem.programItemId,
     );
-    expect(modifiedSignups[0].userSignups[0].message).toEqual("Test message");
+    expect(modifiedSignups[0]!.userSignups[0]!.message).toEqual("Test message");
   });
 
   test("should return own sign-up message when sign-up question is private", async () => {
@@ -528,7 +530,7 @@ describe(`POST ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
 
     expect(
       new Date(
-        modifiedSignups[0].userSignups[0].signedToStartTime,
+        modifiedSignups[0]!.userSignups[0]!.signedToStartTime,
       ).toISOString(),
     ).toEqual(new Date(testProgramItem.startTime).toISOString());
   });
@@ -921,10 +923,10 @@ describe(`DELETE ${ApiEndpoint.DIRECT_SIGNUP}`, () => {
       await findUserDirectSignups(mockUser.userId),
     );
 
-    expect(nonModifiedSignup[0].programItemId).toEqual(
+    expect(nonModifiedSignup[0]!.programItemId).toEqual(
       testProgramItem.programItemId,
     );
-    expect(nonModifiedSignup[0].userSignups.length).toEqual(1);
+    expect(nonModifiedSignup[0]!.userSignups.length).toEqual(1);
 
     const deleteRequest: DeleteDirectSignupRequest = {
       directSignupProgramItemId: testProgramItem.programItemId,

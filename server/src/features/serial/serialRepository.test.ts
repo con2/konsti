@@ -26,7 +26,7 @@ vi.mock("generate-serial-number", () => {
 
   function _nextArrayElement(arr: string[]): string {
     ind += 1;
-    return arr[ind];
+    return arr[ind]!;
   }
 
   function generate(_count: number): string {
@@ -49,7 +49,7 @@ afterEach(async () => {
 test("should insert new serial into collection", async () => {
   const result = unsafelyUnwrap(await saveSerials(1));
   expect(result.length).toEqual(1);
-  expect(result[0].serial).toEqual("a1234");
+  expect(result[0]!.serial).toEqual("a1234");
 });
 
 test("should not insert same serial into collection when creating", async () => {

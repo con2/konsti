@@ -123,8 +123,10 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
       programItems,
       (programItem) => programItem.programItem.title,
     );
-    expect(sortedProgramItems[0].users[0].signupMessage).toEqual(publicMessage);
-    expect(sortedProgramItems[1].users[0].signupMessage).toEqual("");
+    expect(sortedProgramItems[0]!.users[0]!.signupMessage).toEqual(
+      publicMessage,
+    );
+    expect(sortedProgramItems[1]!.users[0]!.signupMessage).toEqual("");
   });
 
   test("should list a direct sign-up under the user's current username", async () => {
@@ -139,7 +141,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     const response = await request(server).get(ApiEndpoint.PROGRAM_ITEMS);
 
     const body = response.body as GetProgramItemsResult;
-    expect(body.programItems[0].users).toEqual([
+    expect(body.programItems[0]!.users).toEqual([
       { username: "new_username", signupMessage: "" },
     ]);
   });
@@ -202,7 +204,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     expect(response.status).toEqual(200);
 
     const { programItems } = response.body as GetProgramItemsResult;
-    expect(programItems[0].programItem.signupStrategy).toEqual(
+    expect(programItems[0]!.programItem.signupStrategy).toEqual(
       ProgramItemSignupStrategy.LOTTERY,
     );
   });
@@ -225,7 +227,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     expect(response.status).toEqual(200);
 
     const { programItems } = response.body as GetProgramItemsResult;
-    expect(programItems[0].programItem.signupStrategy).toEqual(
+    expect(programItems[0]!.programItem.signupStrategy).toEqual(
       ProgramItemSignupStrategy.LOTTERY,
     );
   });
@@ -246,7 +248,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     expect(response.status).toEqual(200);
 
     const { programItems } = response.body as GetProgramItemsResult;
-    expect(programItems[0].programItem.signupStrategy).toEqual(
+    expect(programItems[0]!.programItem.signupStrategy).toEqual(
       ProgramItemSignupStrategy.DIRECT,
     );
   });
@@ -275,7 +277,7 @@ describe(`GET ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
 
     const { programItems } = response.body as GetProgramItemsResult;
     // Without the parent override the own start time would resolve to LOTTERY
-    expect(programItems[0].programItem.signupStrategy).toEqual(
+    expect(programItems[0]!.programItem.signupStrategy).toEqual(
       ProgramItemSignupStrategy.DIRECT,
     );
   });
@@ -307,7 +309,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     const programItems = unsafelyUnwrap(await findProgramItems());
 
     expect(programItems).toHaveLength(1);
-    expect(programItems[0].title).toEqual(testProgramItem.title);
+    expect(programItems[0]!.title).toEqual(testProgramItem.title);
   });
 
   test("should not update program items while a lottery is running", async () => {
@@ -363,11 +365,11 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     const programItems = unsafelyUnwrap(await findProgramItems());
 
     expect(programItems).toHaveLength(1);
-    expect(programItems[0].title).toEqual(testProgramItem.title);
+    expect(programItems[0]!.title).toEqual(testProgramItem.title);
 
     const updatedUser = await getSavedUser(mockUser.userId);
     expect(updatedUser.lotterySignups).toHaveLength(1);
-    expect(updatedUser.lotterySignups[0].programItemId).toEqual(
+    expect(updatedUser.lotterySignups[0]!.programItemId).toEqual(
       testProgramItem.programItemId,
     );
     expect(updatedUser.favoriteProgramItemIds).toHaveLength(1);
@@ -379,7 +381,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
       await findUserDirectSignups(mockUser.userId),
     );
     expect(updatedSignups).toHaveLength(1);
-    expect(updatedSignups[0].programItemId).toEqual(
+    expect(updatedSignups[0]!.programItemId).toEqual(
       testProgramItem.programItemId,
     );
   });
@@ -404,8 +406,8 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
       programItems,
       (programItem) => programItem.title,
     );
-    expect(sortedProgramItems[0].title).toEqual(testProgramItem.title);
-    expect(sortedProgramItems[1].title).toEqual(testProgramItem2.title);
+    expect(sortedProgramItems[0]!.title).toEqual(testProgramItem.title);
+    expect(sortedProgramItems[1]!.title).toEqual(testProgramItem2.title);
   });
 
   test("should not modify anything if server response is empty array", async () => {
@@ -428,8 +430,8 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
       programItems,
       (programItem) => programItem.title,
     );
-    expect(sortedProgramItems[0].title).toEqual(testProgramItem.title);
-    expect(sortedProgramItems[1].title).toEqual(testProgramItem2.title);
+    expect(sortedProgramItems[0]!.title).toEqual(testProgramItem.title);
+    expect(sortedProgramItems[1]!.title).toEqual(testProgramItem2.title);
   });
 
   test("should update changed program item details", async () => {
@@ -465,10 +467,10 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     const programItems = unsafelyUnwrap(await findProgramItems());
 
     expect(programItems).toHaveLength(1);
-    expect(new Date(programItems[0].startTime).toISOString()).toEqual(
+    expect(new Date(programItems[0]!.startTime).toISOString()).toEqual(
       newStartTime,
     );
-    expect(programItems[0].description).toEqual(newDescription);
+    expect(programItems[0]!.description).toEqual(newDescription);
   });
 
   test("should keep lottery sign-ups whose lottery has run if program item start time changes", async () => {
@@ -529,7 +531,7 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     );
     expect(updatedUser.favoriteProgramItemIds).toHaveLength(2);
     expect(updatedUser.eventLogItems).toHaveLength(1);
-    expect(updatedUser.eventLogItems[0].action).toEqual(
+    expect(updatedUser.eventLogItems[0]!.action).toEqual(
       EventLogAction.PROGRAM_ITEM_MOVED,
     );
 
@@ -537,8 +539,8 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
       await findUserDirectSignups(mockUser.userId),
     );
     expect(signups).toHaveLength(2);
-    expect(signups[0].userSignups[0].userId).toEqual(mockUser.userId);
-    expect(signups[1].userSignups[0].userId).toEqual(mockUser.userId);
+    expect(signups[0]!.userSignups[0]!.userId).toEqual(mockUser.userId);
+    expect(signups[1]!.userSignups[0]!.userId).toEqual(mockUser.userId);
   });
 
   test("should add program item even if program item contains unknown fields or enum values", async () => {
@@ -579,8 +581,8 @@ describe(`POST ${ApiEndpoint.PROGRAM_ITEMS}`, () => {
     const programItems = unsafelyUnwrap(await findProgramItems());
 
     expect(programItems).toHaveLength(1);
-    expect(programItems[0].tags).toEqual([Tag.BEGINNER_FRIENDLY]);
-    expect(programItems[0].styles).toEqual([Gamestyle.CHARACTER_DRIVEN]);
+    expect(programItems[0]!.tags).toEqual([Tag.BEGINNER_FRIENDLY]);
+    expect(programItems[0]!.styles).toEqual([Gamestyle.CHARACTER_DRIVEN]);
     // @ts-expect-error: Testing value
     expect(programItems[0].foobar).toEqual(undefined);
   });

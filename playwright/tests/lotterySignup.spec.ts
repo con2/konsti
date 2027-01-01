@@ -214,7 +214,7 @@ test("Receive spot in lottery sign-up, with multiple lottery program types", asy
   await addProgramItems(request, [
     {
       ...testProgramItem,
-      programType: twoProgramTypes[0],
+      programType: twoProgramTypes[0]!,
       title: firstProgramItemTitle,
       startTime,
       endTime,
@@ -224,7 +224,7 @@ test("Receive spot in lottery sign-up, with multiple lottery program types", asy
     },
     {
       ...testProgramItem2,
-      programType: twoProgramTypes[1],
+      programType: twoProgramTypes[1]!,
       title: secondProgramItemTitle,
       startTime,
       endTime,
@@ -302,7 +302,7 @@ test("Receive seat from each lottery program type in separate time slots", async
   // time is advanced to the window start before each sign-up.
   const slots = [4, 6, 8].map((hoursFromEventStart, index) => {
     const programType =
-      twoPhaseSignupProgramTypes[index % twoPhaseSignupProgramTypes.length];
+      twoPhaseSignupProgramTypes[index % twoPhaseSignupProgramTypes.length]!;
     const startTime = addHours(
       new Date(signupsOpenTime()),
       hoursFromEventStart,
@@ -485,12 +485,12 @@ test("Show limit message when three lottery sign-ups in time slot", async ({
   await programList.waitForItems();
 
   // Third sign-up in the same time slot through the UI
-  const thirdProgramItem = programList.itemByTitle(titles[2]);
+  const thirdProgramItem = programList.itemByTitle(titles[2]!);
   await thirdProgramItem.lotterySignup();
   await thirdProgramItem.confirmLotterySignup();
 
   // The fourth item in the slot shows the limit message and no sign-up button
-  const fourthProgramItem = programList.itemByTitle(titles[3]);
+  const fourthProgramItem = programList.itemByTitle(titles[3]!);
   await expect(fourthProgramItem.container).toContainText(
     "You can select up to three items for the time slot.",
   );
@@ -824,7 +824,7 @@ test("Keep a program item out of the lottery after its direct sign-ups are cance
   // Sign-up always open, so it can take a spot before any lottery has run
   const alwaysOpenProgramItem = {
     ...testProgramItem,
-    programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+    programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
     tags: [Tag.PRE_CONVENTION_WEEK],
     startTime,
     endTime,
@@ -894,7 +894,7 @@ test("Keep the lottery sign-ups a program item carries out of the lottery", asyn
 
   const lotteryProgramItem = {
     ...testProgramItem,
-    programType: eventConfig.get().twoPhaseSignupProgramTypes[0],
+    programType: eventConfig.get().twoPhaseSignupProgramTypes[0]!,
     startTime,
   };
   await addProgramItems(request, [lotteryProgramItem]);
