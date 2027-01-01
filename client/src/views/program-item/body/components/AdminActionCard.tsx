@@ -86,7 +86,12 @@ export const AdminActionCard = ({
       while (updatedOptions.length <= index) {
         updatedOptions.push({ optionFi: "", optionEn: "" });
       }
-      updatedOptions[index] = { ...updatedOptions[index], ...option };
+      updatedOptions[index] = {
+        optionFi: "",
+        optionEn: "",
+        ...updatedOptions[index],
+        ...option,
+      };
       return updatedOptions;
     });
   };

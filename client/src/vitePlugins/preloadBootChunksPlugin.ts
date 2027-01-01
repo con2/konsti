@@ -73,7 +73,8 @@ export const preloadBootChunks = (modulePaths: string[]): Plugin => {
           const matches = chunks.filter((output) =>
             output.moduleIds.some((id) => toPosix(id).endsWith(needle)),
           );
-          if (matches.length !== 1) {
+          const [match] = matches;
+          if (!match || matches.length > 1) {
             // Loud rather than silent: a moved or renamed module would
             // otherwise quietly drop the preload, and an ambiguous one would
             // preload whichever chunk happened to come first
@@ -82,7 +83,7 @@ export const preloadBootChunks = (modulePaths: string[]): Plugin => {
               `preloadBootChunks: expected exactly one chunk containing "${modulePath}", found ${matches.length}`,
             );
           }
-          collect(matches[0].fileName, toPreload);
+          collect(match.fileName, toPreload);
         }
 
         return [...toPreload]

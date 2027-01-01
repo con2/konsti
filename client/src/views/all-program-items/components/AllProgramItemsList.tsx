@@ -236,7 +236,7 @@ export const AllProgramItemsList = ({
     // height estimates. Only read when the virtualizer instance is created.
     initialMeasurementsCache: savedScrollState?.measurementsCache,
     estimateSize: (index) =>
-      rows[index].kind === "header"
+      rows[index]?.kind === "header"
         ? HEADER_ESTIMATED_HEIGHT
         : ITEM_ESTIMATED_HEIGHT,
     // Rows are measured when they mount, and a mismatch against the estimate
@@ -248,6 +248,9 @@ export const AllProgramItemsList = ({
     scrollMargin,
     getItemKey: (index) => {
       const row = rows[index];
+      if (!row) {
+        return index;
+      }
       return row.kind === "header"
         ? `header-${row.startTime}`
         : row.programItem.programItemId;
@@ -386,6 +389,9 @@ export const AllProgramItemsList = ({
       <VirtualContainer style={{ height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map((virtualItem) => {
           const row = rows[virtualItem.index];
+          if (!row) {
+            return null;
+          }
           const isActiveStickyHeader =
             row.kind === "header" &&
             virtualItem.index === activeStickyHeaderIndex;

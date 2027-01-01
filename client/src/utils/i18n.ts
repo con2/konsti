@@ -48,7 +48,8 @@ i18next
       // The rest of the app compares against the bare language codes and the
       // stored value is parsed strictly against them, so a region-tagged
       // "fi-FI" has to be narrowed before it is used or cached
-      convertDetectedLanguage: (language) => language.split("-", 1)[0],
+      convertDetectedLanguage: (language) =>
+        language.split("-", 1)[0] ?? language,
     },
     defaultNS,
     returnNull: false,

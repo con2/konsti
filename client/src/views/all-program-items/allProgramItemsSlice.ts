@@ -53,12 +53,11 @@ const allProgramItemsSlice = createSlice({
       state,
       action: PayloadAction<DirectSignupUpdate>,
     ): AllProgramItemsState {
-      const index = state.directSignups.findIndex(
-        (directSignup) =>
-          directSignup.programItemId === action.payload.programItemId,
+      const directSignup = state.directSignups.find(
+        ({ programItemId }) => programItemId === action.payload.programItemId,
       );
-      if (index !== -1) {
-        state.directSignups[index].users = action.payload.updates;
+      if (directSignup) {
+        directSignup.users = action.payload.updates;
       }
       return state;
     },

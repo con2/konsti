@@ -170,7 +170,7 @@ const applyDelta = (
   delta: Record<string, SessionCounters>,
 ): void => {
   for (const [file, deltaEntry] of Object.entries(delta)) {
-    const entry = session[file] as SessionCounters | undefined;
+    const entry = session[file];
     if (!entry) {
       continue;
     }
@@ -181,12 +181,12 @@ const applyDelta = (
       entry.f[key] = (entry.f[key] ?? 0) + count;
     }
     for (const [key, counts] of Object.entries(deltaEntry.b)) {
-      const buckets = entry.b[key] as number[] | undefined;
+      const buckets = entry.b[key];
       if (buckets?.length !== counts.length) {
         continue;
       }
       for (const [index, count] of counts.entries()) {
-        buckets[index] += count;
+        buckets[index] = (buckets[index] ?? 0) + count;
       }
     }
   }

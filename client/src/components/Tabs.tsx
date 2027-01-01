@@ -18,6 +18,8 @@ interface Props {
 }
 
 export const Tabs = ({ tabContents }: Props): ReactElement => {
+  const firstTab = tabContents[0];
+
   return (
     <>
       <TabsNav>
@@ -34,10 +36,12 @@ export const Tabs = ({ tabContents }: Props): ReactElement => {
       </TabsNav>
       <Routes>
         {/* If no tab selected, select first tab */}
-        <Route
-          path={""}
-          element={<Navigate to={tabContents[0].path} replace={true} />}
-        />
+        {firstTab && (
+          <Route
+            path={""}
+            element={<Navigate to={firstTab.path} replace={true} />}
+          />
+        )}
         {tabContents.map((t) => {
           return (
             <Route
