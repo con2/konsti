@@ -15,7 +15,7 @@ import {
 import { SignupQuestion } from "shared/types/models/settings";
 import { SignupMessage } from "shared/types/models/signupMessage";
 import { UserGroup, UserProgramItems } from "shared/types/models/user";
-import { BackendError } from "client/types/errorTypes";
+import { AppMessage } from "client/types/appMessageTypes";
 import { combinedReducer, store } from "client/utils/store";
 
 export interface AdminState {
@@ -26,7 +26,7 @@ export interface AdminState {
   assignmentResponseMessage: string;
   signupQuestions: readonly SignupQuestion[];
   signupStrategy: EventSignupStrategy | undefined;
-  errors: readonly BackendError[];
+  appMessages: readonly AppMessage[];
   activeProgramTypes: readonly ProgramType[];
   signupMessages: readonly SignupMessage[];
   loginProvider: LoginProvider | undefined;

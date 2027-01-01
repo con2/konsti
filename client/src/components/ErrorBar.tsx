@@ -2,15 +2,15 @@ import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { DismissibleBanner } from "client/components/DismissibleBanner";
 import { HighlightStyle } from "client/components/componentStyles";
-import { ApiErrorType } from "client/types/errorTypes";
+import { ApiErrorType } from "client/types/appMessageTypes";
 import { useAppDispatch, useAppSelector } from "client/utils/hooks";
-import { removeError } from "client/views/admin/adminSlice";
+import { removeAppMessage } from "client/views/admin/adminSlice";
 
 export const ErrorBar = (): ReactElement | null => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
-  const errors = useAppSelector((state) => state.admin.errors);
+  const errors = useAppSelector((state) => state.admin.appMessages);
 
   if (errors.length === 0) {
     return null;
@@ -20,13 +20,13 @@ export const ErrorBar = (): ReactElement | null => {
     // Errors are stored as translation keys so removal matching survives
     // language switches; translate here at render time
     const message =
-      error.errorKey === ApiErrorType.API_ERROR
-        ? t(error.errorKey, {
+      error.messageKey === ApiErrorType.API_ERROR
+        ? t(error.messageKey, {
             method: error.method,
             url: error.url,
             errorReason: t(error.errorReason),
           })
-        : t(error.errorKey);
+        : t(error.messageKey);
     return (
       <DismissibleBanner
         key={message}
@@ -35,7 +35,7 @@ export const ErrorBar = (): ReactElement | null => {
         highlightStyle={HighlightStyle.WARN}
         dismissAriaLabel={t("iconAltText.closeError")}
         onDismiss={() => {
-          dispatch(removeError(error));
+          dispatch(removeAppMessage(error));
         }}
       >
         <span>{message}</span>

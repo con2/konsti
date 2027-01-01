@@ -4,11 +4,11 @@ import {
   ApiErrorType,
   BackendError,
   BackendErrorType,
-} from "client/types/errorTypes";
+} from "client/types/appMessageTypes";
 import { fetchWithTimeout } from "client/utils/fetchWithTimeout";
 import { onPageResume } from "client/utils/pageLifecycle";
 import { store } from "client/utils/store";
-import { addError, removeError } from "client/views/admin/adminSlice";
+import { addAppMessage, removeAppMessage } from "client/views/admin/adminSlice";
 
 // Decides how failed requests are surfaced to the user: background requests
 // (the ones the app retries on its own) get their network error toast
@@ -22,7 +22,7 @@ const baseURL = clientConfig.get().apiServerUrl;
 const PROBE_TIMEOUT_MS = 15000;
 
 const networkError = (): BackendError => ({
-  errorKey: BackendErrorType.NETWORK_ERROR,
+  messageKey: BackendErrorType.NETWORK_ERROR,
 });
 
 // The app retries these on its own (the periodic data poll and the boot-time
@@ -94,11 +94,11 @@ export const onRequestSuccess = (): void => {
   probeRequested = false;
   const hasNetworkError = store
     .getState()
-    .admin.errors.some(
-      (error) => error.errorKey === BackendErrorType.NETWORK_ERROR,
+    .admin.appMessages.some(
+      (appMessage) => appMessage.messageKey === BackendErrorType.NETWORK_ERROR,
     );
   if (hasNetworkError) {
-    store.dispatch(removeError(networkError()));
+    store.dispatch(removeAppMessage(networkError()));
   }
 };
 
@@ -156,7 +156,7 @@ const scheduleNetworkProbe = (): void => {
 
 const showNetworkErrorOrProbe = (): void => {
   if (shouldShowNetworkError()) {
-    store.dispatch(addError(networkError()));
+    store.dispatch(addAppMessage(networkError()));
   } else if (navigator.onLine && !document.hidden) {
     scheduleNetworkProbe();
   }
@@ -175,7 +175,7 @@ export const onRequestFailure = (background: boolean): void => {
     setTimeout(showNetworkErrorOrProbe, NETWORK_ERROR_TOAST_DELAY_MS);
   } else {
     // Failures of user-initiated requests always get immediate feedback
-    store.dispatch(addError(networkError()));
+    store.dispatch(addAppMessage(networkError()));
   }
 };
 
@@ -204,8 +204,8 @@ export const showApiError = (
   status: number,
 ): void => {
   store.dispatch(
-    addError({
-      errorKey: ApiErrorType.API_ERROR,
+    addAppMessage({
+      messageKey: ApiErrorType.API_ERROR,
       method,
       url,
       errorReason: getErrorReason(status),
