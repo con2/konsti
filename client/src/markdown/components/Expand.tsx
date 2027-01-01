@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useState } from "react";
+import { ReactElement, ReactNode, isValidElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { partition } from "remeda";
 import styled from "styled-components";
@@ -9,6 +9,23 @@ interface Props {
   children: ReactNode;
 }
 
+type ElementWithChildren = ReactElement<{ children?: ReactNode }>;
+
+const isElementWithChildren = (node: unknown): node is ElementWithChildren => {
+  return isValidElement(node);
+};
+
+// Each heading sits alone in its own language wrapper element
+const getHeading = (child: unknown): ElementWithChildren | undefined => {
+  if (!isElementWithChildren(child)) {
+    return undefined;
+  }
+  const heading = child.props.children;
+  return isElementWithChildren(heading) && heading.type === "h3"
+    ? heading
+    : undefined;
+};
+
 export const Expand = ({ children }: Props): ReactElement | null => {
   const { t, i18n } = useTranslation();
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
@@ -17,25 +34,20 @@ export const Expand = ({ children }: Props): ReactElement | null => {
     return null;
   }
 
-  const headerElements = new Set(["h3"]);
-
-  const [headers, elements] = partition(children, (child) =>
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    headerElements.has(child.props.children?.type as string),
+  const [headers, elements] = partition(
+    children as ReactNode[],
+    (child) => getHeading(child) !== undefined,
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const header = i18n.language === "fi" ? headers[0] : headers[1];
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-  const headerText = header.props.children.props.children;
+  const headerContent = getHeading(header)?.props.children;
+  const headerText = typeof headerContent === "string" ? headerContent : "";
 
   return (
     <Container>
       <ExpandButton
         isExpanded={isExpanded}
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         showMoreText={header}
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         showLessText={header}
         showMoreAriaLabel={`${t("aboutView.showMore")} ${headerText}`}
         showLessAriaLabel={`${t("aboutView.showLess")} ${headerText}`}

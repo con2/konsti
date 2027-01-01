@@ -1,11 +1,11 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { ReactElement } from "react";
+import { ReactElement, ReactNode } from "react";
 import styled from "styled-components";
 
 interface Props {
   isExpanded: boolean;
-  showMoreText: string;
-  showLessText: string;
+  showMoreText: ReactNode;
+  showLessText: ReactNode;
   showMoreAriaLabel: string;
   showLessAriaLabel: string;
   ariaControls: string;
