@@ -31,6 +31,16 @@ export class AppMessageBar {
     });
   }
 
+  // Shown when login is closed and the app signs the user out
+  get loginDisabled(): Locator {
+    return this.items.filter({ hasText: /login is currently disabled/i });
+  }
+
+  // Labelled as an error only when shown as an error, not a notice
+  get closeLoginDisabledButton(): Locator {
+    return this.loginDisabled.getByRole("button", { name: /close error/i });
+  }
+
   async dismissNetworkError(): Promise<void> {
     await this.networkError
       .getByRole("button", { name: /close error/i })

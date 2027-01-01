@@ -155,3 +155,23 @@ test("Signing back in clears the session expired notice", async ({
 
   await expect(appMessageBar.sessionExpired).toBeHidden();
 });
+
+test("Closing the app signs the user out with an error", async ({
+  page,
+  request,
+}) => {
+  await populateDb(request, { clean: true, users: true, admin: true });
+  await login(page, request, { username: "test1", password: "test" });
+  await postSettings(request, { appOpen: false });
+
+  await page.goto("/");
+
+  // Signing in again won't help, so this stays an error rather than a notice
+  const appMessageBar = new AppMessageBar(page);
+  await expect(appMessageBar.loginDisabled).toBeVisible();
+  await expect(appMessageBar.closeLoginDisabledButton).toBeVisible();
+
+  const navigation = new Navigation(page);
+  await navigation.open();
+  await expect(navigation.loginLink).toBeVisible();
+});
