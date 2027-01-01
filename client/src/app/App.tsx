@@ -5,8 +5,8 @@ import { AppRoutes } from "client/app/AppRoutes";
 import { HistoryProvider } from "client/app/HistoryProvider";
 import { prefetchLazyViews } from "client/app/lazyViews";
 import { AdminMessageBanner } from "client/components/AdminMessageBanner";
+import { AppMessageBar } from "client/components/AppMessageBar";
 import { AppUpdateBanner } from "client/components/AppUpdateBanner";
-import { ErrorBar } from "client/components/ErrorBar";
 import { FirstLogin } from "client/components/FirstLogin";
 import { HEADER_HEIGHT, Header } from "client/components/Header";
 import { Loading } from "client/components/Loading";
@@ -75,7 +75,7 @@ const App = (): ReactElement => {
                 the same offset would overlap instead of stacking */}
             <StickyBars>
               <FirstLogin />
-              <ErrorBar />
+              <AppMessageBar />
               <AppUpdateBanner />
               <AdminMessageBanner />
               <NotificationBar />
