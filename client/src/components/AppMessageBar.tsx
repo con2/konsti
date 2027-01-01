@@ -1,8 +1,14 @@
 import { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
+import { isEnumValue } from "shared/utils/isEnumValue";
 import { DismissibleBanner } from "client/components/DismissibleBanner";
 import { HighlightStyle } from "client/components/componentStyles";
-import { ApiErrorType, AppMessage } from "client/types/appMessageTypes";
+import {
+  ApiErrorType,
+  AppMessage,
+  BackendErrorType,
+  NoticeType,
+} from "client/types/appMessageTypes";
 import { useAppDispatch, useAppSelector } from "client/utils/hooks";
 import { removeAppMessage } from "client/views/admin/adminSlice";
 
@@ -26,18 +32,23 @@ export const AppMessageBar = (): ReactElement | null => {
         errorReason: t(appMessage.errorReason),
       });
     }
-    return t(appMessage.messageKey);
+    const messageKey: `${BackendErrorType | NoticeType}` =
+      appMessage.messageKey;
+    return t(messageKey);
   };
 
   const messageList = appMessages.map((appMessage) => {
     const text = getText(appMessage);
+    const isNotice = isEnumValue(NoticeType, appMessage.messageKey);
     return (
       <DismissibleBanner
         key={text}
         data-testid="app-message"
-        icon="triangle-exclamation"
-        highlightStyle={HighlightStyle.WARN}
-        dismissAriaLabel={t("iconAltText.closeError")}
+        icon={isNotice ? "circle-exclamation" : "triangle-exclamation"}
+        highlightStyle={isNotice ? HighlightStyle.INFO : HighlightStyle.WARN}
+        dismissAriaLabel={t(
+          isNotice ? "iconAltText.closeNotification" : "iconAltText.closeError",
+        )}
         onDismiss={() => {
           dispatch(removeAppMessage(appMessage));
         }}

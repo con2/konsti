@@ -1,6 +1,7 @@
 import { Locator, Page } from "@playwright/test";
 
-// The app-wide message bar; a message is dismissed with its close button
+// The app-wide bar of error toasts and notices, each dismissed with its close
+// button
 export class AppMessageBar {
   static readonly testId = "app-message";
 
@@ -21,6 +22,13 @@ export class AppMessageBar {
   // Shown when a stored session is rejected and the app signs the user out
   get sessionExpired(): Locator {
     return this.items.filter({ hasText: /session has expired/i });
+  }
+
+  // Labelled as a notification only when shown as a notice, not an error
+  get closeSessionExpiredButton(): Locator {
+    return this.sessionExpired.getByRole("button", {
+      name: /close notification/i,
+    });
   }
 
   async dismissNetworkError(): Promise<void> {

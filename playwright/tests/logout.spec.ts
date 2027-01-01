@@ -122,6 +122,7 @@ test("A rejected session is given up on rather than retried every poll", async (
   // Being signed out mid-session is explained rather than just happening
   const appMessageBar = new AppMessageBar(page);
   await expect(appMessageBar.sessionExpired).toBeVisible();
+  await expect(appMessageBar.closeSessionExpiredButton).toBeVisible();
 });
 
 test("Signing back in clears the session expired notice", async ({
