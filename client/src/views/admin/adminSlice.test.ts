@@ -1,7 +1,15 @@
 import { describe, expect, test } from "vitest";
+import {
+  ApiErrorType,
+  AppMessage,
+  BackendErrorType,
+  NoticeType,
+} from "client/types/appMessageTypes";
 import { AdminState } from "client/types/reduxTypes";
 import {
+  addAppMessage,
   adminReducer,
+  removeAppMessage,
   updateServerAppBuildTime,
 } from "client/views/admin/adminSlice";
 
@@ -67,5 +75,63 @@ describe("updateServerAppBuildTime", () => {
     state = report(state, "1700000900", 60_000);
     state = report(state, "1700000900", 60_000 + confirmWindowMs);
     expect(state.serverAppBuildTime).toEqual("1700000900");
+  });
+});
+
+describe("app messages", () => {
+  const networkError: AppMessage = {
+    messageKey: BackendErrorType.NETWORK_ERROR,
+  };
+  const sessionExpired: AppMessage = {
+    messageKey: NoticeType.SESSION_EXPIRED,
+  };
+  const getApiError = (url: string): AppMessage => {
+    return {
+      messageKey: ApiErrorType.API_ERROR,
+      method: "GET",
+      url,
+      errorReason: BackendErrorType.UNKNOWN,
+    };
+  };
+
+  const stateWith = (...appMessages: AppMessage[]): AdminState => {
+    return appMessages.reduce(
+      (state, appMessage) => adminReducer(state, addAppMessage(appMessage)),
+      initialState(),
+    );
+  };
+
+  test("keeps different messages in the order they were added", () => {
+    const state = stateWith(sessionExpired, networkError);
+    expect(state.appMessages).toEqual([sessionExpired, networkError]);
+  });
+
+  test("ignores a message that is already shown", () => {
+    const state = stateWith(networkError, sessionExpired, { ...networkError });
+    expect(state.appMessages).toEqual([networkError, sessionExpired]);
+  });
+
+  test("removes only the given message", () => {
+    const state = adminReducer(
+      stateWith(networkError, sessionExpired),
+      removeAppMessage({ ...networkError }),
+    );
+    expect(state.appMessages).toEqual([sessionExpired]);
+  });
+
+  test("tells API errors apart by their details", () => {
+    const state = stateWith(
+      getApiError("/api/a"),
+      getApiError("/api/b"),
+      getApiError("/api/a"),
+    );
+    expect(state.appMessages).toEqual([
+      getApiError("/api/a"),
+      getApiError("/api/b"),
+    ]);
+
+    expect(
+      adminReducer(state, removeAppMessage(getApiError("/api/a"))).appMessages,
+    ).toEqual([getApiError("/api/b")]);
   });
 });
