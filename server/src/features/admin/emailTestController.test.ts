@@ -182,6 +182,11 @@ describe(`POST ${ApiEndpoint.EMAIL_TEST}`, () => {
       .send(requestBody)
       .set(authorizedAs(UserGroup.ADMIN, "admin-id"));
     expect(response.status).toEqual(500);
+    expect(response.body).toEqual({
+      status: "error",
+      errorId: "unknown",
+      message: "Failed to send test email",
+    });
     expect(sendEmailSpy).toHaveBeenCalledTimes(1);
   });
 });
