@@ -1,8 +1,12 @@
 import { Request, Response } from "express";
 import {
   DeleteSignupQuestionRequest,
+  DeleteSignupQuestionResponse,
+  GetSettingsResponse,
   PostSettingsRequest,
+  PostSettingsResponse,
   PostSignupQuestionRequest,
+  PostSignupQuestionResponse,
 } from "shared/types/api/settings";
 import {
   fetchSettings,
@@ -13,7 +17,7 @@ import {
 
 export const getSettings = async (
   _req: Request,
-  res: Response,
+  res: Response<GetSettingsResponse>,
 ): Promise<Response> => {
   const response = await fetchSettings();
   return res.json(response);
@@ -21,7 +25,7 @@ export const getSettings = async (
 
 export const postSignupQuestion = async (
   req: Request<unknown, unknown, PostSignupQuestionRequest>,
-  res: Response,
+  res: Response<PostSignupQuestionResponse>,
 ): Promise<Response> => {
   const { signupQuestion } = req.body;
 
@@ -31,7 +35,7 @@ export const postSignupQuestion = async (
 
 export const deleteSignupQuestion = async (
   req: Request<unknown, unknown, DeleteSignupQuestionRequest>,
-  res: Response,
+  res: Response<DeleteSignupQuestionResponse>,
 ): Promise<Response> => {
   const { programItemId } = req.body;
 
@@ -41,7 +45,7 @@ export const deleteSignupQuestion = async (
 
 export const postSettings = async (
   req: Request<unknown, unknown, PostSettingsRequest>,
-  res: Response,
+  res: Response<PostSettingsResponse>,
 ): Promise<Response> => {
   const response = await updateSettings(req.body);
   return res.json(response);
