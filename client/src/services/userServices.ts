@@ -5,12 +5,9 @@ import {
 } from "shared/types/api/eventLog";
 import {
   GetSignupMessagesResponse,
-  GetUserBySerialRequest,
   GetUserBySerialResponse,
   GetUserResponse,
-  PostUpdateUserPasswordRequest,
   PostUpdateUserPasswordResponse,
-  PostUserRequest,
   PostUserResponse,
 } from "shared/types/api/users";
 import { api } from "client/utils/api";
@@ -21,29 +18,23 @@ export const postRegistration = async (
 ): Promise<PostUserResponse> => {
   const { username, password, serial } = registrationFormFields;
 
-  const response = await api.post<PostUserResponse, PostUserRequest>(
-    ApiEndpoint.USERS,
-    {
-      username,
-      password,
-      serial,
-    },
-  );
+  const response = await api.post(ApiEndpoint.USERS, {
+    username,
+    password,
+    serial,
+  });
   return response.data;
 };
 
 export const getUser = async (): Promise<GetUserResponse> => {
-  const response = await api.get<GetUserResponse>(ApiEndpoint.USERS);
+  const response = await api.get(ApiEndpoint.USERS);
   return response.data;
 };
 
 export const getUserBySerialOrUsername = async (
   searchTerm: string,
 ): Promise<GetUserBySerialResponse> => {
-  const response = await api.get<
-    GetUserBySerialResponse,
-    GetUserBySerialRequest
-  >(ApiEndpoint.USERS_BY_SERIAL_OR_USERNAME, {
+  const response = await api.get(ApiEndpoint.USERS_BY_SERIAL_OR_USERNAME, {
     params: {
       searchTerm,
     },
@@ -55,10 +46,7 @@ export const updateUserPassword = async (
   userIdToUpdate: string,
   password: string,
 ): Promise<PostUpdateUserPasswordResponse> => {
-  const response = await api.post<
-    PostUpdateUserPasswordResponse,
-    PostUpdateUserPasswordRequest
-  >(ApiEndpoint.USERS_PASSWORD, {
+  const response = await api.post(ApiEndpoint.USERS_PASSWORD, {
     userIdToUpdate,
     password,
   });
@@ -67,18 +55,13 @@ export const updateUserPassword = async (
 
 export const getSignupMessages =
   async (): Promise<GetSignupMessagesResponse> => {
-    const response = await api.get<GetSignupMessagesResponse>(
-      ApiEndpoint.SIGNUP_MESSAGE,
-    );
+    const response = await api.get(ApiEndpoint.SIGNUP_MESSAGE);
     return response.data;
   };
 
 export const postEventLogItemIsSeen = async (
   request: PostEventLogIsSeenRequest,
 ): Promise<PostEventLogIsSeenResponse> => {
-  const response = await api.post<
-    PostEventLogIsSeenResponse,
-    PostEventLogIsSeenRequest
-  >(ApiEndpoint.EVENT_LOG_IS_SEEN, request);
+  const response = await api.post(ApiEndpoint.EVENT_LOG_IS_SEEN, request);
   return response.data;
 };

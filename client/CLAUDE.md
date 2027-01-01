@@ -51,7 +51,7 @@ The API client is **`client/src/utils/api.ts`** — a `fetch` wrapper (no axios)
 - on network/HTTP error, dispatches `addAppMessage(...)` into Redux (as a `BackendError` translation key, see `types/appMessageTypes.ts`) and returns an `ApiError`-shaped body — whether a failure toasts immediately (user-initiated requests) or gets the suppressed background handling (requests the app retries on its own, enumerated as method+endpoint pairs) is decided in `utils/networkErrorPolicy.ts`; see its header comment for the suppression mechanics,
 - follows `301`/`302` JSON-body redirects via `location.href`.
 
-Endpoint constants (`ApiEndpoint`, `ApiDevEndpoint`, `AuthEndpoint`) come from `shared/constants/apiEndpoints.ts`; request/response types from `shared/types/api/...`. To add an API call: add a function in the relevant `services/*.ts`, type it with the shared request/response types, and call it from a thunk that dispatches the result.
+Endpoint constants (`ApiEndpoint`, `ApiDevEndpoint`, `AuthEndpoint`) come from `shared/constants/apiEndpoints.ts`; request/response types from `shared/types/api/...`. To add an API call: add a function in the relevant `services/*.ts`, map the endpoint to its shared request/response types in `shared/types/api/endpoints.ts` (`api.post/get/delete` infer both from it), and call it from a thunk that dispatches the result.
 
 ## Styling
 

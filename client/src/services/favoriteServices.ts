@@ -8,10 +8,7 @@ import { api } from "client/utils/api";
 export const postFavorite = async (
   postFavoriteRequest: PostFavoriteRequest,
 ): Promise<PostFavoriteResponse> => {
-  const response = await api.post<PostFavoriteResponse, PostFavoriteRequest>(
-    ApiEndpoint.FAVORITE,
-    postFavoriteRequest,
-  );
+  const response = await api.post(ApiEndpoint.FAVORITE, postFavoriteRequest);
 
   return response.data;
 };

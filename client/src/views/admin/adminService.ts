@@ -1,8 +1,5 @@
 import { ApiEndpoint } from "shared/constants/apiEndpoints";
-import {
-  PostEmailTestRequest,
-  PostEmailTestResponse,
-} from "shared/test-types/api/testData";
+import { PostEmailTestResponse } from "shared/test-types/api/testData";
 import { EmailNotificationTrigger } from "shared/types/emailNotification";
 import { api } from "client/utils/api";
 
@@ -15,9 +12,10 @@ export const postEmailTest = async (
   notificationType: EmailNotificationTrigger,
   programId: string,
 ): Promise<PostEmailTestResponse> => {
-  const response = await api.post<PostEmailTestResponse, PostEmailTestRequest>(
-    ApiEndpoint.EMAIL_TEST,
-    { email, notificationType, programId },
-  );
+  const response = await api.post(ApiEndpoint.EMAIL_TEST, {
+    email,
+    notificationType,
+    programId,
+  });
   return response.data;
 };

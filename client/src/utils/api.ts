@@ -1,9 +1,9 @@
 import { addBreadcrumb } from "@sentry/react";
 import {
-  ApiDevEndpoint,
-  ApiEndpoint,
-  AuthEndpoint,
-} from "shared/constants/apiEndpoints";
+  DeleteEndpoints,
+  GetEndpoints,
+  PostEndpoints,
+} from "shared/types/api/endpoints";
 import { ApiError } from "shared/types/api/errors";
 import { KompassiRedirectResponse } from "shared/types/api/login";
 import { clientConfig } from "client/config/clientConfig";
@@ -138,35 +138,41 @@ const apiFetch = async <T>(
   }
 };
 
-type Endpoint = ApiEndpoint | ApiDevEndpoint | AuthEndpoint;
+// An endpoint that takes no request also takes no options
+type RequestArgs<Request, Options> = Request extends undefined
+  ? []
+  : [options: Options];
 
 export const api = {
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
-  post: async <RES = never, REQ = never>(
-    url: Endpoint,
-    data?: REQ,
-  ): Promise<ApiResponse<RES>> => {
-    return await apiFetch<RES>(url, HttpMethod.POST, data);
+  post: async <E extends keyof PostEndpoints>(
+    url: E,
+    ...[data]: RequestArgs<
+      PostEndpoints[E]["request"],
+      PostEndpoints[E]["request"]
+    >
+  ): Promise<ApiResponse<PostEndpoints[E]["response"]>> => {
+    return await apiFetch(url, HttpMethod.POST, data);
   },
 
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
-  get: async <RES = never, REQ = never>(
-    url: Endpoint,
-    options?: { params?: REQ },
-  ): Promise<ApiResponse<RES>> => {
+  get: async <E extends keyof GetEndpoints>(
+    url: E,
+    ...[options]: RequestArgs<
+      GetEndpoints[E]["request"],
+      { params: GetEndpoints[E]["request"] }
+    >
+  ): Promise<ApiResponse<GetEndpoints[E]["response"]>> => {
     let fetchUrl: string = url;
     if (options?.params) {
       const searchParams = new URLSearchParams(options.params);
       fetchUrl = `${url}?${searchParams.toString()}`;
     }
-    return await apiFetch<RES>(fetchUrl, HttpMethod.GET);
+    return await apiFetch(fetchUrl, HttpMethod.GET);
   },
 
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
-  delete: async <RES = never, REQ = never>(
-    url: Endpoint,
-    options?: { data?: REQ },
-  ): Promise<ApiResponse<RES>> => {
-    return await apiFetch<RES>(url, HttpMethod.DELETE, options?.data);
+  delete: async <E extends keyof DeleteEndpoints>(
+    url: E,
+    options: { data: DeleteEndpoints[E]["request"] },
+  ): Promise<ApiResponse<DeleteEndpoints[E]["response"]>> => {
+    return await apiFetch(url, HttpMethod.DELETE, options.data);
   },
 };
