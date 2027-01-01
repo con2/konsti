@@ -217,7 +217,8 @@ const selectActiveProgramTypes = (state: RootState): readonly ProgramType[] =>
 export const selectProgramTypeForTexts = createSelector(
   [selectActiveProgramTypes],
   (activeProgramTypes): ActiveProgramType =>
-    activeProgramTypes.length === 1 ? activeProgramTypes[0] : "all",
+    (activeProgramTypes.length === 1 ? activeProgramTypes[0] : undefined) ??
+    "all",
 );
 
 export const selectActiveProgramItems = createSelector(

@@ -55,11 +55,8 @@ export const LotterySignupForm = ({
       .map((lotterySignup) => lotterySignup.priority),
   );
 
-  const firstUnselected = OPTIONS.filter(
-    (option) => !selectedPriorities.has(option),
-  );
-
-  const firstOption = firstUnselected.length > 0 ? firstUnselected[0] : 1;
+  const firstOption =
+    OPTIONS.find((option) => !selectedPriorities.has(option)) ?? 1;
 
   const [priority, setPriority] = useState<number>(firstOption);
 
