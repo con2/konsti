@@ -41,15 +41,15 @@ const getSignupsByStartTime = (
     const lotterySignups = user.lotterySignups.reduce<Record<string, number>>(
       (acc, lotterySignup) => {
         acc[lotterySignup.signedToStartTime] =
-          acc[lotterySignup.signedToStartTime] + 1 || 1;
+          (acc[lotterySignup.signedToStartTime] ?? 0) + 1;
         return acc;
       },
       {},
     );
 
-    for (const lotterySignup in lotterySignups) {
-      userSignupCountsByTime[lotterySignup] =
-        userSignupCountsByTime[lotterySignup] + groupSize || groupSize;
+    for (const startTime in lotterySignups) {
+      userSignupCountsByTime[startTime] =
+        (userSignupCountsByTime[startTime] ?? 0) + groupSize;
     }
   }
 
@@ -66,12 +66,13 @@ export const getDemandByTime = (
   const maximumNumberOfAttendeesByTime =
     getMaximumNumberOfAttendeesByTime(programItems);
 
-  for (const startTime in maximumNumberOfAttendeesByTime) {
+  for (const [startTime, maxAttendees] of Object.entries(
+    maximumNumberOfAttendeesByTime,
+  )) {
+    const signups = signupsByTime[startTime] ?? 0;
     logger.info(
-      `Demand for ${getDateAndTime(startTime)}: ${
-        signupsByTime[startTime]
-      }/${maximumNumberOfAttendeesByTime[startTime]} (${toPercent(
-        signupsByTime[startTime] / maximumNumberOfAttendeesByTime[startTime],
+      `Demand for ${getDateAndTime(startTime)}: ${signups}/${maxAttendees} (${toPercent(
+        signups / maxAttendees,
       )}%)`,
     );
   }
@@ -85,7 +86,7 @@ interface SignupTally {
   startTime: string;
   maxAttendance: number;
   total: number;
-  byPriority: Record<number, number>;
+  byPriority: { 1: number; 2: number; 3: number; [priority: number]: number };
 }
 
 // Aggregate lottery sign-ups and return top program items
@@ -122,7 +123,7 @@ const getTopProgramItems = (
       }
       entry.total += 1;
       const p = lotterySignup.priority;
-      entry.byPriority[p] += 1;
+      entry.byPriority[p] = (entry.byPriority[p] ?? 0) + 1;
     }
   }
 
