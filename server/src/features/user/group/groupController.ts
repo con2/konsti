@@ -1,8 +1,13 @@
 import { Request, Response } from "express";
 import {
   GetGroupRequest,
+  GetGroupResponse,
   PostCloseGroupRequest,
+  PostCloseGroupResponse,
+  PostCreateGroupResponse,
   PostJoinGroupRequest,
+  PostJoinGroupResponse,
+  PostLeaveGroupResponse,
 } from "shared/types/api/groups";
 import {
   closeGroup,
@@ -15,7 +20,7 @@ import { getAuthUserId } from "server/middleware/requireAuth";
 
 export const postCreateGroup = async (
   req: Request,
-  res: Response,
+  res: Response<PostCreateGroupResponse>,
 ): Promise<Response> => {
   const response = await createGroup(getAuthUserId(req));
   return res.json(response);
@@ -23,7 +28,7 @@ export const postCreateGroup = async (
 
 export const postJoinGroup = async (
   req: Request<unknown, unknown, PostJoinGroupRequest>,
-  res: Response,
+  res: Response<PostJoinGroupResponse>,
 ): Promise<Response> => {
   const { groupCode } = req.body;
   const response = await joinGroup(getAuthUserId(req), groupCode);
@@ -32,7 +37,7 @@ export const postJoinGroup = async (
 
 export const postLeaveGroup = async (
   req: Request,
-  res: Response,
+  res: Response<PostLeaveGroupResponse>,
 ): Promise<Response> => {
   const response = await leaveGroup(getAuthUserId(req));
   return res.json(response);
@@ -40,7 +45,7 @@ export const postLeaveGroup = async (
 
 export const postCloseGroup = async (
   req: Request<unknown, unknown, PostCloseGroupRequest>,
-  res: Response,
+  res: Response<PostCloseGroupResponse>,
 ): Promise<Response> => {
   const { groupCode } = req.body;
   const response = await closeGroup(groupCode, getAuthUserId(req));
@@ -49,7 +54,7 @@ export const postCloseGroup = async (
 
 export const getGroup = async (
   req: Request<unknown, unknown, unknown, GetGroupRequest>,
-  res: Response,
+  res: Response<GetGroupResponse>,
 ): Promise<Response> => {
   const { groupCode } = req.query;
   const response = await fetchGroup(groupCode, getAuthUserId(req));
