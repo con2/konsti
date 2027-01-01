@@ -22,8 +22,6 @@ export interface UnassignedGroups extends Array<Group> {
 export interface AttendingGroup {
   id: id;
   size: number;
-  assignment?: id;
-  assignemnt?: id;
 }
 
 export interface UpdatedObjects {
